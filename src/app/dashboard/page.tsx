@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AlertTriangle, ShieldCheck } from "lucide-react";
 import { CompletePhonePrompt } from "@/components/CompletePhonePrompt";
 import { DashboardClient } from "@/components/DashboardClient";
+import { ensureSellerProfile } from "@/lib/sellers";
 import { getSupabaseEnv } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import type { Order } from "@/lib/types";
@@ -81,6 +82,8 @@ export default async function DashboardPage() {
       </div>
     );
   }
+
+  await ensureSellerProfile(supabase, user);
 
   const { data: orders } = await supabase
     .from("orders")

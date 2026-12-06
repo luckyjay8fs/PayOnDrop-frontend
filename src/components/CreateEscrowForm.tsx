@@ -203,7 +203,7 @@ export function CreateEscrowForm({
           <span className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
             Who Pays the 0.8% PayOnDrop Fee?{" "}
             <span className="font-normal lowercase text-slate-400">
-              (free &le; KES 1,059)
+              (free under KES 1,060)
             </span>
           </span>
           <div className="mt-1.5 grid grid-cols-3 gap-2">
@@ -232,7 +232,7 @@ export function CreateEscrowForm({
 
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
           <div className="flex items-center justify-between text-slate-600">
-            <span>PayOnDrop Escrow Fee (0.8% over KES 1,059)</span>
+            <span>PayOnDrop Escrow Fee (free under KES 1,060; 0.8% above)</span>
             <span className="font-semibold text-slate-900">
               {priceKes > 0 ? formatKes(breakdown.payondropFeeKes) : "KES 0"}
             </span>

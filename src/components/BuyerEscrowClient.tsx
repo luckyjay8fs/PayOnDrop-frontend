@@ -363,8 +363,8 @@ export function BuyerEscrowClient({
                       item.
                     </p>
                     {testPin && (
-                      <p className="mt-2 inline-block rounded-lg bg-emerald-100 px-2.5 py-1 font-mono text-xs font-bold text-emerald-950">
-                        Local Test PIN: {testPin}
+                      <p className="mt-2 inline-block rounded-lg border border-dashed border-amber-400 bg-amber-50 px-2.5 py-1.5 font-mono text-xs font-bold text-amber-900">
+                        DEV MODE · Simulated SMS Release PIN: {testPin}
                       </p>
                     )}
                   </div>

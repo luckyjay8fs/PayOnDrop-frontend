@@ -75,6 +75,42 @@ export function AuthCard({
     }
   }
 
+  async function handleMagicLink() {
+    setError(null);
+    setMessage(null);
+
+    if (!isConfigured) {
+      setError("Supabase environment variables are not configured yet.");
+      return;
+    }
+    if (!email.trim()) {
+      setError("Enter your email address first to receive a magic link.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const supabase = createClient();
+      const { error: otpError } = await supabase.auth.signInWithOtp({
+        email: email.trim(),
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
+        },
+      });
+      if (otpError) {
+        setError(otpError.message);
+        return;
+      }
+      setMessage("Magic link sent! Check your email and tap the link to sign in.");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Unable to send magic link."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -370,6 +406,17 @@ export function AuthCard({
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
           {mode === "signin" ? signInButtonLabel : signUpButtonLabel}
         </button>
+
+        {mode === "signin" && (
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={handleMagicLink}
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 disabled:opacity-60"
+          >
+            Email me a magic link instead
+          </button>
+        )}
       </form>
     </div>
   );
