@@ -79,7 +79,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
     id: "rejection",
     title: "1.4 Doorstep Rejection & Automated Refunds",
     paragraphs: [
-      'If the buyer is not satisfied with the item upon inspection at delivery (and before sharing the 4-digit PIN), the buyer must tap "Reject Item at Gate" on their order link upon delivery and submit a brief rejection reason (minimum 3 characters).',
+      'If the buyer is not satisfied with the order upon inspection at delivery (and before sharing the 4-digit PIN), the buyer must tap "Reject Order at Gate" on their order link upon delivery and submit a brief rejection reason (minimum 3 characters).',
     ],
     bullets: [
       {
@@ -98,14 +98,14 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     id: "safety-net",
-    title: '1.5 Delivery Window, "Item Not Received" Protection & PIN Validity',
+    title: '1.5 Delivery Window, "Order Not Delivered" Protection & PIN Validity',
     paragraphs: [
       "Every dispatched order includes a built-in 3-Part Safety Net to protect both buyers and sellers:",
     ],
     bullets: [
       {
         label: "48-Hour Delivery Window",
-        text: 'Once a seller marks an order as dispatched, the buyer has 48 hours to inspect the item and either share the 4-digit Release PIN, tap "Reject Item at Gate," or tap "Item Not Received."',
+        text: 'Once a seller marks an order as dispatched, the buyer has 48 hours to inspect the order and either share the 4-digit Release PIN, tap "Reject Order at Gate," or tap "Order Not Delivered."',
       },
       {
         label: "PIN Validity & 3-Attempt Lockout",
@@ -113,11 +113,11 @@ export const TERMS_SECTIONS: LegalSection[] = [
       },
       {
         label: "Reporting Non-Delivery",
-        text: 'If the order has not arrived, the buyer must tap "Item Not Received" before the 48-hour window expires. This pauses automatic payout and gives the seller a final 12-hour grace period to complete order delivery. If no valid PIN is entered before the 12-hour grace period expires, PayOnDrop automatically refunds 100% of Item Price + Delivery Fee back to the buyer\'s original payment method (Processing and Buyer Protection fees remain non-refundable).',
+        text: 'If the order has not arrived, the buyer must tap "Order Not Delivered" before the 48-hour window expires. This pauses automatic payout and gives the seller a final 12-hour grace period to complete order delivery. If no valid PIN is entered before the 12-hour grace period expires, PayOnDrop automatically refunds 100% of Item Price + Delivery Fee back to the buyer\'s original payment method (Processing and Buyer Protection fees remain non-refundable).',
       },
       {
         label: "Auto-Release on Silence",
-        text: 'Only if the full 48-hour delivery window passes without the buyer entering the PIN, rejecting the item, or tapping "Item Not Received" will the system assume successful delivery and release held funds to the seller\'s in-app wallet.',
+        text: 'Only if the full 48-hour delivery window passes without the buyer entering the PIN, rejecting the order, or tapping "Order Not Delivered" will the system assume successful delivery and release held funds to the seller\'s in-app wallet.',
       },
     ],
   },
@@ -256,6 +256,6 @@ export const HOW_IT_WORKS_STEPS = [
   },
   {
     step: "Step 3: Release, Reject, or Report Non-Delivery",
-    body: "Happy with the item? Share your 4-digit PIN upon delivery to release funds to the seller. Not what you ordered? Keep your PIN secret, tap 'Reject Item at Gate' with a brief reason, and receive an automatic refund of the Item Price to your original payment method. Order never arrived? Tap 'Item Not Received' before the 48-hour window ends for a 12-hour seller grace period and automatic full refund if still undelivered.",
+    body: "Happy with the order? Share your 4-digit PIN upon delivery to release funds to the seller. Not what you ordered? Keep your PIN secret, tap 'Reject Order at Gate' with a brief reason, and receive an automatic refund of the Item Price to your original payment method. Order never arrived? Tap 'Order Not Delivered' before the 48-hour window ends for a 12-hour seller grace period and automatic full refund if still undelivered.",
   },
 ] as const;

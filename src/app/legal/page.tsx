@@ -85,7 +85,7 @@ export default function LegalHubPage() {
           </div>
           <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3.5">
             <p className="font-bold text-amber-900">
-              Item Not Received (12h Grace Expired)
+              Order Not Delivered (12h Grace Expired)
             </p>
             <p className="mt-1 text-slate-700">
               Buyer receives 100% of Item Price + Delivery Fee automatically to

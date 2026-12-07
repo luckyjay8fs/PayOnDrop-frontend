@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { formatOrderNumber } from "@/lib/escrow";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import type { Order } from "@/lib/types";
 
@@ -273,6 +274,7 @@ export async function GET(request: Request) {
               metadata: {
                 order_id: order.id,
                 short_code: order.short_code,
+                order_number: formatOrderNumber(order.short_code),
                 payment_reference: paymentReference,
               },
             }),

@@ -18,7 +18,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
-import { formatKes } from "@/lib/escrow";
+import { formatKes, formatOrderNumber } from "@/lib/escrow";
 import { createClient } from "@/lib/supabase/client";
 import type { Order, OrderEvent, WalletTransaction } from "@/lib/types";
 
@@ -64,8 +64,14 @@ export function AdminClient({
   const expectedKopoKopoBalance =
     revenueBalance + lockedEscrowKes + totalUserWalletBalance;
 
-  const rejectedOrders = useMemo(
-    () => orders.filter((o) => o.status === "rejected"),
+  const flaggedOrders = useMemo(
+    () =>
+      orders.filter(
+        (o) =>
+          o.status === "rejected" ||
+          o.status === "not_received" ||
+          o.status === "refunded"
+      ),
     [orders]
   );
 
@@ -288,7 +294,7 @@ export function AdminClient({
             }`}
           >
             <AlertTriangle className="h-4 w-4" />
-            Rejected Orders ({rejectedOrders.length})
+            Not Delivered &amp; Rejected ({flaggedOrders.length})
           </button>
         </div>
 
@@ -357,8 +363,8 @@ export function AdminClient({
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 text-slate-500">
-                      <th className="py-2 pr-3 font-semibold">Code</th>
-                      <th className="py-2 pr-3 font-semibold">Item</th>
+                      <th className="py-2 pr-3 font-semibold">Order No.</th>
+                      <th className="py-2 pr-3 font-semibold">Order</th>
                       <th className="py-2 pr-3 font-semibold">Volume</th>
                       <th className="py-2 pr-3 font-semibold">0.8% Fee</th>
                       <th className="py-2 pr-3 font-semibold">Gateway</th>
@@ -368,8 +374,15 @@ export function AdminClient({
                   <tbody className="divide-y divide-slate-100">
                     {orders.map((order) => (
                       <tr key={order.id}>
-                        <td className="py-2.5 pr-3 font-mono text-slate-600">
-                          p/{order.short_code}
+                        <td className="py-2.5 pr-3 font-mono text-slate-700">
+                          <span className="block font-bold">
+                            {formatOrderNumber(order.short_code)}
+                          </span>
+                          {order.payment_reference && (
+                            <span className="block text-[10px] text-slate-400">
+                              Ref: {order.payment_reference}
+                            </span>
+                          )}
                         </td>
                         <td className="py-2.5 pr-3 font-medium text-slate-900">
                           {order.item_name}
@@ -402,21 +415,24 @@ export function AdminClient({
 
         {tab === "disputes" && (
           <section className="space-y-4">
-            {rejectedOrders.length === 0 ? (
+            {flaggedOrders.length === 0 ? (
               <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
                 <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-600" />
                 <h2 className="mt-2 text-base font-bold text-slate-900">
-                  No Rejected Orders
+                  No Not-Delivered or Rejected Orders
                 </h2>
                 <p className="mt-1 text-xs text-slate-500">
                   Doorstep rejections automatically refund{" "}
-                  <code className="font-mono">item_price</code> to the buyer
-                  wallet and compensate{" "}
+                  <code className="font-mono">item_price</code> to the
+                  buyer&apos;s original payment method and compensate{" "}
                   <code className="font-mono">delivery_fee</code> to the seller.
+                  Orders reported as not delivered auto-refund{" "}
+                  <code className="font-mono">item_price + delivery_fee</code>{" "}
+                  after the 12-hour grace period.
                 </p>
               </div>
             ) : (
-              rejectedOrders.map((order) => {
+              flaggedOrders.map((order) => {
                 const orderEvents = eventsByOrder.get(order.id) ?? [];
                 const firstImage = order.item_images?.[0];
 
@@ -428,19 +444,31 @@ export function AdminClient({
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-semibold text-slate-500">
-                            p/{order.short_code}
+                          <span className="font-mono text-xs font-bold text-slate-700">
+                            {formatOrderNumber(order.short_code)}
                           </span>
                           <StatusBadge status={order.status} />
+                          {order.payment_reference && (
+                            <span className="font-mono text-[10px] text-slate-400">
+                              Ref: {order.payment_reference}
+                            </span>
+                          )}
                         </div>
                         <h3 className="mt-1 text-base font-bold text-slate-900">
                           {order.item_name}
                         </h3>
                         <p className="mt-0.5 text-xs text-slate-500">
-                          Item Refund: {formatKes(order.item_price)} &middot;
-                          Delivery Comp: {formatKes(order.delivery_fee)} &middot;
-                          Platform Fee: {formatKes(order.platform_fee)}
+                          Order Price: {formatKes(order.item_price)} &middot;
+                          Delivery Fee: {formatKes(order.delivery_fee)} &middot;
+                          Protection Fee: {formatKes(order.platform_fee)}
                         </p>
+                        {order.grace_expires_at &&
+                          order.status === "not_received" && (
+                            <p className="mt-1 text-xs font-semibold text-amber-700">
+                              12h Grace Expires:{" "}
+                              {new Date(order.grace_expires_at).toLocaleString()}
+                            </p>
+                          )}
                         {order.rejection_reason && (
                           <p className="mt-1 text-xs text-rose-700">
                             <span className="font-semibold">Reason:</span>{" "}
@@ -454,7 +482,7 @@ export function AdminClient({
                           <div>Buyer: +{order.buyer_phone}</div>
                         )}
                         {order.rider_phone && (
-                          <div>Rider: +{order.rider_phone}</div>
+                          <div>Delivery Contact: +{order.rider_phone}</div>
                         )}
                       </div>
                     </div>

@@ -14,7 +14,7 @@ import {
   Smartphone,
   Truck,
 } from "lucide-react";
-import { formatKes, normalizeKenyanPhone } from "@/lib/escrow";
+import { formatKes, formatOrderNumber, normalizeKenyanPhone } from "@/lib/escrow";
 import { createClient } from "@/lib/supabase/client";
 import type { Order, OrderStatus, PaymentMethod } from "@/lib/types";
 import { StatusBadge } from "./StatusBadge";
@@ -290,8 +290,8 @@ export function BuyerEscrowClient({
               </span>
             </div>
           </div>
-          <span className="rounded-lg bg-slate-100 px-2 py-1 font-mono text-xs font-semibold text-slate-600">
-            p/{order.short_code}
+          <span className="rounded-lg bg-slate-100 px-2 py-1 font-mono text-xs font-bold text-slate-700">
+            {formatOrderNumber(order.short_code)}
           </span>
         </div>
       </header>
@@ -301,7 +301,10 @@ export function BuyerEscrowClient({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">
-                Escrow Order
+                Escrow Order &middot;{" "}
+                <span className="font-mono">
+                  {formatOrderNumber(order.short_code)}
+                </span>
               </p>
               <h1 className="mt-0.5 text-lg font-bold leading-snug text-slate-900">
                 {order.item_name}
@@ -533,7 +536,7 @@ export function BuyerEscrowClient({
             order.status === "dispatched" ||
             order.status === "not_received") && (
             <div className="mt-4 space-y-3">
-              {order.status === "dispatched" && (
+              {(order.status === "paid_held" || order.status === "dispatched") && (
                 <div className="flex items-center justify-between rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs text-sky-900">
                   <div className="flex items-center gap-2 font-semibold">
                     <Clock className="h-4 w-4 text-sky-700" />
@@ -603,11 +606,11 @@ export function BuyerEscrowClient({
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
-                  Reject Item at Gate
+                  Reject Order at Gate
                 </button>
               </div>
 
-              {order.status === "dispatched" && (
+              {(order.status === "paid_held" || order.status === "dispatched") && (
                 <div>
                   {!confirmNotReceived ? (
                     <div className="grid grid-cols-2 gap-2">
@@ -620,7 +623,7 @@ export function BuyerEscrowClient({
                         className="flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
                       >
                         <AlertOctagon className="h-3.5 w-3.5" />
-                        Reject Item at Gate
+                        Reject Order at Gate
                       </button>
                       <button
                         type="button"
@@ -631,14 +634,17 @@ export function BuyerEscrowClient({
                         className="flex items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs font-bold text-amber-900 transition hover:bg-amber-100"
                       >
                         <Clock className="h-3.5 w-3.5" />
-                        Item Not Received
+                        Order Not Delivered
                       </button>
                     </div>
                   ) : (
                     <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
                       <p className="font-semibold">
-                        Pauses auto-release and gives the seller 12 hours to
-                        deliver.
+                        Order #{order.short_code}: Pauses auto-release and
+                        notifies the seller with a 12-hour grace period to
+                        complete order delivery. If still undelivered, your Item
+                        Price + Delivery Fee will be refunded (0.8% Protection
+                        Fee is non-refundable).
                       </p>
                       <div className="mt-2.5 flex gap-2">
                         <button
@@ -654,7 +660,7 @@ export function BuyerEscrowClient({
                           onClick={handleNotReceived}
                           className="flex-1 rounded-lg bg-amber-600 py-2 text-xs font-bold text-white hover:bg-amber-700 disabled:opacity-60"
                         >
-                          {loading ? "Reporting..." : "Confirm Not Received"}
+                          {loading ? "Reporting..." : "Confirm Order Not Delivered"}
                         </button>
                       </div>
                     </div>
@@ -732,10 +738,10 @@ export function BuyerEscrowClient({
                 >
                   <div>
                     <p className="text-sm font-bold text-rose-950">
-                      Reject Item at Gate
+                      Reject Order at Gate (Order #{order.short_code})
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-rose-800">
-                      Tell us why you are rejecting this item before your refund
+                      Tell us why you are rejecting this order before your refund
                       of{" "}
                       <span className="font-semibold">
                         {formatKes(order.item_price)}
@@ -823,12 +829,20 @@ export function BuyerEscrowClient({
             <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
               <div className="flex items-center gap-2 font-bold">
                 <AlertOctagon className="h-4 w-4 text-rose-600" />
-                Item Rejected at Gate
+                Order Rejected at Gate
               </div>
               <p className="mt-1 text-xs text-rose-800">
-                This order has been marked as rejected. Your item refund (
-                {formatKes(order.item_price)}) is routed back to your original
-                payment method.
+                Order{" "}
+                <strong className="font-mono">
+                  {formatOrderNumber(order.short_code)}
+                </strong>{" "}
+                has been marked as rejected. Your refund of{" "}
+                {formatKes(order.item_price)} is routed back to your original
+                payment method
+                {order.payment_reference
+                  ? ` (Ref: ${order.payment_reference})`
+                  : ""}
+                .
               </p>
               {order.rejection_reason && (
                 <p className="mt-2 rounded-lg bg-white/80 px-2.5 py-1.5 text-xs text-rose-900 ring-1 ring-rose-200">
@@ -846,9 +860,17 @@ export function BuyerEscrowClient({
                 Escrow Refunded
               </div>
               <p className="mt-1 text-xs text-purple-800">
-                Your Item Price ({formatKes(order.item_price)}) + Delivery Fee (
-                {formatKes(order.delivery_fee)}) have been refunded to your
-                original payment method.
+                Order{" "}
+                <strong className="font-mono">
+                  {formatOrderNumber(order.short_code)}
+                </strong>{" "}
+                refund: Item Price ({formatKes(order.item_price)}) + Delivery
+                Fee ({formatKes(order.delivery_fee)}) returned to your original
+                payment method
+                {order.payment_reference
+                  ? ` (Ref: ${order.payment_reference})`
+                  : ""}
+                .
               </p>
             </div>
           )}

@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { normalizeKenyanPhone } from "@/lib/escrow";
+import { formatOrderNumber, normalizeKenyanPhone } from "@/lib/escrow";
 import { settlePaidOrderAndNotify } from "@/lib/payment-settlement";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import type { Order, PaymentMethod } from "@/lib/types";
@@ -134,6 +134,7 @@ export async function POST(request: Request) {
           metadata: {
             short_code: typedOrder.short_code,
             order_id: typedOrder.id,
+            order_number: formatOrderNumber(typedOrder.short_code),
           },
         }),
       });

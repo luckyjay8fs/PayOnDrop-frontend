@@ -67,6 +67,10 @@ export function formatKes(amount: number): string {
   return `KES ${Math.round(amount).toLocaleString("en-KE")}`;
 }
 
+export function formatOrderNumber(shortCode: string): string {
+  return `POD-${shortCode.trim().toUpperCase()}`;
+}
+
 export const ORDER_STATUS_META: Record<
   OrderStatus,
   { label: string; description: string; badgeClass: string; dotClass: string }
@@ -108,8 +112,8 @@ export const ORDER_STATUS_META: Record<
     dotClass: "bg-rose-500",
   },
   not_received: {
-    label: "Not Received",
-    description: "Buyer reported item not received. Under grace/review.",
+    label: "Order Not Delivered",
+    description: "Buyer reported order not delivered. 12h grace period active.",
     badgeClass: "bg-orange-50 text-orange-800 ring-1 ring-orange-200",
     dotClass: "bg-orange-500",
   },

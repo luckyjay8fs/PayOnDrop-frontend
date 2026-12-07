@@ -11,7 +11,7 @@ import {
   Truck,
 } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
-import { formatKes, normalizeKenyanPhone } from "@/lib/escrow";
+import { formatKes, formatOrderNumber, normalizeKenyanPhone } from "@/lib/escrow";
 import type { Order } from "@/lib/types";
 
 export interface PublicRiderOrder {
@@ -128,8 +128,8 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
               </span>
             </div>
           </div>
-          <span className="rounded-lg bg-slate-100 px-2 py-1 font-mono text-xs font-semibold text-slate-600">
-            p/{order.short_code}
+          <span className="rounded-lg bg-slate-100 px-2 py-1 font-mono text-xs font-bold text-slate-700">
+            {formatOrderNumber(order.short_code)}
           </span>
         </div>
       </header>

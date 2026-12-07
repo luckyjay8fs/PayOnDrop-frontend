@@ -15,7 +15,7 @@ import {
   Truck,
   Wallet,
 } from "lucide-react";
-import { formatKes } from "@/lib/escrow";
+import { formatKes, formatOrderNumber } from "@/lib/escrow";
 import { createClient } from "@/lib/supabase/client";
 import type { Order, OrderStatus, WalletTransaction } from "@/lib/types";
 import { CreateEscrowForm } from "./CreateEscrowForm";
@@ -439,7 +439,10 @@ export function DashboardClient({
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-slate-800">
+                          {formatOrderNumber(order.short_code)}
+                        </span>
                         <span className="font-mono text-xs font-semibold text-emerald-700">
                           p/{order.short_code}
                         </span>
