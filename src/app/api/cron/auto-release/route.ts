@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { formatOrderNumber } from "@/lib/escrow";
+import { resolveRegisteredUserEmail, sendServerEmail } from "@/lib/email";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import type { Order } from "@/lib/types";
 
@@ -172,6 +173,19 @@ export async function GET(request: Request) {
         platform_fee: platformFee,
       },
     });
+
+    const sellerEmail = await resolveRegisteredUserEmail(
+      serviceClient,
+      order.seller_id
+    );
+    if (sellerEmail) {
+      const orderNo = formatOrderNumber(order.short_code);
+      await sendServerEmail({
+        to: sellerEmail,
+        subject: `Escrow Released — Order ${orderNo}`,
+        text: `PayOnDrop: The 48-hour delivery window has elapsed for Order ${orderNo} (${order.item_name}). KES ${sellerCredit} has been credited to your PayOnDrop wallet.`,
+      });
+    }
 
     releasedCount += 1;
   }
@@ -346,6 +360,28 @@ export async function GET(request: Request) {
         },
       },
     ]);
+
+    const orderNo = formatOrderNumber(order.short_code);
+    const [sellerEmail, buyerEmail] = await Promise.all([
+      resolveRegisteredUserEmail(serviceClient, order.seller_id),
+      resolveRegisteredUserEmail(serviceClient, order.buyer_id),
+    ]);
+
+    if (buyerEmail) {
+      await sendServerEmail({
+        to: buyerEmail,
+        subject: `Escrow Auto-Refunded — Order ${orderNo}`,
+        text: `PayOnDrop: The 12-hour grace period expired for Order ${orderNo} (${order.item_name}). KES ${refundAmount} (Item Price + Delivery Fee) has been refunded automatically to your original ${paymentMethod} payment method.`,
+      });
+    }
+
+    if (sellerEmail) {
+      await sendServerEmail({
+        to: sellerEmail,
+        subject: `Order Auto-Refunded After 12h Grace — Order ${orderNo}`,
+        text: `PayOnDrop: Order ${orderNo} (${order.item_name}) was not confirmed within the 12-hour grace period, so KES ${refundAmount} was refunded automatically to the buyer.`,
+      });
+    }
 
     refundedCount += 1;
   }

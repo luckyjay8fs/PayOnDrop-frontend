@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import { formatOrderNumber } from "@/lib/escrow";
+import { resolveRegisteredUserEmail, sendServerEmail } from "@/lib/email";
 import { sendServerSms, type SmsResult } from "@/lib/sms";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import type { Order, PaymentMethod } from "@/lib/types";
@@ -25,9 +27,16 @@ export async function settlePaidOrderAndNotify(params: {
   buyerPhone: string;
   paymentMethod: PaymentMethod;
   paymentReference: string;
+  buyerEmail?: string | null;
 }): Promise<SettlePaidOrderResult | null> {
-  const { serviceClient, order, buyerPhone, paymentMethod, paymentReference } =
-    params;
+  const {
+    serviceClient,
+    order,
+    buyerPhone,
+    paymentMethod,
+    paymentReference,
+    buyerEmail: explicitBuyerEmail,
+  } = params;
 
   const releasePin = crypto.randomInt(1000, 10000).toString();
   const pinHash = hashPin(releasePin);
@@ -75,6 +84,29 @@ export async function settlePaidOrderAndNotify(params: {
       sellerPhone,
       `PayOnDrop: Payment secured in escrow for Order #${finalOrder.short_code} (KES ${Number(finalOrder.item_price)}). You may now dispatch your order using your chosen delivery method.`
     );
+  }
+
+  const orderNo = formatOrderNumber(finalOrder.short_code);
+  const [sellerEmail, registeredBuyerEmail] = await Promise.all([
+    resolveRegisteredUserEmail(serviceClient, finalOrder.seller_id),
+    resolveRegisteredUserEmail(serviceClient, finalOrder.buyer_id),
+  ]);
+  const resolvedBuyerEmail = explicitBuyerEmail?.trim() || registeredBuyerEmail;
+
+  if (sellerEmail) {
+    await sendServerEmail({
+      to: sellerEmail,
+      subject: `Payment Secured in Escrow — Order ${orderNo}`,
+      text: `PayOnDrop: Payment of KES ${Number(finalOrder.item_price)} is secured in escrow for Order ${orderNo} (${finalOrder.item_name}). You may now dispatch the order using your chosen delivery method from your dashboard.`,
+    });
+  }
+
+  if (resolvedBuyerEmail) {
+    await sendServerEmail({
+      to: resolvedBuyerEmail,
+      subject: `Release PIN & Escrow Receipt — Order ${orderNo}`,
+      text: `PayOnDrop: Funds for Order ${orderNo} (${finalOrder.item_name}) are held safely in escrow. Your 4-digit Release PIN is ${releasePin}. Share this PIN ONLY after receiving and inspecting your order.`,
+    });
   }
 
   await serviceClient.from("order_events").insert([

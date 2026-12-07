@@ -54,14 +54,15 @@ export async function POST(request: Request) {
       );
     }
 
+    const buyerEmail =
+      typeof body.buyer_email === "string" ? body.buyer_email.trim() : null;
+
     if (paymentMethod === "card") {
       const cardholder =
         typeof body.cardholder_name === "string"
           ? body.cardholder_name.trim()
           : "";
-      const buyerEmail =
-        typeof body.buyer_email === "string" ? body.buyer_email.trim() : "";
-      if (cardholder.length < 2 || !buyerEmail.includes("@")) {
+      if (cardholder.length < 2 || !buyerEmail || !buyerEmail.includes("@")) {
         return NextResponse.json(
           {
             error:
@@ -202,6 +203,7 @@ export async function POST(request: Request) {
       buyerPhone: normalizedPhone,
       paymentMethod,
       paymentReference,
+      buyerEmail,
     });
 
     if (!settled) {
