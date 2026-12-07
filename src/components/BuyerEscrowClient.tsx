@@ -64,10 +64,9 @@ export function BuyerEscrowClient({
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvc, setCardCvc] = useState("");
   const [loading, setLoading] = useState(false);
-  const [actionTab, setActionTab] = useState<"delivered" | "reject">(
-    "delivered"
-  );
-  const [confirmNotReceived, setConfirmNotReceived] = useState(false);
+  const [actionTab, setActionTab] = useState<
+    "delivered" | "reject" | "not_delivered"
+  >("delivered");
   const [rejectionReason, setRejectionReason] = useState("");
   const [rejectionOption, setRejectionOption] = useState<
     "refund_only" | "request_replacement"
@@ -321,7 +320,7 @@ export function BuyerEscrowClient({
       }
 
       setOrder(payload.order);
-      setConfirmNotReceived(false);
+      setActionTab("delivered");
     } catch (err) {
       setError(
         err instanceof Error
@@ -794,11 +793,10 @@ export function BuyerEscrowClient({
                   type="button"
                   onClick={() => {
                     setActionTab("delivered");
-                    setConfirmNotReceived(false);
                     setError(null);
                   }}
                   className={`rounded-lg px-2 py-2 text-[11px] font-bold transition ${
-                    actionTab === "delivered" && !confirmNotReceived
+                    actionTab === "delivered"
                       ? "bg-white text-emerald-800 shadow-xs"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
@@ -809,11 +807,10 @@ export function BuyerEscrowClient({
                   type="button"
                   onClick={() => {
                     setActionTab("reject");
-                    setConfirmNotReceived(false);
                     setError(null);
                   }}
                   className={`rounded-lg px-2 py-2 text-[11px] font-bold transition ${
-                    actionTab === "reject" && !confirmNotReceived
+                    actionTab === "reject"
                       ? "bg-white text-rose-700 shadow-xs"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
@@ -825,11 +822,11 @@ export function BuyerEscrowClient({
                   <button
                     type="button"
                     onClick={() => {
-                      setConfirmNotReceived((prev) => !prev);
+                      setActionTab("not_delivered");
                       setError(null);
                     }}
                     className={`rounded-lg px-2 py-2 text-[11px] font-bold transition ${
-                      confirmNotReceived
+                      actionTab === "not_delivered"
                         ? "bg-white text-amber-800 shadow-xs"
                         : "text-amber-900 hover:bg-amber-50"
                     }`}
@@ -839,9 +836,9 @@ export function BuyerEscrowClient({
                 )}
               </div>
 
-              {(order.status === "paid_held" ||
-                order.status === "dispatched") &&
-                confirmNotReceived && (
+              {actionTab === "not_delivered" &&
+                (order.status === "paid_held" ||
+                  order.status === "dispatched") && (
                   <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
                     <p className="font-semibold">
                       Order {formatOrderNumber(order.short_code)}: Pauses
@@ -853,7 +850,7 @@ export function BuyerEscrowClient({
                     <div className="mt-2.5 flex gap-2">
                       <button
                         type="button"
-                        onClick={() => setConfirmNotReceived(false)}
+                        onClick={() => setActionTab("delivered")}
                         className="flex-1 rounded-lg border border-slate-300 bg-white py-2 text-xs font-semibold text-slate-700"
                       >
                         Cancel
@@ -870,7 +867,7 @@ export function BuyerEscrowClient({
                   </div>
                 )}
 
-              {actionTab === "delivered" ? (
+              {actionTab === "delivered" && (
                 <div className="space-y-3">
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
                     <div className="flex items-start gap-2.5">
@@ -933,7 +930,9 @@ export function BuyerEscrowClient({
                     </div>
                   )}
                 </div>
-              ) : (
+              )}
+
+              {actionTab === "reject" && (
                 <form
                   onSubmit={handleRejectAtGate}
                   className="space-y-3 rounded-xl border border-rose-200 bg-rose-50/70 p-4"

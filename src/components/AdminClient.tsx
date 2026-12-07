@@ -26,6 +26,7 @@ interface AdminClientProps {
   initialOrders: Order[];
   initialEvents: OrderEvent[];
   initialFeeLedger: WalletTransaction[];
+  initialPayoutLedger: WalletTransaction[];
   platformRevenueBalance: number;
   lockedEscrowKes: number;
   totalUserWalletBalance: number;
@@ -39,6 +40,7 @@ export function AdminClient({
   initialOrders,
   initialEvents,
   initialFeeLedger,
+  initialPayoutLedger,
   platformRevenueBalance,
   lockedEscrowKes,
   totalUserWalletBalance,
@@ -365,6 +367,7 @@ export function AdminClient({
                     <tr className="border-b border-slate-200 text-slate-500">
                       <th className="py-2 pr-3 font-semibold">Order No.</th>
                       <th className="py-2 pr-3 font-semibold">Order</th>
+                      <th className="py-2 pr-3 font-semibold">Method</th>
                       <th className="py-2 pr-3 font-semibold">Volume</th>
                       <th className="py-2 pr-3 font-semibold">0.8% Fee</th>
                       <th className="py-2 pr-3 font-semibold">Gateway</th>
@@ -386,6 +389,9 @@ export function AdminClient({
                         </td>
                         <td className="py-2.5 pr-3 font-medium text-slate-900">
                           {order.item_name}
+                        </td>
+                        <td className="py-2.5 pr-3 text-[11px] font-semibold uppercase text-slate-600">
+                          {order.payment_method ?? "mpesa"}
                         </td>
                         <td className="py-2.5 pr-3 text-slate-800">
                           {formatKes(
@@ -409,6 +415,59 @@ export function AdminClient({
                   </tbody>
                 </table>
               </div>
+            </div>
+
+            {/* Recent Seller Withdrawals & Buyer Original-Method Refunds */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+              <h2 className="text-sm font-bold text-slate-900">
+                Recent Withdrawals &amp; Refunds ({initialPayoutLedger.length})
+              </h2>
+              {initialPayoutLedger.length === 0 ? (
+                <p className="mt-2 text-xs text-slate-500">
+                  No seller withdrawals or buyer refunds recorded yet.
+                </p>
+              ) : (
+                <div className="mt-3 overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-slate-500">
+                        <th className="py-2 pr-3 font-semibold">Type</th>
+                        <th className="py-2 pr-3 font-semibold">Order</th>
+                        <th className="py-2 pr-3 font-semibold">Channel</th>
+                        <th className="py-2 pr-3 font-semibold">Destination</th>
+                        <th className="py-2 pr-3 font-semibold">Amount</th>
+                        <th className="py-2 font-semibold">Timestamp</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {initialPayoutLedger.map((tx) => (
+                        <tr key={tx.id}>
+                          <td className="py-2.5 pr-3 font-mono text-[11px] font-semibold text-slate-700">
+                            {tx.type}
+                          </td>
+                          <td className="py-2.5 pr-3 font-mono text-slate-600">
+                            {tx.orders?.short_code
+                              ? formatOrderNumber(tx.orders.short_code)
+                              : "Wallet"}
+                          </td>
+                          <td className="py-2.5 pr-3 text-[11px] font-semibold uppercase text-slate-600">
+                            {tx.payout_channel ?? "—"}
+                          </td>
+                          <td className="py-2.5 pr-3 font-mono text-[11px] text-slate-600">
+                            {tx.payout_destination ?? "—"}
+                          </td>
+                          <td className="py-2.5 pr-3 font-bold text-slate-900">
+                            {formatKes(tx.amount)}
+                          </td>
+                          <td className="py-2.5 text-slate-400">
+                            {new Date(tx.created_at).toLocaleString()}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </section>
         )}
@@ -435,6 +494,15 @@ export function AdminClient({
               flaggedOrders.map((order) => {
                 const orderEvents = eventsByOrder.get(order.id) ?? [];
                 const firstImage = order.item_images?.[0];
+                const rejectionEvent = orderEvents.find(
+                  (e) =>
+                    e.event_type === "seller_notified_rejected" ||
+                    e.event_type === "refund_to_original_method"
+                );
+                const resolutionPref =
+                  (rejectionEvent?.metadata?.resolution_preference as
+                    | string
+                    | undefined) ?? null;
 
                 return (
                   <div
@@ -443,11 +511,21 @@ export function AdminClient({
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="font-mono text-xs font-bold text-slate-700">
                             {formatOrderNumber(order.short_code)}
                           </span>
                           <StatusBadge status={order.status} />
+                          {resolutionPref === "request_replacement" && (
+                            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-900">
+                              Replacement Requested
+                            </span>
+                          )}
+                          {resolutionPref === "refund_only" && (
+                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                              Refund Only
+                            </span>
+                          )}
                           {order.payment_reference && (
                             <span className="font-mono text-[10px] text-slate-400">
                               Ref: {order.payment_reference}

@@ -34,7 +34,7 @@ export default async function AdminPage() {
     redirect("/dashboard");
   }
 
-  const [ordersRes, eventsRes, walletTxRes, ledgerRes, profilesRes] =
+  const [ordersRes, eventsRes, walletTxRes, payoutTxRes, ledgerRes, profilesRes] =
     await Promise.all([
       serviceClient
         .from("orders")
@@ -48,6 +48,12 @@ export default async function AdminPage() {
         .from("wallet_transactions")
         .select("*, orders(short_code)")
         .in("type", ["platform_fee", "admin_sweep"])
+        .order("created_at", { ascending: false })
+        .limit(50),
+      serviceClient
+        .from("wallet_transactions")
+        .select("*, orders(short_code)")
+        .in("type", ["withdrawal", "refund_to_original_method", "refund"])
         .order("created_at", { ascending: false })
         .limit(50),
       serviceClient
@@ -83,6 +89,7 @@ export default async function AdminPage() {
       initialOrders={orders}
       initialEvents={(eventsRes.data as OrderEvent[]) ?? []}
       initialFeeLedger={(walletTxRes.data as WalletTransaction[]) ?? []}
+      initialPayoutLedger={(payoutTxRes.data as WalletTransaction[]) ?? []}
       platformRevenueBalance={platformBalance}
       lockedEscrowKes={lockedEscrowKes}
       totalUserWalletBalance={totalUserWalletBalance}
