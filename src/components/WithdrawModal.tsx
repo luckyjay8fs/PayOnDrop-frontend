@@ -26,6 +26,19 @@ interface WithdrawModalProps {
   }) => void;
 }
 
+const BANK_OPTIONS = [
+  "KCB Bank",
+  "Equity Bank",
+  "Co-operative Bank",
+  "NCBA Bank",
+  "Absa Bank",
+  "Stanbic Bank",
+  "I&M Bank",
+  "Other Bank",
+] as const;
+
+type CardBankMode = "bank" | "card";
+
 export function WithdrawModal({
   open,
   walletBalance,
@@ -37,6 +50,12 @@ export function WithdrawModal({
 }: WithdrawModalProps) {
   const maxAllowed = Math.min(walletBalance, MAX_WITHDRAWAL_KES);
   const [payoutChannel, setPayoutChannel] = useState<PayoutChannel>("mpesa");
+  const [cardBankMode, setCardBankMode] = useState<CardBankMode>("bank");
+  const [bankName, setBankName] = useState<string>(BANK_OPTIONS[0]);
+  const [customBankName, setCustomBankName] = useState("");
+  const [accountHolder, setAccountHolder] = useState("");
+  const [accountNumber, setAccountNumber] = useState("");
+  const [debitCardNumber, setDebitCardNumber] = useState("");
   const [amountInput, setAmountInput] = useState<string>("");
   const [destinationInput, setDestinationInput] = useState<string>(defaultPhone);
   const [submitting, setSubmitting] = useState(false);
@@ -45,6 +64,12 @@ export function WithdrawModal({
   useEffect(() => {
     if (open) {
       setPayoutChannel("mpesa");
+      setCardBankMode("bank");
+      setBankName(BANK_OPTIONS[0]);
+      setCustomBankName("");
+      setAccountHolder("");
+      setAccountNumber("");
+      setDebitCardNumber("");
       setAmountInput(maxAllowed >= MIN_WITHDRAWAL_KES ? String(Math.floor(maxAllowed)) : "");
       setDestinationInput(defaultPhone);
       setError(null);
@@ -96,13 +121,36 @@ export function WithdrawModal({
         );
         return;
       }
-    } else {
-      const trimmed = destinationInput.trim();
-      if (trimmed.length < 4) {
-        setError("Enter a valid bank account or card reference (at least 4 characters).");
+    } else if (cardBankMode === "bank") {
+      const resolvedBank =
+        bankName === "Other Bank" ? customBankName.trim() : bankName;
+      const trimmedHolder = accountHolder.trim();
+      const trimmedAcct = accountNumber.trim();
+      if (resolvedBank.length < 2) {
+        setError("Enter your bank name.");
         return;
       }
-      resolvedDestination = trimmed;
+      if (trimmedHolder.length < 2) {
+        setError("Enter the account holder's full name.");
+        return;
+      }
+      if (trimmedAcct.length < 5) {
+        setError("Enter a valid bank account number (at least 5 characters).");
+        return;
+      }
+      resolvedDestination = `${resolvedBank} · ${trimmedAcct} (${trimmedHolder})`;
+    } else {
+      const trimmedHolder = accountHolder.trim();
+      const cardDigits = debitCardNumber.replace(/\D/g, "");
+      if (trimmedHolder.length < 2) {
+        setError("Enter the cardholder's full name.");
+        return;
+      }
+      if (cardDigits.length < 13 || cardDigits.length > 19) {
+        setError("Enter a valid 13–19 digit debit/prepaid card number.");
+        return;
+      }
+      resolvedDestination = `Card **** ${cardDigits.slice(-4)} (${trimmedHolder})`;
     }
 
     setSubmitting(true);
@@ -321,33 +369,184 @@ export function WithdrawModal({
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="withdraw-destination"
-              className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
-            >
-              {payoutChannel === "mpesa"
-                ? "M-Pesa Phone Number"
-                : payoutChannel === "airtel_money"
-                  ? "Airtel Money Phone Number"
-                  : "Bank Account / Card Reference"}
-            </label>
-            <input
-              id="withdraw-destination"
-              type={payoutChannel === "card_bank" ? "text" : "tel"}
-              required
-              value={destinationInput}
-              onChange={(e) => setDestinationInput(e.target.value)}
-              placeholder={
-                payoutChannel === "mpesa"
-                  ? "254712345678"
-                  : payoutChannel === "airtel_money"
-                    ? "254731234567"
-                    : "e.g. KCB 1102345678 or Card **** 4242"
-              }
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
-            />
-          </div>
+          {payoutChannel !== "card_bank" ? (
+            <div>
+              <label
+                htmlFor="withdraw-destination"
+                className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+              >
+                {payoutChannel === "mpesa"
+                  ? "M-Pesa Phone Number"
+                  : "Airtel Money Phone Number"}
+              </label>
+              <input
+                id="withdraw-destination"
+                type="tel"
+                required
+                value={destinationInput}
+                onChange={(e) => setDestinationInput(e.target.value)}
+                placeholder={
+                  payoutChannel === "mpesa" ? "254712345678" : "254731234567"
+                }
+                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+              />
+            </div>
+          ) : (
+            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-slate-200/70 p-1 text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={() => setCardBankMode("bank")}
+                  className={`rounded-md py-1.5 transition ${
+                    cardBankMode === "bank"
+                      ? "bg-white text-slate-900 shadow-xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  Bank Account (PesaLink)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCardBankMode("card")}
+                  className={`rounded-md py-1.5 transition ${
+                    cardBankMode === "card"
+                      ? "bg-white text-slate-900 shadow-xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  Debit Card Payout
+                </button>
+              </div>
+
+              {cardBankMode === "bank" ? (
+                <>
+                  <div>
+                    <label
+                      htmlFor="withdraw-bank"
+                      className="block text-xs font-semibold text-slate-700"
+                    >
+                      Bank Name
+                    </label>
+                    <select
+                      id="withdraw-bank"
+                      value={bankName}
+                      onChange={(e) => setBankName(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-emerald-600"
+                    >
+                      {BANK_OPTIONS.map((b) => (
+                        <option key={b} value={b}>
+                          {b}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {bankName === "Other Bank" && (
+                    <div>
+                      <label
+                        htmlFor="withdraw-custom-bank"
+                        className="block text-xs font-semibold text-slate-700"
+                      >
+                        Enter Bank Name
+                      </label>
+                      <input
+                        id="withdraw-custom-bank"
+                        type="text"
+                        required
+                        placeholder="e.g. DTB / Family Bank / International Bank"
+                        value={customBankName}
+                        onChange={(e) => setCustomBankName(e.target.value)}
+                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-emerald-600"
+                      />
+                    </div>
+                  )}
+                  <div>
+                    <label
+                      htmlFor="withdraw-holder"
+                      className="block text-xs font-semibold text-slate-700"
+                    >
+                      Account Holder Full Name
+                    </label>
+                    <input
+                      id="withdraw-holder"
+                      type="text"
+                      required
+                      placeholder="e.g. Jane Wanjiku Kamau"
+                      value={accountHolder}
+                      onChange={(e) => setAccountHolder(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-emerald-600"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="withdraw-acct"
+                      className="block text-xs font-semibold text-slate-700"
+                    >
+                      Bank Account Number
+                    </label>
+                    <input
+                      id="withdraw-acct"
+                      type="text"
+                      required
+                      placeholder="e.g. 1102345678"
+                      value={accountNumber}
+                      onChange={(e) => setAccountNumber(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 outline-none focus:border-emerald-600"
+                    />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <label
+                      htmlFor="withdraw-card-holder"
+                      className="block text-xs font-semibold text-slate-700"
+                    >
+                      Cardholder Full Name
+                    </label>
+                    <input
+                      id="withdraw-card-holder"
+                      type="text"
+                      required
+                      placeholder="e.g. Jane Wanjiku Kamau"
+                      value={accountHolder}
+                      onChange={(e) => setAccountHolder(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-emerald-600"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="withdraw-card-number"
+                      className="block text-xs font-semibold text-slate-700"
+                    >
+                      Debit / Prepaid Card Number
+                    </label>
+                    <input
+                      id="withdraw-card-number"
+                      type="text"
+                      inputMode="numeric"
+                      required
+                      maxLength={23}
+                      placeholder="0000 0000 0000 0000"
+                      value={debitCardNumber}
+                      onChange={(e) => {
+                        const digits = e.target.value
+                          .replace(/\D/g, "")
+                          .slice(0, 19);
+                        setDebitCardNumber(
+                          digits.match(/.{1,4}/g)?.join(" ") ?? ""
+                        );
+                      }}
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 outline-none focus:border-emerald-600"
+                    />
+                    <p className="mt-1 text-[10px] text-slate-500">
+                      No CVC or expiry needed to receive payouts. Only the last
+                      4 digits are saved.
+                    </p>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
 
           <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
             <div className="flex items-center justify-between text-slate-600">

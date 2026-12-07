@@ -6,6 +6,8 @@ import {
   AlertOctagon,
   CheckCircle2,
   Clock,
+  CreditCard,
+  HelpCircle,
   Loader2,
   Lock,
   MessageSquareLock,
@@ -18,7 +20,7 @@ import { formatKes, formatOrderNumber, normalizeKenyanPhone } from "@/lib/escrow
 import { createClient } from "@/lib/supabase/client";
 import type { Order, OrderStatus, PaymentMethod } from "@/lib/types";
 import { StatusBadge } from "./StatusBadge";
-import { PaymentMethods } from "./PaymentMethods";
+import { CardsIcon, PaymentMethods } from "./PaymentMethods";
 
 const STEPS: { key: OrderStatus; label: string }[] = [
   { key: "link_sent", label: "Order" },
@@ -56,6 +58,11 @@ export function BuyerEscrowClient({
 }) {
   const [order, setOrder] = useState<Order>(initialOrder);
   const [buyerPhone, setBuyerPhone] = useState(defaultBuyerPhone);
+  const [cardholderName, setCardholderName] = useState("");
+  const [cardEmail, setCardEmail] = useState("");
+  const [cardNumber, setCardNumber] = useState("");
+  const [cardExpiry, setCardExpiry] = useState("");
+  const [cardCvc, setCardCvc] = useState("");
   const [loading, setLoading] = useState(false);
   const [actionTab, setActionTab] = useState<"delivered" | "reject">(
     "delivered"
@@ -118,9 +125,45 @@ export function BuyerEscrowClient({
     const normalized = normalizeKenyanPhone(buyerPhone);
     if (!normalized) {
       setError(
-        "Enter a valid M-Pesa number (e.g. 254712345678 or 0712345678)."
+        "Enter a valid phone number (e.g. 254712345678 or 0712345678)."
       );
       return;
+    }
+
+    const cardDigits = cardNumber.replace(/\D/g, "");
+    if (selectedPaymentMethod === "card") {
+      if (cardholderName.trim().length < 2) {
+        setError("Enter the cardholder's full name.");
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cardEmail.trim())) {
+        setError("Enter a valid email address for card receipt & verification.");
+        return;
+      }
+      if (cardDigits.length < 13 || cardDigits.length > 19) {
+        setError("Enter a valid 13–19 digit card number.");
+        return;
+      }
+      const expiryMatch = cardExpiry.match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
+      if (!expiryMatch) {
+        setError("Enter a valid expiry date in MM/YY format.");
+        return;
+      }
+      const expMonth = Number(expiryMatch[1]);
+      const expYear = 2000 + Number(expiryMatch[2]);
+      const nowDate = new Date();
+      if (
+        expYear < nowDate.getFullYear() ||
+        (expYear === nowDate.getFullYear() &&
+          expMonth < nowDate.getMonth() + 1)
+      ) {
+        setError("This card appears to be expired.");
+        return;
+      }
+      if (!/^\d{3,4}$/.test(cardCvc.trim())) {
+        setError("Enter a valid 3 or 4 digit security code (CVC).");
+        return;
+      }
     }
 
     setLoading(true);
@@ -134,17 +177,30 @@ export function BuyerEscrowClient({
           short_code: order.short_code,
           buyer_phone: normalized,
           payment_method: selectedPaymentMethod,
+          ...(selectedPaymentMethod === "card"
+            ? {
+                cardholder_name: cardholderName.trim(),
+                buyer_email: cardEmail.trim(),
+                card_last4: cardDigits.slice(-4),
+              }
+            : {}),
         }),
       });
 
       const payload = (await response.json()) as {
         error?: string;
         test_pin?: string;
+        checkout_url?: string;
         order?: Order;
       };
 
+      if (payload.checkout_url) {
+        window.location.href = payload.checkout_url;
+        return;
+      }
+
       if (!response.ok || !payload.order) {
-        setError(payload.error ?? "M-Pesa STK Push could not be initiated.");
+        setError(payload.error ?? "Payment could not be initiated.");
         return;
       }
 
@@ -500,10 +556,154 @@ export function BuyerEscrowClient({
                   />
                 </div>
                 {selectedPaymentMethod === "card" && (
-                  <p className="mt-1.5 text-[11px] text-slate-500">
-                    Visa / Mastercard checkout via Kopo Kopo; your 4-digit
-                    Release PIN is sent via SMS to this number.
-                  </p>
+                  <div className="mt-3 space-y-3 rounded-xl border border-slate-300 bg-white p-4 shadow-xs">
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-4 w-4 items-center justify-center rounded-full border-4 border-emerald-600 bg-white" />
+                        <span className="text-xs font-bold text-slate-900">
+                          Credit or debit card
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <CardsIcon />
+                        <Lock className="h-4 w-4 text-slate-500" />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="cardholder_name"
+                        className="block text-xs font-semibold text-slate-800"
+                      >
+                        Full name
+                      </label>
+                      <input
+                        id="cardholder_name"
+                        type="text"
+                        autoComplete="cc-name"
+                        required
+                        placeholder="Jane Wanjiku Kamau"
+                        value={cardholderName}
+                        onChange={(e) => setCardholderName(e.target.value)}
+                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="card_number"
+                        className="block text-xs font-semibold text-slate-800"
+                      >
+                        Card number
+                      </label>
+                      <div className="relative mt-1">
+                        <CreditCard className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <input
+                          id="card_number"
+                          type="text"
+                          inputMode="numeric"
+                          autoComplete="cc-number"
+                          required
+                          maxLength={23}
+                          placeholder="0000 0000 0000 0000"
+                          value={cardNumber}
+                          onChange={(e) => {
+                            const digits = e.target.value
+                              .replace(/\D/g, "")
+                              .slice(0, 19);
+                            const grouped =
+                              digits.match(/.{1,4}/g)?.join(" ") ?? "";
+                            setCardNumber(grouped);
+                          }}
+                          className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-3 pl-9 font-mono text-sm text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label
+                          htmlFor="card_expiry"
+                          className="block text-xs font-semibold text-slate-800"
+                        >
+                          Expiry date
+                        </label>
+                        <input
+                          id="card_expiry"
+                          type="text"
+                          inputMode="numeric"
+                          autoComplete="cc-exp"
+                          required
+                          maxLength={5}
+                          placeholder="MM/YY"
+                          value={cardExpiry}
+                          onChange={(e) => {
+                            const digits = e.target.value
+                              .replace(/\D/g, "")
+                              .slice(0, 4);
+                            const formatted =
+                              digits.length > 2
+                                ? `${digits.slice(0, 2)}/${digits.slice(2)}`
+                                : digits;
+                            setCardExpiry(formatted);
+                          }}
+                          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-mono text-sm text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="card_cvc"
+                          className="block text-xs font-semibold text-slate-800"
+                        >
+                          Security code
+                        </label>
+                        <div className="relative mt-1">
+                          <input
+                            id="card_cvc"
+                            type="password"
+                            inputMode="numeric"
+                            autoComplete="cc-csc"
+                            required
+                            maxLength={4}
+                            placeholder="CVC"
+                            value={cardCvc}
+                            onChange={(e) =>
+                              setCardCvc(
+                                e.target.value.replace(/\D/g, "").slice(0, 4)
+                              )
+                            }
+                            className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-9 pl-3 font-mono text-sm text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+                          />
+                          <span
+                            title="3-digit code on the back of your card (4 digits on Amex)"
+                            className="absolute top-1/2 right-2.5 -translate-y-1/2 text-slate-400"
+                          >
+                            <HelpCircle className="h-4 w-4" />
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="card_email"
+                        className="block text-xs font-semibold text-slate-800"
+                      >
+                        Email (for receipt)
+                      </label>
+                      <input
+                        id="card_email"
+                        type="email"
+                        autoComplete="email"
+                        required
+                        placeholder="jane@example.com"
+                        value={cardEmail}
+                        onChange={(e) => setCardEmail(e.target.value)}
+                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+                      />
+                    </div>
+                  </div>
                 )}
               </div>
 
@@ -525,8 +725,8 @@ export function BuyerEscrowClient({
               </button>
 
               <p className="text-center text-[11px] leading-relaxed text-slate-500">
-                Money stays in PayOnDrop escrow until the rider delivers and you
-                share your 4-digit Release PIN.
+                Money stays in PayOnDrop escrow until your order is delivered
+                and you share your 4-digit Release PIN.
               </p>
             </form>
           )}

@@ -11,6 +11,8 @@ interface StkPushBody {
   short_code?: unknown;
   buyer_phone?: unknown;
   payment_method?: unknown;
+  cardholder_name?: unknown;
+  buyer_email?: unknown;
 }
 
 export async function POST(request: Request) {
@@ -50,6 +52,26 @@ export async function POST(request: Request) {
         { error: "Invalid Kenyan phone number. Use 2547XXXXXXXX or 07XXXXXXXX." },
         { status: 400 }
       );
+    }
+
+    if (paymentMethod === "card") {
+      const cardholder =
+        typeof body.cardholder_name === "string"
+          ? body.cardholder_name.trim()
+          : "";
+      const buyerEmail =
+        typeof body.buyer_email === "string" ? body.buyer_email.trim() : "";
+      if (cardholder.length < 2 || !buyerEmail.includes("@")) {
+        return NextResponse.json(
+          {
+            error:
+              "Cardholder full name and valid email are required for card checkout.",
+          },
+          { status: 400 }
+        );
+      }
+      // TODO: For live card acquiring, initialize Paystack / Flutterwave / Pesapal
+      // hosted checkout and return { ok: true, checkout_url } before settling via webhook.
     }
 
     const serviceClient = createServiceRoleClient();
