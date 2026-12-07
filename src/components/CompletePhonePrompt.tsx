@@ -14,7 +14,7 @@ interface CompletePhonePromptProps {
 
 export function CompletePhonePrompt({
   title = "Add your M-Pesa phone number",
-  subtitle = "A Kenyan phone number is required for M-Pesa payments, SMS Release PINs, and rider dispatch.",
+  subtitle = "A mobile money phone number is required for M-Pesa payments, SMS Release PINs, and rider dispatch.",
   buttonLabel = "Save Phone & Continue",
 }: CompletePhonePromptProps) {
   const router = useRouter();
@@ -29,7 +29,7 @@ export function CompletePhonePrompt({
     const normalized = normalizeKenyanPhone(phone);
     if (!normalized) {
       setError(
-        "Enter a valid Kenyan M-Pesa phone number (e.g. 0712345678 or 254712345678)."
+        "Enter a valid M-Pesa phone number (e.g. 0712345678 or 254712345678)."
       );
       return;
     }

@@ -19,7 +19,9 @@ export interface PublicRiderOrder {
   short_code: string;
   item_name: string;
   status: Order["status"];
-  seller_payout_kes: number;
+  item_price: number;
+  delivery_fee: number;
+  platform_fee: number;
   pin_attempts: number;
 }
 
@@ -45,7 +47,7 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
     const normalizedPhone = normalizeKenyanPhone(riderPhone);
     if (!normalizedPhone) {
       setError(
-        "Enter a valid Kenyan phone number (e.g. 0712345678 or 254712345678)."
+        "Enter a valid phone number (e.g. 0712345678 or 254712345678)."
       );
       return;
     }
@@ -94,7 +96,9 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
         short_code: payload.order.short_code,
         item_name: payload.order.item_name,
         status: payload.order.status,
-        seller_payout_kes: payload.order.seller_payout_kes,
+        item_price: payload.order.item_price,
+        delivery_fee: payload.order.delivery_fee,
+        platform_fee: payload.order.platform_fee,
         pin_attempts: payload.order.pin_attempts ?? attemptsUsed + 1,
       });
       setPayoutRef(payload.payout?.reference ?? null);
@@ -232,7 +236,11 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
               <p className="mt-1 text-xs leading-relaxed text-emerald-800">
                 Seller payout of{" "}
                 <span className="font-semibold">
-                  {formatKes(order.seller_payout_kes)}
+                  {formatKes(
+                    Number(order.item_price) +
+                      Number(order.delivery_fee) -
+                      Number(order.platform_fee)
+                  )}
                 </span>{" "}
                 has been triggered. Thank you for delivering with PayOnDrop!
               </p>
@@ -244,7 +252,9 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
             </div>
           )}
 
-          {(order.status === "created" || order.status === "paid_held") && (
+          {(order.status === "requested" ||
+            order.status === "link_sent" ||
+            order.status === "paid_held") && (
             <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
               <div className="flex items-center gap-2 font-bold">
                 <Truck className="h-4 w-4 text-amber-700" />

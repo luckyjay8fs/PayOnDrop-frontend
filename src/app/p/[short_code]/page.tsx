@@ -83,7 +83,11 @@ export default async function BuyerEscrowPage({
                 </p>
               </div>
               <span className="shrink-0 rounded-lg bg-emerald-50 px-2.5 py-1 text-sm font-extrabold text-emerald-800">
-                {formatKes(typedOrder.buyer_total_kes)}
+                {formatKes(
+                  Number(typedOrder.item_price) +
+                    Number(typedOrder.delivery_fee) +
+                    Number(typedOrder.gateway_fee)
+                )}
               </span>
             </div>
           </div>

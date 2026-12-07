@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PaymentMethods } from "@/components/PaymentMethods";
 import {
   ArrowRight,
   CheckCircle2,
@@ -42,7 +43,7 @@ export default function HomePage() {
         <section className="mx-auto max-w-3xl px-4 pt-8 pb-10 sm:pt-12">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
             <Lock className="h-3.5 w-3.5" />
-            Built for Kenyan IG, WhatsApp & TikTok Sellers
+            Built for sellers and businesses on social media
           </div>
 
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
@@ -51,9 +52,10 @@ export default function HomePage() {
             trust issues.
           </h1>
           <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg">
-            Generate a PayOnDrop escrow link in 10 seconds, drop it in your
-            buyer&apos;s DM, and dispatch your boda rider only after M-Pesa
-            funds are locked in escrow.
+            Generate a PayOnDrop escrow link in 10 seconds, share it with your
+            buyer on Instagram, WhatsApp, TikTok, Facebook, X or anywhere you
+            sell, and dispatch your rider only after M-Pesa funds are locked in
+            escrow.
           </p>
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -112,11 +114,15 @@ export default function HomePage() {
               </p>
             </div>
           </div>
+
+          <div className="mt-8">
+            <PaymentMethods />
+          </div>
         </section>
       </main>
 
       <footer className="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
-        PayOnDrop Escrow MVP &middot; Free up to KES 1,059, then 0.8% fee
+        PayOnDrop Escrow MVP &middot; Free up to KES 499, then 0.8% fee
       </footer>
     </div>
   );

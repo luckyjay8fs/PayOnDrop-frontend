@@ -12,30 +12,27 @@ import {
   Smartphone,
   Truck,
 } from "lucide-react";
-import {
-  calculateEscrowBreakdown,
-  formatKes,
-  normalizeKenyanPhone,
-} from "@/lib/escrow";
+import { formatKes, normalizeKenyanPhone } from "@/lib/escrow";
 import { createClient } from "@/lib/supabase/client";
 import type { Order, OrderStatus } from "@/lib/types";
 import { StatusBadge } from "./StatusBadge";
+import { PaymentMethods } from "./PaymentMethods";
 
 const STEPS: { key: OrderStatus; label: string }[] = [
-  { key: "created", label: "Order" },
+  { key: "link_sent", label: "Order" },
   { key: "paid_held", label: "Held" },
   { key: "dispatched", label: "On Way" },
   { key: "completed", label: "Released" },
 ];
 
 const STEP_INDEX: Record<OrderStatus, number> = {
-  created: 0,
+  requested: 0,
+  link_sent: 0,
   paid_held: 1,
   dispatched: 2,
   completed: 3,
   rejected: 1,
-  disputed: 2,
-  refunded: 1,
+  expired: 0,
 };
 
 export function BuyerEscrowClient({
@@ -75,15 +72,17 @@ export function BuyerEscrowClient({
     };
   }, [order.id]);
 
-  const breakdown = calculateEscrowBreakdown(
-    order.price_kes,
-    order.delivery_fee_kes,
-    order.fee_payer
-  );
-
   const currentStep = STEP_INDEX[order.status];
-  const isBuyerPayingFee =
-    order.fee_payer === "buyer" || order.fee_payer === "split";
+  const buyerTotalKes =
+    Number(order.item_price) +
+    Number(order.delivery_fee) +
+    Number(order.gateway_fee);
+  const sellerPayoutKes = Math.max(
+    0,
+    Number(order.item_price) +
+      Number(order.delivery_fee) -
+      Number(order.platform_fee)
+  );
 
   async function handlePay(e: React.FormEvent) {
     e.preventDefault();
@@ -92,7 +91,7 @@ export function BuyerEscrowClient({
     const normalized = normalizeKenyanPhone(buyerPhone);
     if (!normalized) {
       setError(
-        "Enter a valid Kenyan M-Pesa number (e.g. 254712345678 or 0712345678)."
+        "Enter a valid M-Pesa number (e.g. 254712345678 or 0712345678)."
       );
       return;
     }
@@ -101,7 +100,7 @@ export function BuyerEscrowClient({
     try {
       const apiUrl =
         process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
-      const response = await fetch(`${apiUrl}/api/payments/stk-push`, {
+      const response = await fetch(`${apiUrl}/api/payments/kopokopo/stk-push`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -163,11 +162,21 @@ export function BuyerEscrowClient({
     setError(null);
     setLoading(true);
     try {
+      const supabase = createClient();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
       const apiUrl =
         process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+      const headers: HeadersInit = { "Content-Type": "application/json" };
+      if (session?.access_token) {
+        headers.Authorization = `Bearer ${session.access_token}`;
+      }
+
       const response = await fetch(`${apiUrl}/api/orders/reject`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ short_code: order.short_code }),
       });
 
@@ -256,37 +265,25 @@ export function BuyerEscrowClient({
             <div className="flex justify-between text-slate-600">
               <span>Item Price</span>
               <span className="font-medium text-slate-900">
-                {formatKes(order.price_kes)}
+                {formatKes(order.item_price)}
               </span>
             </div>
             <div className="flex justify-between text-slate-600">
-              <span>Delivery Fee</span>
+              <span>Delivery Fee (Non-refundable)</span>
               <span className="font-medium text-slate-900">
-                {formatKes(order.delivery_fee_kes)}
+                {formatKes(order.delivery_fee)}
               </span>
             </div>
-            {isBuyerPayingFee ? (
-              <div className="flex justify-between text-slate-600">
-                <span>
-                  PayOnDrop Fee (
-                  {order.fee_payer === "split" ? "Split 50-50" : "0.8% Escrow"})
-                </span>
-                <span className="font-medium text-slate-900">
-                  {formatKes(breakdown.buyerFeeKes)}
-                </span>
-              </div>
-            ) : (
-              <div className="flex justify-between text-slate-500">
-                <span>PayOnDrop Escrow Fee</span>
-                <span className="font-medium text-emerald-700">
-                  KES 0 (Seller pays)
-                </span>
-              </div>
-            )}
+            <div className="flex justify-between text-slate-600">
+              <span>Kopo Kopo Gateway Fee</span>
+              <span className="font-medium text-slate-900">
+                {formatKes(order.gateway_fee)}
+              </span>
+            </div>
             <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
               <span>Total</span>
               <span className="text-emerald-700">
-                {formatKes(order.buyer_total_kes)}
+                {formatKes(buyerTotalKes)}
               </span>
             </div>
           </div>
@@ -297,9 +294,10 @@ export function BuyerEscrowClient({
             </div>
           )}
 
-          {/* created -> Pay Safely with M-Pesa */}
-          {order.status === "created" && (
+          {/* requested / link_sent -> Pay Safely with M-Pesa */}
+          {(order.status === "link_sent" || order.status === "requested") && (
             <form onSubmit={handlePay} className="mt-4 space-y-3">
+              <PaymentMethods compact />
               <div>
                 <label
                   htmlFor="buyer_phone"
@@ -448,8 +446,8 @@ export function BuyerEscrowClient({
                 Delivery Confirmed
               </div>
               <p className="mt-1 text-xs text-emerald-800">
-                Funds ({formatKes(order.seller_payout_kes)}) have been released
-                to the seller. Thank you for using PayOnDrop!
+                Funds ({formatKes(sellerPayoutKes)}) have been credited
+                to the seller&apos;s PayOnDrop wallet.
               </p>
             </div>
           )}

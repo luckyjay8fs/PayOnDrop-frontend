@@ -133,7 +133,7 @@ export function AuthCard({
       normalizedPhone = normalizeKenyanPhone(phone);
       if (!normalizedPhone) {
         setError(
-          "Enter a valid Kenyan M-Pesa phone number (e.g. 0712345678 or 254712345678)."
+          "Enter a valid M-Pesa phone number (e.g. 0712345678 or 254712345678)."
         );
         return;
       }

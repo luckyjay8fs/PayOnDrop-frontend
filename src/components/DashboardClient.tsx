@@ -92,7 +92,17 @@ export function DashboardClient({
   const stats = useMemo(() => {
     const heldTotal = orders
       .filter((o) => o.status === "paid_held" || o.status === "dispatched")
-      .reduce((sum, o) => sum + o.seller_payout_kes, 0);
+      .reduce(
+        (sum, o) =>
+          sum +
+          Math.max(
+            0,
+            Number(o.item_price) +
+              Number(o.delivery_fee) -
+              Number(o.platform_fee)
+          ),
+        0
+      );
     const activeCount = orders.filter((o) => o.status !== "completed").length;
     return { heldTotal, activeCount };
   }, [orders]);
@@ -263,15 +273,19 @@ export function DashboardClient({
                         Buyer Total
                       </span>
                       <span className="font-bold text-slate-900">
-                        {formatKes(order.buyer_total_kes)}
+                        {formatKes(
+                          Number(order.item_price) +
+                            Number(order.delivery_fee) +
+                            Number(order.gateway_fee)
+                        )}
                       </span>
                     </div>
                     <div>
                       <span className="block text-[10px] text-slate-500">
-                        Fee ({order.fee_payer})
+                        Platform Fee
                       </span>
                       <span className="font-semibold text-slate-700">
-                        {formatKes(order.payondrop_fee_kes)}
+                        {formatKes(order.platform_fee)}
                       </span>
                     </div>
                     <div>
@@ -279,7 +293,14 @@ export function DashboardClient({
                         Your Payout
                       </span>
                       <span className="font-bold text-emerald-700">
-                        {formatKes(order.seller_payout_kes)}
+                        {formatKes(
+                          Math.max(
+                            0,
+                            Number(order.item_price) +
+                              Number(order.delivery_fee) -
+                              Number(order.platform_fee)
+                          )
+                        )}
                       </span>
                     </div>
                   </div>

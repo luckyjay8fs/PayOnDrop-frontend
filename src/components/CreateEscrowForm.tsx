@@ -22,6 +22,8 @@ export function CreateEscrowForm({
   onOrderCreated,
 }: CreateEscrowFormProps) {
   const [itemName, setItemName] = useState("");
+  const [itemDescription, setItemDescription] = useState("");
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [priceInput, setPriceInput] = useState("");
   const [deliveryInput, setDeliveryInput] = useState("200");
   const [feePayer, setFeePayer] = useState<FeePayer>("buyer");
@@ -35,8 +37,8 @@ export function CreateEscrowForm({
   const deliveryFeeKes = Number(deliveryInput) || 0;
 
   const breakdown = useMemo(
-    () => calculateEscrowBreakdown(priceKes, deliveryFeeKes, feePayer),
-    [priceKes, deliveryFeeKes, feePayer]
+    () => calculateEscrowBreakdown(priceKes, deliveryFeeKes),
+    [priceKes, deliveryFeeKes]
   );
 
   function getEscrowUrl(shortCode: string) {
@@ -82,6 +84,23 @@ export function CreateEscrowForm({
         return;
       }
 
+      const uploadedUrls: string[] = [];
+      for (const file of imageFiles) {
+        const ext = file.name.split(".").pop() ?? "jpg";
+        const path = `${session.user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { error: uploadErr } = await supabase.storage
+          .from("item-images")
+          .upload(path, file, { upsert: false });
+        if (!uploadErr) {
+          const { data: pub } = supabase.storage
+            .from("item-images")
+            .getPublicUrl(path);
+          if (pub?.publicUrl) {
+            uploadedUrls.push(pub.publicUrl);
+          }
+        }
+      }
+
       const apiUrl =
         process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
       const response = await fetch(`${apiUrl}/api/orders/create`, {
@@ -92,6 +111,8 @@ export function CreateEscrowForm({
         },
         body: JSON.stringify({
           item_name: itemName.trim(),
+          item_description: itemDescription.trim() || undefined,
+          item_images: uploadedUrls,
           item_price: Math.round(priceKes),
           delivery_fee: Math.round(deliveryFeeKes),
           fee_payer: feePayer,
@@ -113,6 +134,8 @@ export function CreateEscrowForm({
       setCreatedOrder(insertedOrder);
       onOrderCreated(insertedOrder);
       setItemName("");
+      setItemDescription("");
+      setImageFiles([]);
       setPriceInput("");
       setDeliveryInput("200");
       setCopied(false);
@@ -133,7 +156,7 @@ export function CreateEscrowForm({
             Create Escrow Link
           </h2>
           <p className="text-xs text-slate-500">
-            Generate a pay-on-delivery link for WhatsApp, IG, or TikTok DMs.
+            Generate a pay-on-delivery link to share on any social platform or chat.
           </p>
         </div>
       </div>
@@ -203,7 +226,7 @@ export function CreateEscrowForm({
           <span className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
             Who Pays the 0.8% PayOnDrop Fee?{" "}
             <span className="font-normal lowercase text-slate-400">
-              (free under KES 1,060)
+              (free &le; KES 499)
             </span>
           </span>
           <div className="mt-1.5 grid grid-cols-3 gap-2">
@@ -230,11 +253,44 @@ export function CreateEscrowForm({
           </div>
         </div>
 
+        <div>
+          <label
+            htmlFor="item_description"
+            className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+          >
+            Item Description &amp; Photos (Optional)
+          </label>
+          <input
+            id="item_description"
+            type="text"
+            maxLength={240}
+            placeholder="Color, size, condition..."
+            value={itemDescription}
+            onChange={(e) => setItemDescription(e.target.value)}
+            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+          />
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={(e) =>
+              setImageFiles(Array.from(e.target.files ?? []).slice(0, 4))
+            }
+            className="mt-2 block w-full text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200"
+          />
+        </div>
+
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
           <div className="flex items-center justify-between text-slate-600">
-            <span>PayOnDrop Escrow Fee (free under KES 1,060; 0.8% above)</span>
+            <span>Kopo Kopo Gateway Fee (0.55%, max KES 200)</span>
             <span className="font-semibold text-slate-900">
-              {priceKes > 0 ? formatKes(breakdown.payondropFeeKes) : "KES 0"}
+              {priceKes > 0 ? formatKes(breakdown.gatewayFeeKes) : "KES 0"}
+            </span>
+          </div>
+          <div className="mt-1.5 flex items-center justify-between text-slate-600">
+            <span>PayOnDrop Platform Fee (free &le; KES 499; 0.8% above)</span>
+            <span className="font-semibold text-slate-900">
+              {priceKes > 0 ? formatKes(breakdown.platformFeeKes) : "KES 0"}
             </span>
           </div>
           <div className="mt-1.5 flex items-center justify-between text-slate-600">
@@ -244,7 +300,7 @@ export function CreateEscrowForm({
             </span>
           </div>
           <div className="mt-1.5 flex items-center justify-between border-t border-slate-200 pt-1.5 text-slate-600">
-            <span>Your Payout on Delivery</span>
+            <span>Your Wallet Credit on Delivery</span>
             <span className="font-bold text-emerald-700">
               {priceKes > 0 ? formatKes(breakdown.sellerPayoutKes) : "KES 0"}
             </span>
@@ -280,7 +336,11 @@ export function CreateEscrowForm({
               </p>
               <p className="mt-0.5 text-sm font-semibold text-slate-900">
                 {createdOrder.item_name} &middot;{" "}
-                {formatKes(createdOrder.buyer_total_kes)}
+                {formatKes(
+                  Number(createdOrder.item_price) +
+                    Number(createdOrder.delivery_fee) +
+                    Number(createdOrder.gateway_fee)
+                )}
               </p>
               <p className="mt-0.5 font-mono text-xs text-emerald-700">
                 p/{createdOrder.short_code}
@@ -304,7 +364,7 @@ export function CreateEscrowForm({
             {copied ? (
               <>
                 <Check className="h-4 w-4" />
-                Copied Link for WhatsApp / IG DM!
+                Link copied! Share it anywhere.
               </>
             ) : (
               <>

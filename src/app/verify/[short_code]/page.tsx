@@ -45,7 +45,9 @@ export default async function RiderVerifyPage({
   const supabase = await createClient();
   const { data: order } = await supabase
     .from("orders")
-    .select("id, short_code, item_name, status, seller_payout_kes, pin_attempts")
+    .select(
+      "id, short_code, item_name, status, item_price, delivery_fee, platform_fee, pin_attempts"
+    )
     .eq("short_code", short_code)
     .maybeSingle();
 

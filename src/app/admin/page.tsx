@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { AdminClient } from "@/components/AdminClient";
 import { getSupabaseEnv } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import type { Order, OrderEvent, PayoutLog } from "@/lib/types";
+import type { Order, OrderEvent, WalletTransaction } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +26,7 @@ export default async function AdminPage() {
     notFound();
   }
 
-  const [ordersRes, eventsRes, payoutsRes] = await Promise.all([
+  const [ordersRes, eventsRes, walletTxRes, ledgerRes] = await Promise.all([
     supabase
       .from("orders")
       .select("*")
@@ -36,16 +36,29 @@ export default async function AdminPage() {
       .select("*")
       .order("created_at", { ascending: true }),
     supabase
-      .from("payout_logs")
+      .from("wallet_transactions")
       .select("*")
       .order("created_at", { ascending: false }),
+    supabase
+      .from("platform_ledger")
+      .select("platform_revenue_balance")
+      .eq("id", 1)
+      .maybeSingle(),
   ]);
+
+  const platformBalance = Number(
+    (ledgerRes.data as { platform_revenue_balance?: number } | null)
+      ?.platform_revenue_balance ?? 0
+  );
 
   return (
     <AdminClient
       initialOrders={(ordersRes.data as Order[]) ?? []}
       initialEvents={(eventsRes.data as OrderEvent[]) ?? []}
-      initialPayoutLogs={(payoutsRes.data as PayoutLog[]) ?? []}
+      initialWalletTransactions={
+        (walletTxRes.data as WalletTransaction[]) ?? []
+      }
+      platformRevenueBalance={platformBalance}
       adminEmail={user.email ?? user.id}
     />
   );

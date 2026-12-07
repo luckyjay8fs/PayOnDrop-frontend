@@ -30,7 +30,7 @@ export function DispatchRiderModal({
 
     const normalized = normalizeKenyanPhone(riderPhone);
     if (!normalized) {
-      setError("Enter a valid Kenyan phone number (e.g. 254712345678 or 0712345678).");
+      setError("Enter a valid phone number (e.g. 254712345678 or 0712345678).");
       return;
     }
 
@@ -105,7 +105,13 @@ export function DispatchRiderModal({
               </h3>
               <p className="text-xs text-slate-500">
                 Order <span className="font-mono">p/{order.short_code}</span>{" "}
-                &middot; {formatKes(order.seller_payout_kes)} payout
+                &middot;{" "}
+                {formatKes(
+                  Number(order.item_price) +
+                    Number(order.delivery_fee) -
+                    Number(order.platform_fee)
+                )}{" "}
+                payout
               </p>
             </div>
           </div>
