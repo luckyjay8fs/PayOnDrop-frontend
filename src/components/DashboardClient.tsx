@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  ArrowDownLeft,
+  ArrowUpRight,
   Check,
   Copy,
   ExternalLink,
@@ -11,19 +13,33 @@ import {
   Package,
   ShieldCheck,
   Truck,
+  Wallet,
 } from "lucide-react";
 import { formatKes } from "@/lib/escrow";
 import { createClient } from "@/lib/supabase/client";
-import type { Order, OrderStatus } from "@/lib/types";
+import type { Order, OrderStatus, WalletTransaction } from "@/lib/types";
 import { CreateEscrowForm } from "./CreateEscrowForm";
 import { DispatchRiderModal } from "./DispatchRiderModal";
 import { StatusBadge } from "./StatusBadge";
+import { WithdrawModal } from "./WithdrawModal";
 
 interface DashboardClientProps {
   userId: string;
   userEmail: string;
   initialOrders: Order[];
+  initialWalletBalance: number;
+  defaultMpesaPhone: string;
+  initialWalletTransactions: WalletTransaction[];
 }
+
+const WALLET_TX_LABELS: Record<WalletTransaction["type"], string> = {
+  escrow_release: "Escrow Release",
+  delivery_compensation: "Delivery Compensation",
+  refund: "Escrow Refund",
+  withdrawal: "M-Pesa Withdrawal",
+  platform_fee: "Platform Fee",
+  admin_sweep: "Admin Sweep",
+};
 
 type FilterTab = "all" | "active" | "completed";
 
@@ -31,9 +47,18 @@ export function DashboardClient({
   userId,
   userEmail,
   initialOrders,
+  initialWalletBalance,
+  defaultMpesaPhone,
+  initialWalletTransactions,
 }: DashboardClientProps) {
   const router = useRouter();
   const [orders, setOrders] = useState<Order[]>(initialOrders);
+  const [walletBalance, setWalletBalance] = useState<number>(initialWalletBalance);
+  const [walletTransactions, setWalletTransactions] = useState<WalletTransaction[]>(
+    initialWalletTransactions
+  );
+  const [withdrawModalOpen, setWithdrawModalOpen] = useState(false);
+  const [withdrawNotice, setWithdrawNotice] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterTab>("active");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [dispatchingOrder, setDispatchingOrder] = useState<Order | null>(null);
@@ -70,6 +95,39 @@ export function DashboardClient({
           }
         }
       )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "profiles",
+          filter: `id=eq.${userId}`,
+        },
+        (payload) => {
+          const nextBalance = Number(
+            (payload.new as { wallet_balance?: number | string }).wallet_balance
+          );
+          if (Number.isFinite(nextBalance)) {
+            setWalletBalance(nextBalance);
+          }
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "wallet_transactions",
+          filter: `user_id=eq.${userId}`,
+        },
+        (payload) => {
+          const incoming = payload.new as WalletTransaction;
+          setWalletTransactions((prev) => {
+            if (prev.some((t) => t.id === incoming.id)) return prev;
+            return [incoming, ...prev].slice(0, 15);
+          });
+        }
+      )
       .subscribe((status) => {
         setRealtimeLive(status === "SUBSCRIBED");
       });
@@ -91,7 +149,12 @@ export function DashboardClient({
 
   const stats = useMemo(() => {
     const heldTotal = orders
-      .filter((o) => o.status === "paid_held" || o.status === "dispatched")
+      .filter(
+        (o) =>
+          o.status === "paid_held" ||
+          o.status === "dispatched" ||
+          o.status === "not_received"
+      )
       .reduce(
         (sum, o) =>
           sum + Math.max(0, Number(o.item_price) + Number(o.delivery_fee)),
@@ -168,6 +231,105 @@ export function DashboardClient({
       </header>
 
       <main className="mx-auto max-w-3xl space-y-5 px-4 pt-5">
+        {/* Available Wallet Balance */}
+        <section className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-white p-5 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                <Wallet className="h-4 w-4" />
+                <span>Available Wallet Balance</span>
+              </div>
+              <p className="mt-1.5 text-3xl font-extrabold tracking-tight text-slate-900">
+                {formatKes(walletBalance)}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                Includes completed payouts, delivery fees, and buyer refunds.
+                Minimum withdrawal KES 100 (KES 50 Kopo Kopo fee).
+              </p>
+            </div>
+
+            <button
+              type="button"
+              disabled={walletBalance < 100}
+              onClick={() => setWithdrawModalOpen(true)}
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+            >
+              <ArrowUpRight className="h-4 w-4" />
+              Withdraw to M-Pesa
+            </button>
+          </div>
+
+          {withdrawNotice && (
+            <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+              {withdrawNotice}
+            </div>
+          )}
+        </section>
+
+        {/* Recent Wallet Transactions */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-slate-900">
+              Recent Wallet Transactions
+            </h2>
+            <span className="text-[11px] text-slate-400">
+              Latest {walletTransactions.length}
+            </span>
+          </div>
+
+          {walletTransactions.length === 0 ? (
+            <p className="mt-3 text-xs text-slate-500">
+              No wallet transactions yet. Completed payouts and refunds will
+              appear here.
+            </p>
+          ) : (
+            <div className="mt-3 divide-y divide-slate-100">
+              {walletTransactions.map((tx) => {
+                const isDebit = tx.type === "withdrawal";
+                return (
+                  <div
+                    key={tx.id}
+                    className="flex items-center justify-between gap-3 py-2.5 text-xs"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={`flex h-7 w-7 items-center justify-center rounded-full ${
+                          isDebit
+                            ? "bg-rose-50 text-rose-600"
+                            : "bg-emerald-50 text-emerald-700"
+                        }`}
+                      >
+                        {isDebit ? (
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        ) : (
+                          <ArrowDownLeft className="h-3.5 w-3.5" />
+                        )}
+                      </span>
+                      <div>
+                        <p className="font-semibold text-slate-800">
+                          {WALLET_TX_LABELS[tx.type] ?? tx.type}
+                        </p>
+                        <p className="text-[11px] text-slate-400">
+                          {new Date(tx.created_at).toLocaleString()} ·{" "}
+                          <span className="capitalize">{tx.status}</span>
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`font-bold ${
+                        isDebit ? "text-rose-600" : "text-emerald-700"
+                      }`}
+                    >
+                      {isDebit ? "-" : "+"}
+                      {formatKes(Number(tx.amount))}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
         {/* Quick Stats */}
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
@@ -370,6 +532,20 @@ export function DashboardClient({
         order={dispatchingOrder}
         onClose={() => setDispatchingOrder(null)}
         onDispatched={handleDispatched}
+      />
+
+      <WithdrawModal
+        open={withdrawModalOpen}
+        walletBalance={walletBalance}
+        defaultPhone={defaultMpesaPhone}
+        onClose={() => setWithdrawModalOpen(false)}
+        onSuccess={({ newBalance, transaction, netSent, mpesaPhone }) => {
+          setWalletBalance(newBalance);
+          setWalletTransactions((prev) => [transaction, ...prev].slice(0, 15));
+          setWithdrawNotice(
+            `Sent ${formatKes(netSent)} to ${mpesaPhone} (KES 50 Kopo Kopo fee deducted).`
+          );
+        }}
       />
     </div>
   );

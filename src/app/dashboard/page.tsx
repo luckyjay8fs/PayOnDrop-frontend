@@ -6,7 +6,7 @@ import { DashboardClient } from "@/components/DashboardClient";
 import { ensureSellerProfile } from "@/lib/sellers";
 import { getSupabaseEnv } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import type { Order } from "@/lib/types";
+import type { Order, WalletTransaction } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -85,17 +85,39 @@ export default async function DashboardPage() {
 
   await ensureSellerProfile(supabase, user);
 
-  const { data: orders } = await supabase
-    .from("orders")
-    .select("*")
-    .eq("seller_id", user.id)
-    .order("created_at", { ascending: false });
+  const [ordersRes, profileRes, walletTxRes] = await Promise.all([
+    supabase
+      .from("orders")
+      .select("*")
+      .eq("seller_id", user.id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("profiles")
+      .select("wallet_balance, mpesa_phone")
+      .eq("id", user.id)
+      .maybeSingle(),
+    supabase
+      .from("wallet_transactions")
+      .select("*")
+      .eq("user_id", user.id)
+      .in("type", ["escrow_release", "delivery_compensation", "refund", "withdrawal"])
+      .order("created_at", { ascending: false })
+      .limit(15),
+  ]);
+
+  const profileRow = profileRes.data as {
+    wallet_balance?: number | string | null;
+    mpesa_phone?: string | null;
+  } | null;
 
   return (
     <DashboardClient
       userId={user.id}
       userEmail={user.email ?? "Seller"}
-      initialOrders={(orders as Order[]) ?? []}
+      initialOrders={(ordersRes.data as Order[]) ?? []}
+      initialWalletBalance={Number(profileRow?.wallet_balance ?? 0)}
+      defaultMpesaPhone={profileRow?.mpesa_phone ?? savedPhone}
+      initialWalletTransactions={(walletTxRes.data as WalletTransaction[]) ?? []}
     />
   );
 }
