@@ -10,7 +10,7 @@ interface PaymentMethod {
   status: MethodStatus;
 }
 
-function MpesaIcon() {
+export function MpesaIcon() {
   return (
     <svg
       viewBox="0 0 42 28"
@@ -53,7 +53,7 @@ function MpesaIcon() {
   );
 }
 
-function AirtelMoneyIcon() {
+export function AirtelMoneyIcon() {
   return (
     <svg
       viewBox="0 0 36 28"
@@ -86,7 +86,7 @@ function AirtelMoneyIcon() {
   );
 }
 
-function CardsIcon() {
+export function CardsIcon() {
   return (
     <svg
       viewBox="0 0 36 28"

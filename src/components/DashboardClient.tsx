@@ -20,6 +20,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Order, OrderStatus, WalletTransaction } from "@/lib/types";
 import { CreateEscrowForm } from "./CreateEscrowForm";
 import { DispatchRiderModal } from "./DispatchRiderModal";
+import { AirtelMoneyIcon, CardsIcon, MpesaIcon } from "./PaymentMethods";
 import { StatusBadge } from "./StatusBadge";
 import { WithdrawModal } from "./WithdrawModal";
 
@@ -147,6 +148,17 @@ export function DashboardClient({
     return orders;
   }, [orders, filter]);
 
+  const walletFlags = useMemo(() => {
+    const hasRefunds = walletTransactions.some((t) => t.type === "refund");
+    const hasSellerEarnings = walletTransactions.some(
+      (t) => t.type === "escrow_release" || t.type === "delivery_compensation"
+    );
+    return {
+      hasRefunds,
+      isRefundOnly: hasRefunds && !hasSellerEarnings,
+    };
+  }, [walletTransactions]);
+
   const stats = useMemo(() => {
     const heldTotal = orders
       .filter(
@@ -264,6 +276,40 @@ export function DashboardClient({
               {withdrawNotice}
             </div>
           )}
+
+          <div className="mt-4 border-t border-emerald-100 pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                {walletFlags.isRefundOnly
+                  ? "Refund withdrawal method (original payment mode)"
+                  : "Withdrawal options"}
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-800">
+                  <MpesaIcon />
+                  <span>M-Pesa</span>
+                </span>
+                {!walletFlags.isRefundOnly && (
+                  <>
+                    <span
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-500 opacity-75"
+                      title="Airtel Money withdrawals coming soon"
+                    >
+                      <AirtelMoneyIcon />
+                      <span>Airtel Money · Soon</span>
+                    </span>
+                    <span
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-500 opacity-75"
+                      title="Card payouts coming soon"
+                    >
+                      <CardsIcon />
+                      <span>Card · Soon</span>
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
         </section>
 
         {/* Recent Wallet Transactions */}
@@ -538,6 +584,8 @@ export function DashboardClient({
         open={withdrawModalOpen}
         walletBalance={walletBalance}
         defaultPhone={defaultMpesaPhone}
+        hasRefunds={walletFlags.hasRefunds}
+        isRefundOnly={walletFlags.isRefundOnly}
         onClose={() => setWithdrawModalOpen(false)}
         onSuccess={({ newBalance, transaction, netSent, mpesaPhone }) => {
           setWalletBalance(newBalance);

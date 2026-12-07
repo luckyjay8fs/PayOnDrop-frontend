@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { AlertCircle, ArrowDownToLine, Loader2, X } from "lucide-react";
+import { AlertCircle, ArrowDownToLine, Info, Loader2, X } from "lucide-react";
 import { formatKes, normalizeKenyanPhone } from "@/lib/escrow";
 import type { WalletTransaction } from "@/lib/types";
+import { AirtelMoneyIcon, CardsIcon, MpesaIcon } from "./PaymentMethods";
 
 const MIN_WITHDRAWAL_KES = 100;
 const MAX_WITHDRAWAL_KES = 250_000;
@@ -13,6 +14,8 @@ interface WithdrawModalProps {
   open: boolean;
   walletBalance: number;
   defaultPhone: string;
+  hasRefunds?: boolean;
+  isRefundOnly?: boolean;
   onClose: () => void;
   onSuccess: (result: {
     newBalance: number;
@@ -26,6 +29,8 @@ export function WithdrawModal({
   open,
   walletBalance,
   defaultPhone,
+  hasRefunds = false,
+  isRefundOnly = false,
   onClose,
   onSuccess,
 }: WithdrawModalProps) {
@@ -165,6 +170,69 @@ export function WithdrawModal({
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+              {isRefundOnly ? "Original Payment Method (Refund)" : "Withdraw Via"}
+            </p>
+            <div className="mt-1.5 grid grid-cols-3 gap-2">
+              <div className="flex items-center gap-2 rounded-xl border border-emerald-400 bg-emerald-50/40 px-2 py-2 ring-1 ring-emerald-200">
+                <MpesaIcon />
+                <span className="min-w-0">
+                  <span className="block truncate text-[11px] font-bold text-slate-900">
+                    M-Pesa
+                  </span>
+                  <span className="block truncate text-[10px] text-emerald-700">
+                    Active
+                  </span>
+                </span>
+              </div>
+
+              {!isRefundOnly && (
+                <>
+                  <div
+                    className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 opacity-65"
+                    title="Airtel Money withdrawals coming soon"
+                  >
+                    <AirtelMoneyIcon />
+                    <span className="min-w-0">
+                      <span className="block truncate text-[11px] font-bold text-slate-900">
+                        Airtel
+                      </span>
+                      <span className="block truncate text-[10px] text-slate-500">
+                        Soon
+                      </span>
+                    </span>
+                  </div>
+
+                  <div
+                    className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 opacity-65"
+                    title="Card payouts coming soon"
+                  >
+                    <CardsIcon />
+                    <span className="min-w-0">
+                      <span className="block truncate text-[11px] font-bold text-slate-900">
+                        Card
+                      </span>
+                      <span className="block truncate text-[10px] text-slate-500">
+                        Soon
+                      </span>
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          {hasRefunds && (
+            <div className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-[11px] text-sky-900">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-600" />
+              <span>
+                Buyer refunds can only be withdrawn via the original mode of
+                payment (M-Pesa).
+              </span>
+            </div>
+          )}
+
           <div>
             <div className="flex items-center justify-between">
               <label
