@@ -63,7 +63,8 @@ export function AdminClient({
         sum +
         Number(o.item_price) +
         Number(o.delivery_fee) +
-        Number(o.gateway_fee),
+        Number(o.gateway_fee) +
+        Number(o.platform_fee),
       0
     );
     const totalFeeEarningsKes = completed.reduce(
@@ -222,6 +223,12 @@ export function AdminClient({
                           Delivery Comp: {formatKes(order.delivery_fee)} &middot;
                           Platform Fee: {formatKes(order.platform_fee)}
                         </p>
+                        {order.rejection_reason && (
+                          <p className="mt-1 text-xs text-rose-700">
+                            <span className="font-semibold">Reason:</span>{" "}
+                            {order.rejection_reason}
+                          </p>
+                        )}
                       </div>
 
                       <div className="text-right text-[11px] text-slate-500">
@@ -416,7 +423,8 @@ export function AdminClient({
                           {formatKes(
                             Number(order.item_price) +
                               Number(order.delivery_fee) +
-                              Number(order.gateway_fee)
+                              Number(order.gateway_fee) +
+                              Number(order.platform_fee)
                           )}
                         </td>
                         <td className="py-2.5 pr-3 font-semibold text-emerald-700">

@@ -107,9 +107,7 @@ export function DispatchRiderModal({
                 Order <span className="font-mono">p/{order.short_code}</span>{" "}
                 &middot;{" "}
                 {formatKes(
-                  Number(order.item_price) +
-                    Number(order.delivery_fee) -
-                    Number(order.platform_fee)
+                  Number(order.item_price) + Number(order.delivery_fee)
                 )}{" "}
                 payout
               </p>

@@ -18,22 +18,22 @@ describe("calculatePlatformFee & calculateEscrowBreakdown", () => {
     assert.equal(result.sellerPayoutKes, 500);
   });
 
-  it("computes Kopo Kopo 0.55% collection fee + 0.8% platform fee", () => {
+  it("computes Kopo Kopo 0.55% collection fee + buyer-paid 0.8% platform fee", () => {
     assert.equal(calculatePlatformFee(500), 4);
     const result = calculateEscrowBreakdown(4800, 200);
     // 0.8% of 4800 = 38; ceil(5000 * 0.0055) = 28
     assert.equal(result.subtotalKes, 5000);
     assert.equal(result.platformFeeKes, 38);
     assert.equal(result.gatewayFeeKes, 28);
-    assert.equal(result.buyerTotalKes, 5028);
-    assert.equal(result.sellerPayoutKes, 4962);
+    assert.equal(result.buyerTotalKes, 5066);
+    assert.equal(result.sellerPayoutKes, 5000);
   });
 
   it("caps Kopo Kopo collection fee at KES 200 for large orders", () => {
     const result = calculateEscrowBreakdown(40000, 500);
     assert.equal(result.gatewayFeeKes, 200);
     assert.equal(result.platformFeeKes, 320);
-    assert.equal(result.buyerTotalKes, 40700);
+    assert.equal(result.buyerTotalKes, 41020);
   });
 });
 

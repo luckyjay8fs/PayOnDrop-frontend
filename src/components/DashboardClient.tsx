@@ -94,13 +94,7 @@ export function DashboardClient({
       .filter((o) => o.status === "paid_held" || o.status === "dispatched")
       .reduce(
         (sum, o) =>
-          sum +
-          Math.max(
-            0,
-            Number(o.item_price) +
-              Number(o.delivery_fee) -
-              Number(o.platform_fee)
-          ),
+          sum + Math.max(0, Number(o.item_price) + Number(o.delivery_fee)),
         0
       );
     const activeCount = orders.filter((o) => o.status !== "completed").length;
@@ -276,7 +270,8 @@ export function DashboardClient({
                         {formatKes(
                           Number(order.item_price) +
                             Number(order.delivery_fee) +
-                            Number(order.gateway_fee)
+                            Number(order.gateway_fee) +
+                            Number(order.platform_fee)
                         )}
                       </span>
                     </div>
@@ -297,8 +292,7 @@ export function DashboardClient({
                           Math.max(
                             0,
                             Number(order.item_price) +
-                              Number(order.delivery_fee) -
-                              Number(order.platform_fee)
+                              Number(order.delivery_fee)
                           )
                         )}
                       </span>

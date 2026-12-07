@@ -45,7 +45,10 @@ export function BuyerEscrowClient({
   const [order, setOrder] = useState<Order>(initialOrder);
   const [buyerPhone, setBuyerPhone] = useState(defaultBuyerPhone);
   const [loading, setLoading] = useState(false);
-  const [confirmReject, setConfirmReject] = useState(false);
+  const [actionTab, setActionTab] = useState<"delivered" | "reject">(
+    "delivered"
+  );
+  const [rejectionReason, setRejectionReason] = useState("");
   const [testPin, setTestPin] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -76,12 +79,11 @@ export function BuyerEscrowClient({
   const buyerTotalKes =
     Number(order.item_price) +
     Number(order.delivery_fee) +
-    Number(order.gateway_fee);
+    Number(order.gateway_fee) +
+    Number(order.platform_fee);
   const sellerPayoutKes = Math.max(
     0,
-    Number(order.item_price) +
-      Number(order.delivery_fee) -
-      Number(order.platform_fee)
+    Number(order.item_price) + Number(order.delivery_fee)
   );
 
   async function handlePay(e: React.FormEvent) {
@@ -158,8 +160,16 @@ export function BuyerEscrowClient({
     }
   }
 
-  async function handleRejectAtGate() {
+  async function handleRejectAtGate(e: React.FormEvent) {
+    e.preventDefault();
     setError(null);
+
+    const trimmedReason = rejectionReason.trim();
+    if (trimmedReason.length < 3) {
+      setError("Please enter a reason for rejecting this item before refunding.");
+      return;
+    }
+
     setLoading(true);
     try {
       const supabase = createClient();
@@ -177,7 +187,10 @@ export function BuyerEscrowClient({
       const response = await fetch(`${apiUrl}/api/orders/reject`, {
         method: "POST",
         headers,
-        body: JSON.stringify({ short_code: order.short_code }),
+        body: JSON.stringify({
+          short_code: order.short_code,
+          rejection_reason: trimmedReason,
+        }),
       });
 
       const payload = (await response.json()) as {
@@ -191,7 +204,7 @@ export function BuyerEscrowClient({
       }
 
       setOrder(payload.order);
-      setConfirmReject(false);
+      setRejectionReason("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to reject order.");
     } finally {
@@ -260,6 +273,86 @@ export function BuyerEscrowClient({
             </div>
           )}
 
+          {order.order_items && order.order_items.length > 0 ? (
+            <div className="mt-4 space-y-2 rounded-xl border border-slate-200 bg-white p-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                Items in this Order ({order.order_items.length})
+              </p>
+              <ul className="divide-y divide-slate-100">
+                {order.order_items.map((item, idx) => (
+                  <li key={`${item.name}-${idx}`} className="py-2 first:pt-0 last:pb-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-900">
+                          {item.name}
+                        </p>
+                        {item.description && (
+                          <p className="mt-0.5 text-[11px] text-slate-500">
+                            {item.description}
+                          </p>
+                        )}
+                      </div>
+                      <span className="shrink-0 text-xs font-semibold text-slate-800">
+                        {formatKes(item.price)}
+                      </span>
+                    </div>
+                    {item.images && item.images.length > 0 && (
+                      <div className="mt-2 flex gap-2 overflow-x-auto">
+                        {item.images.map((url, imgIdx) => (
+                          <a
+                            key={`${url}-${imgIdx}`}
+                            href={url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-slate-200"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={url}
+                              alt={item.name}
+                              className="h-full w-full object-cover"
+                            />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            (order.item_description ||
+              (order.item_images && order.item_images.length > 0)) && (
+              <div className="mt-3 space-y-2">
+                {order.item_description && (
+                  <p className="text-xs text-slate-600">
+                    {order.item_description}
+                  </p>
+                )}
+                {order.item_images && order.item_images.length > 0 && (
+                  <div className="flex gap-2 overflow-x-auto">
+                    {order.item_images.map((url, idx) => (
+                      <a
+                        key={`${url}-${idx}`}
+                        href={url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-200"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={url}
+                          alt={order.item_name}
+                          className="h-full w-full object-cover"
+                        />
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )
+          )}
+
           {/* Price Breakdown */}
           <div className="mt-4 space-y-2 rounded-xl bg-slate-50 p-3.5 text-sm">
             <div className="flex justify-between text-slate-600">
@@ -275,6 +368,12 @@ export function BuyerEscrowClient({
               </span>
             </div>
             <div className="flex justify-between text-slate-600">
+              <span>Protection Fee (0.8%)</span>
+              <span className="font-medium text-slate-900">
+                {formatKes(order.platform_fee)}
+              </span>
+            </div>
+            <div className="flex justify-between text-slate-600">
               <span>Kopo Kopo Gateway Fee</span>
               <span className="font-medium text-slate-900">
                 {formatKes(order.gateway_fee)}
@@ -286,6 +385,11 @@ export function BuyerEscrowClient({
                 {formatKes(buyerTotalKes)}
               </span>
             </div>
+            <p className="pt-1 text-[11px] leading-relaxed text-slate-500">
+              If you reject the item at the doorstep, 100% of your Item Price (
+              {formatKes(order.item_price)}) is refunded instantly. Delivery and
+              protection fees are non-refundable.
+            </p>
           </div>
 
           {error && (
@@ -341,100 +445,179 @@ export function BuyerEscrowClient({
             </form>
           )}
 
-          {/* paid_held -> Release PIN sent via SMS + Reject Item at Gate */}
+          {/* paid_held / dispatched -> Tabbed Delivered (Share PIN) vs Reject Item */}
           {(order.status === "paid_held" || order.status === "dispatched") && (
             <div className="mt-4 space-y-3">
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-                <div className="flex items-start gap-2.5">
-                  <MessageSquareLock className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
-                  <div>
-                    <p className="text-sm font-bold text-emerald-950">
-                      Payment Held Safely in Escrow
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-emerald-900">
-                      Your <strong>4-digit Release PIN</strong> has been sent
-                      via SMS to{" "}
-                      <span className="font-mono font-semibold">
-                        {order.buyer_phone ?? "your M-Pesa number"}
-                      </span>
-                      . Only share this PIN with the rider after inspecting your
-                      item.
-                    </p>
-                    {testPin && (
-                      <p className="mt-2 inline-block rounded-lg border border-dashed border-amber-400 bg-amber-50 px-2.5 py-1.5 font-mono text-xs font-bold text-amber-900">
-                        DEV MODE · Simulated SMS Release PIN: {testPin}
-                      </p>
-                    )}
-                  </div>
-                </div>
+              <div className="grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActionTab("delivered");
+                    setError(null);
+                  }}
+                  className={`rounded-lg py-2 text-xs font-bold transition ${
+                    actionTab === "delivered"
+                      ? "bg-white text-emerald-800 shadow-xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  Delivered (Share PIN)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActionTab("reject");
+                    setError(null);
+                  }}
+                  className={`rounded-lg py-2 text-xs font-bold transition ${
+                    actionTab === "reject"
+                      ? "bg-white text-rose-700 shadow-xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  Reject Item
+                </button>
               </div>
 
-              {order.status === "dispatched" && (
-                <div className="rounded-xl border border-sky-200 bg-sky-50 p-3.5 text-xs text-sky-900">
-                  <div className="flex items-center gap-2 font-bold">
-                    <Truck className="h-4 w-4" />
-                    Rider Dispatched
+              {actionTab === "delivered" ? (
+                <div className="space-y-3">
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                    <div className="flex items-start gap-2.5">
+                      <MessageSquareLock className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
+                      <div>
+                        <p className="text-sm font-bold text-emerald-950">
+                          Payment Held Safely in Escrow
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-emerald-900">
+                          Your <strong>one-time 4-digit Release PIN</strong> has
+                          been sent via SMS to{" "}
+                          <span className="font-mono font-semibold">
+                            {order.buyer_phone ?? "your M-Pesa number"}
+                          </span>
+                          . If the item is delivered in good condition, simply
+                          give this PIN to the rider to mark the order as
+                          completed.
+                        </p>
+                        {testPin && (
+                          <p className="mt-2 inline-block rounded-lg border border-dashed border-amber-400 bg-amber-50 px-2.5 py-1.5 font-mono text-xs font-bold text-amber-900">
+                            DEV MODE · Simulated SMS Release PIN: {testPin}
+                          </p>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                  {order.rider_phone && (
-                    <p className="mt-1 flex items-center gap-1.5">
-                      <Phone className="h-3.5 w-3.5" />
-                      Rider:{" "}
-                      <a
-                        href={`tel:+${order.rider_phone}`}
-                        className="font-mono font-bold underline"
+
+                  {order.status === "dispatched" && (
+                    <div className="rounded-xl border border-sky-200 bg-sky-50 p-3.5 text-xs text-sky-900">
+                      <div className="flex items-center gap-2 font-bold">
+                        <Truck className="h-4 w-4" />
+                        Rider Dispatched
+                      </div>
+                      {order.rider_phone && (
+                        <p className="mt-1 flex items-center gap-1.5">
+                          <Phone className="h-3.5 w-3.5" />
+                          Rider:{" "}
+                          <a
+                            href={`tel:+${order.rider_phone}`}
+                            className="font-mono font-bold underline"
+                          >
+                            +{order.rider_phone}
+                          </a>
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        disabled={loading}
+                        onClick={handleConfirmDelivery}
+                        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-60"
                       >
-                        +{order.rider_phone}
-                      </a>
-                    </p>
+                        {loading ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <CheckCircle2 className="h-4 w-4" />
+                        )}
+                        Mark as Completed &amp; Release Funds
+                      </button>
+                    </div>
                   )}
+                </div>
+              ) : (
+                <form
+                  onSubmit={handleRejectAtGate}
+                  className="space-y-3 rounded-xl border border-rose-200 bg-rose-50/70 p-4"
+                >
+                  <div>
+                    <p className="text-sm font-bold text-rose-950">
+                      Reject Item at Gate
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-rose-800">
+                      Tell us why you are rejecting this item before your refund
+                      of{" "}
+                      <span className="font-semibold">
+                        {formatKes(order.item_price)}
+                      </span>{" "}
+                      is processed (delivery fee of{" "}
+                      <span className="font-semibold">
+                        {formatKes(order.delivery_fee)}
+                      </span>{" "}
+                      is non-refundable).
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      "Wrong size or item",
+                      "Damaged or defective",
+                      "Not as described",
+                      "Late delivery",
+                    ].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setRejectionReason(preset)}
+                        className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                          rejectionReason === preset
+                            ? "border-rose-600 bg-rose-600 text-white"
+                            : "border-rose-200 bg-white text-rose-800 hover:bg-rose-100"
+                        }`}
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="rejection_reason"
+                      className="block text-xs font-semibold text-rose-900"
+                    >
+                      Reason for Rejection <span className="text-rose-600">*</span>
+                    </label>
+                    <textarea
+                      id="rejection_reason"
+                      rows={3}
+                      required
+                      minLength={3}
+                      placeholder="Describe the issue with the delivered item..."
+                      value={rejectionReason}
+                      onChange={(e) => setRejectionReason(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20"
+                    />
+                  </div>
+
                   <button
-                    type="button"
+                    type="submit"
                     disabled={loading}
-                    onClick={handleConfirmDelivery}
-                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-60"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-rose-700 disabled:opacity-60"
                   >
                     {loading ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      <CheckCircle2 className="h-4 w-4" />
+                      <AlertOctagon className="h-4 w-4" />
                     )}
-                    Confirm Delivery & Release Funds
+                    Submit Rejection &amp; Request Refund
                   </button>
-                </div>
-              )}
-
-              {!confirmReject ? (
-                <button
-                  type="button"
-                  onClick={() => setConfirmReject(true)}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700 transition hover:bg-rose-100"
-                >
-                  <AlertOctagon className="h-4 w-4" />
-                  Reject Item at Gate
-                </button>
-              ) : (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5">
-                  <p className="text-xs font-semibold text-rose-900">
-                    Reject this item and initiate an escrow refund?
-                  </p>
-                  <div className="mt-2.5 flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setConfirmReject(false)}
-                      className="flex-1 rounded-lg border border-slate-300 bg-white py-2 text-xs font-semibold text-slate-700"
-                    >
-                      Keep Order
-                    </button>
-                    <button
-                      type="button"
-                      disabled={loading}
-                      onClick={handleRejectAtGate}
-                      className="flex-1 rounded-lg bg-rose-600 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
-                    >
-                      {loading ? "Processing..." : "Yes, Reject Item"}
-                    </button>
-                  </div>
-                </div>
+                </form>
               )}
             </div>
           )}
@@ -459,12 +642,16 @@ export function BuyerEscrowClient({
                 Item Rejected at Gate
               </div>
               <p className="mt-1 text-xs text-rose-800">
-                This order has been marked as rejected. Your escrow refund to{" "}
-                <span className="font-mono font-semibold">
-                  {order.buyer_phone ?? "M-Pesa"}
-                </span>{" "}
-                has been initiated.
+                This order has been marked as rejected. Your item refund (
+                {formatKes(order.item_price)}) has been credited to your
+                PayOnDrop wallet.
               </p>
+              {order.rejection_reason && (
+                <p className="mt-2 rounded-lg bg-white/80 px-2.5 py-1.5 text-xs text-rose-900 ring-1 ring-rose-200">
+                  <span className="font-semibold">Reason:</span>{" "}
+                  {order.rejection_reason}
+                </p>
+              )}
             </div>
           )}
         </section>

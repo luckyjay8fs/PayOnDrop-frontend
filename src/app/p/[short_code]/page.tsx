@@ -86,7 +86,8 @@ export default async function BuyerEscrowPage({
                 {formatKes(
                   Number(typedOrder.item_price) +
                     Number(typedOrder.delivery_fee) +
-                    Number(typedOrder.gateway_fee)
+                    Number(typedOrder.gateway_fee) +
+                    Number(typedOrder.platform_fee)
                 )}
               </span>
             </div>

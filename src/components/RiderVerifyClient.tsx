@@ -237,9 +237,7 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
                 Seller payout of{" "}
                 <span className="font-semibold">
                   {formatKes(
-                    Number(order.item_price) +
-                      Number(order.delivery_fee) -
-                      Number(order.platform_fee)
+                    Number(order.item_price) + Number(order.delivery_fee)
                   )}
                 </span>{" "}
                 has been triggered. Thank you for delivering with PayOnDrop!
