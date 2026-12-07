@@ -1,45 +1,68 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowLeft,
+  ArrowUpRight,
   CheckCircle2,
   Clock,
   ImageOff,
+  Landmark,
   Loader2,
+  Lock,
   ShieldAlert,
+  Users,
   Wallet,
 } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatKes } from "@/lib/escrow";
+import { createClient } from "@/lib/supabase/client";
 import type { Order, OrderEvent, WalletTransaction } from "@/lib/types";
 
 interface AdminClientProps {
   initialOrders: Order[];
   initialEvents: OrderEvent[];
-  initialWalletTransactions: WalletTransaction[];
+  initialFeeLedger: WalletTransaction[];
   platformRevenueBalance: number;
+  lockedEscrowKes: number;
+  totalUserWalletBalance: number;
+  hasServiceRoleKey: boolean;
   adminEmail: string;
 }
 
-type AdminTab = "disputes" | "ledger";
+type AdminTab = "ledger" | "disputes";
 
 export function AdminClient({
   initialOrders,
   initialEvents,
-  initialWalletTransactions,
+  initialFeeLedger,
   platformRevenueBalance,
+  lockedEscrowKes,
+  totalUserWalletBalance,
+  hasServiceRoleKey,
   adminEmail,
 }: AdminClientProps) {
-  const [tab, setTab] = useState<AdminTab>("disputes");
+  const router = useRouter();
+  const [tab, setTab] = useState<AdminTab>("ledger");
   const [orders] = useState<Order[]>(initialOrders);
   const [events] = useState<OrderEvent[]>(initialEvents);
-  const [walletTxs] = useState<WalletTransaction[]>(initialWalletTransactions);
+  const [feeLedger, setFeeLedger] =
+    useState<WalletTransaction[]>(initialFeeLedger);
   const [sweeping, setSweeping] = useState(false);
   const [sweepMessage, setSweepMessage] = useState<string | null>(null);
+  const [sweepError, setSweepError] = useState<string | null>(null);
   const [revenueBalance, setRevenueBalance] = useState(platformRevenueBalance);
+
+  useEffect(() => {
+    setRevenueBalance(platformRevenueBalance);
+    setFeeLedger(initialFeeLedger);
+  }, [platformRevenueBalance, initialFeeLedger]);
+
+  const expectedKopoKopoBalance =
+    revenueBalance + lockedEscrowKes + totalUserWalletBalance;
 
   const rejectedOrders = useMemo(
     () => orders.filter((o) => o.status === "rejected"),
@@ -56,72 +79,50 @@ export function AdminClient({
     return map;
   }, [events]);
 
-  const ledgerStats = useMemo(() => {
-    const completed = orders.filter((o) => o.status === "completed");
-    const totalVolumeKes = completed.reduce(
-      (sum, o) =>
-        sum +
-        Number(o.item_price) +
-        Number(o.delivery_fee) +
-        Number(o.gateway_fee) +
-        Number(o.platform_fee),
-      0
-    );
-    const totalFeeEarningsKes = completed.reduce(
-      (sum, o) => sum + Number(o.platform_fee),
-      0
-    );
-    return {
-      totalVolumeKes,
-      totalFeeEarningsKes,
-      completedCount: completed.length,
-    };
-  }, [orders]);
-
-  async function handleSweepRevenue() {
+  async function handleSweepProfit() {
     setSweepMessage(null);
+    setSweepError(null);
     setSweeping(true);
     try {
-      const { createClient } = await import("@/lib/supabase/client");
       const supabase = createClient();
       const {
         data: { session },
       } = await supabase.auth.getSession();
 
       if (!session?.access_token) {
-        setSweepMessage("Admin session expired.");
+        setSweepError("Admin session expired. Please sign in again.");
         return;
       }
 
       const apiUrl =
         process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
-      const res = await fetch(`${apiUrl}/api/wallet/withdraw`, {
+      const res = await fetch(`${apiUrl}/api/admin/sweep-profit`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify({ sweep_platform_revenue: true }),
       });
 
       const payload = (await res.json()) as {
         error?: string;
-        net_payout_kes?: number;
+        swept_amount_kes?: number;
         kopo_kopo_ref?: string;
       };
 
       if (!res.ok) {
-        setSweepMessage(payload.error ?? "Failed to sweep revenue.");
+        setSweepError(payload.error ?? "Failed to sweep profit to M-Pesa.");
         return;
       }
 
       setRevenueBalance(0);
       setSweepMessage(
-        `Swept ${formatKes(payload.net_payout_kes ?? 0)} with KES 0 transfer fee (${payload.kopo_kopo_ref ?? "K2"}).`
+        `Swept ${formatKes(payload.swept_amount_kes ?? 0)} to M-Pesa with KES 0 transfer fee (${payload.kopo_kopo_ref ?? "K2"}).`
       );
+      router.refresh();
     } catch (err) {
-      setSweepMessage(
-        err instanceof Error ? err.message : "Failed to sweep revenue."
+      setSweepError(
+        err instanceof Error ? err.message : "Failed to sweep profit."
       );
     } finally {
       setSweeping(false);
@@ -131,14 +132,14 @@ export function AdminClient({
   return (
     <div className="min-h-dvh bg-slate-50 pb-12">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
               <ShieldAlert className="h-5 w-5" />
             </span>
             <div>
               <span className="block text-sm font-bold leading-none text-slate-900">
-                PayOnDrop Admin
+                PayOnDrop Revenue &amp; Reconciliation
               </span>
               <span className="text-[11px] text-slate-500">{adminEmail}</span>
             </div>
@@ -154,8 +155,128 @@ export function AdminClient({
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl space-y-5 px-4 pt-5">
+      <main className="mx-auto max-w-5xl space-y-5 px-4 pt-5">
+        {!hasServiceRoleKey && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
+            <strong>Heads up:</strong> Set{" "}
+            <code className="font-mono">SUPABASE_SERVICE_ROLE_KEY</code> in{" "}
+            <code className="font-mono">frontend/.env.local</code> and{" "}
+            <code className="font-mono">backend/.env</code> to query aggregate
+            balances across all users without RLS restrictions.
+          </div>
+        )}
+
+        {/* Expected Kopo Kopo Balance Banner */}
+        <section className="rounded-2xl bg-slate-900 p-5 text-white shadow-sm">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">
+                <Landmark className="h-4 w-4" />
+                Expected Kopo Kopo Till Balance
+              </div>
+              <p className="mt-1 text-3xl font-extrabold tracking-tight">
+                {formatKes(expectedKopoKopoBalance)}
+              </p>
+              <p className="mt-1 text-xs text-slate-300">
+                Net Profit ({formatKes(revenueBalance)}) + Locked Escrow (
+                {formatKes(lockedEscrowKes)}) + User Wallets (
+                {formatKes(totalUserWalletBalance)})
+              </p>
+            </div>
+            <span className="inline-flex w-fit items-center rounded-xl bg-white/10 px-3 py-1.5 text-xs font-medium text-slate-200">
+              Reconciliation Total
+            </span>
+          </div>
+        </section>
+
+        {/* 3 Core Metric Cards */}
+        <section className="grid gap-4 sm:grid-cols-3">
+          <div className="flex flex-col justify-between rounded-2xl border border-emerald-200 bg-white p-4 shadow-xs">
+            <div>
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold text-slate-500">
+                  Net Profit (Available to Sweep)
+                </p>
+                <Wallet className="h-4 w-4 text-emerald-600" />
+              </div>
+              <p className="mt-1.5 text-2xl font-extrabold text-emerald-700">
+                {formatKes(revenueBalance)}
+              </p>
+              <p className="mt-0.5 text-[11px] text-slate-400">
+                Your 0.8% platform_ledger balance
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={sweeping || revenueBalance <= 0}
+              onClick={handleSweepProfit}
+              className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {sweeping ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              )}
+              {sweeping ? "Sweeping..." : "Sweep Profit to M-Pesa"}
+            </button>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold text-slate-500">
+                Locked Escrow
+              </p>
+              <Lock className="h-4 w-4 text-amber-600" />
+            </div>
+            <p className="mt-1.5 text-2xl font-extrabold text-slate-900">
+              {formatKes(lockedEscrowKes)}
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-400">
+              Orders in <code className="font-mono">paid_held</code> or{" "}
+              <code className="font-mono">dispatched</code>
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold text-slate-500">
+                User Wallets
+              </p>
+              <Users className="h-4 w-4 text-sky-600" />
+            </div>
+            <p className="mt-1.5 text-2xl font-extrabold text-slate-900">
+              {formatKes(totalUserWalletBalance)}
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-400">
+              Sum of all <code className="font-mono">profiles.wallet_balance</code>
+            </p>
+          </div>
+        </section>
+
+        {sweepMessage && (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
+            {sweepMessage}
+          </div>
+        )}
+        {sweepError && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
+            {sweepError}
+          </div>
+        )}
+
         <div className="flex gap-2 border-b border-slate-200 pb-3">
+          <button
+            type="button"
+            onClick={() => setTab("ledger")}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+              tab === "ledger"
+                ? "bg-slate-900 text-white shadow-xs"
+                : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
+            }`}
+          >
+            <Wallet className="h-4 w-4" />
+            Platform Fee Ledger
+          </button>
           <button
             type="button"
             onClick={() => setTab("disputes")}
@@ -168,19 +289,115 @@ export function AdminClient({
             <AlertTriangle className="h-4 w-4" />
             Rejected Orders ({rejectedOrders.length})
           </button>
-          <button
-            type="button"
-            onClick={() => setTab("ledger")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-              tab === "ledger"
-                ? "bg-slate-900 text-white shadow-xs"
-                : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
-            }`}
-          >
-            <Wallet className="h-4 w-4" />
-            Platform Ledger
-          </button>
         </div>
+
+        {tab === "ledger" && (
+          <section className="space-y-5">
+            {/* Recent Platform Fee Ledger */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+              <h2 className="text-sm font-bold text-slate-900">
+                Recent Platform Fee Ledger ({feeLedger.length})
+              </h2>
+              {feeLedger.length === 0 ? (
+                <p className="mt-2 text-xs text-slate-500">
+                  No <code className="font-mono">platform_fee</code> or{" "}
+                  <code className="font-mono">admin_sweep</code> transactions yet.
+                </p>
+              ) : (
+                <div className="mt-3 overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-slate-500">
+                        <th className="py-2 pr-3 font-semibold">Type</th>
+                        <th className="py-2 pr-3 font-semibold">Order</th>
+                        <th className="py-2 pr-3 font-semibold">Amount (KES)</th>
+                        <th className="py-2 font-semibold">Timestamp</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {feeLedger.map((tx) => (
+                        <tr key={tx.id}>
+                          <td className="py-2.5 pr-3">
+                            <span
+                              className={`inline-flex rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold ${
+                                tx.type === "admin_sweep"
+                                  ? "bg-slate-100 text-slate-700"
+                                  : "bg-emerald-50 text-emerald-700"
+                              }`}
+                            >
+                              {tx.type}
+                            </span>
+                          </td>
+                          <td className="py-2.5 pr-3 font-mono text-slate-600">
+                            {tx.orders?.short_code
+                              ? `p/${tx.orders.short_code}`
+                              : "—"}
+                          </td>
+                          <td className="py-2.5 pr-3 font-bold text-slate-900">
+                            {formatKes(tx.amount)}
+                          </td>
+                          <td className="py-2.5 text-slate-400">
+                            {new Date(tx.created_at).toLocaleString()}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            {/* All Orders Ledger */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+              <h2 className="text-sm font-bold text-slate-900">
+                Orders Ledger ({orders.length})
+              </h2>
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-slate-500">
+                      <th className="py-2 pr-3 font-semibold">Code</th>
+                      <th className="py-2 pr-3 font-semibold">Item</th>
+                      <th className="py-2 pr-3 font-semibold">Volume</th>
+                      <th className="py-2 pr-3 font-semibold">0.8% Fee</th>
+                      <th className="py-2 pr-3 font-semibold">Gateway</th>
+                      <th className="py-2 font-semibold">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {orders.map((order) => (
+                      <tr key={order.id}>
+                        <td className="py-2.5 pr-3 font-mono text-slate-600">
+                          p/{order.short_code}
+                        </td>
+                        <td className="py-2.5 pr-3 font-medium text-slate-900">
+                          {order.item_name}
+                        </td>
+                        <td className="py-2.5 pr-3 text-slate-800">
+                          {formatKes(
+                            Number(order.item_price) +
+                              Number(order.delivery_fee) +
+                              Number(order.gateway_fee) +
+                              Number(order.platform_fee)
+                          )}
+                        </td>
+                        <td className="py-2.5 pr-3 font-semibold text-emerald-700">
+                          {formatKes(order.platform_fee)}
+                        </td>
+                        <td className="py-2.5 pr-3 text-slate-600">
+                          {formatKes(order.gateway_fee)}
+                        </td>
+                        <td className="py-2.5">
+                          <StatusBadge status={order.status} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        )}
 
         {tab === "disputes" && (
           <section className="space-y-4">
@@ -302,146 +519,6 @@ export function AdminClient({
                 );
               })
             )}
-          </section>
-        )}
-
-        {tab === "ledger" && (
-          <section className="space-y-5">
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <p className="text-xs font-medium text-slate-500">
-                  Total Volume Processed
-                </p>
-                <p className="mt-1 text-2xl font-extrabold text-slate-900">
-                  {formatKes(ledgerStats.totalVolumeKes)}
-                </p>
-                <p className="mt-0.5 text-[11px] text-slate-400">
-                  Across {ledgerStats.completedCount} completed order
-                  {ledgerStats.completedCount === 1 ? "" : "s"}
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <p className="text-xs font-medium text-slate-500">
-                  0.8% Fee Earnings
-                </p>
-                <p className="mt-1 text-2xl font-extrabold text-emerald-700">
-                  {formatKes(ledgerStats.totalFeeEarningsKes)}
-                </p>
-                <p className="mt-0.5 text-[11px] text-slate-400">
-                  Lifetime platform profit
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <p className="text-xs font-medium text-slate-500">
-                  Available Revenue Balance
-                </p>
-                <p className="mt-1 text-2xl font-extrabold text-slate-900">
-                  {formatKes(revenueBalance)}
-                </p>
-                <button
-                  type="button"
-                  disabled={sweeping || revenueBalance <= 0}
-                  onClick={handleSweepRevenue}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
-                >
-                  {sweeping && <Loader2 className="h-3 w-3 animate-spin" />}
-                  Sweep to M-Pesa (KES 0 fee)
-                </button>
-              </div>
-            </div>
-
-            {sweepMessage && (
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
-                {sweepMessage}
-              </div>
-            )}
-
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-              <h2 className="text-sm font-bold text-slate-900">
-                Recent Wallet Transactions ({walletTxs.length})
-              </h2>
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-slate-200 text-slate-500">
-                      <th className="py-2 pr-3 font-semibold">Type</th>
-                      <th className="py-2 pr-3 font-semibold">Amount</th>
-                      <th className="py-2 pr-3 font-semibold">Status</th>
-                      <th className="py-2 font-semibold">Date</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {walletTxs.slice(0, 20).map((tx) => (
-                      <tr key={tx.id}>
-                        <td className="py-2 pr-3 font-mono text-slate-700">
-                          {tx.type}
-                        </td>
-                        <td className="py-2 pr-3 font-semibold text-slate-900">
-                          {formatKes(tx.amount)}
-                        </td>
-                        <td className="py-2 pr-3 text-slate-600">
-                          {tx.status}
-                        </td>
-                        <td className="py-2 text-slate-400">
-                          {new Date(tx.created_at).toLocaleString()}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-              <h2 className="text-sm font-bold text-slate-900">
-                Orders Ledger
-              </h2>
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-slate-200 text-slate-500">
-                      <th className="py-2 pr-3 font-semibold">Code</th>
-                      <th className="py-2 pr-3 font-semibold">Item</th>
-                      <th className="py-2 pr-3 font-semibold">Volume</th>
-                      <th className="py-2 pr-3 font-semibold">0.8% Fee</th>
-                      <th className="py-2 pr-3 font-semibold">Gateway</th>
-                      <th className="py-2 font-semibold">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {orders.map((order) => (
-                      <tr key={order.id}>
-                        <td className="py-2.5 pr-3 font-mono text-slate-600">
-                          p/{order.short_code}
-                        </td>
-                        <td className="py-2.5 pr-3 font-medium text-slate-900">
-                          {order.item_name}
-                        </td>
-                        <td className="py-2.5 pr-3 text-slate-800">
-                          {formatKes(
-                            Number(order.item_price) +
-                              Number(order.delivery_fee) +
-                              Number(order.gateway_fee) +
-                              Number(order.platform_fee)
-                          )}
-                        </td>
-                        <td className="py-2.5 pr-3 font-semibold text-emerald-700">
-                          {formatKes(order.platform_fee)}
-                        </td>
-                        <td className="py-2.5 pr-3 text-slate-600">
-                          {formatKes(order.gateway_fee)}
-                        </td>
-                        <td className="py-2.5">
-                          <StatusBadge status={order.status} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
           </section>
         )}
       </main>

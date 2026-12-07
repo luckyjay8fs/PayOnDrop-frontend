@@ -62,10 +62,12 @@ export interface WalletTransaction {
     | "delivery_compensation"
     | "refund"
     | "withdrawal"
-    | "platform_fee";
+    | "platform_fee"
+    | "admin_sweep";
   amount: number;
   status: "completed" | "pending";
   created_at: string;
+  orders?: { short_code: string } | null;
 }
 
 export interface EscrowBreakdown {
