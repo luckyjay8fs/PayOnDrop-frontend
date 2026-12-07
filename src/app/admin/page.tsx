@@ -64,7 +64,12 @@ export default async function AdminPage() {
       ?.platform_revenue_balance ?? 0
   );
   const lockedEscrowKes = orders
-    .filter((o) => o.status === "paid_held" || o.status === "dispatched")
+    .filter(
+      (o) =>
+        o.status === "paid_held" ||
+        o.status === "dispatched" ||
+        o.status === "not_received"
+    )
     .reduce(
       (sum, o) => sum + Number(o.item_price) + Number(o.delivery_fee),
       0

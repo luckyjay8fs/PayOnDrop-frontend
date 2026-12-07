@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import {
   AlertOctagon,
   CheckCircle2,
+  Clock,
   Loader2,
   Lock,
   MessageSquareLock,
@@ -32,8 +33,18 @@ const STEP_INDEX: Record<OrderStatus, number> = {
   dispatched: 2,
   completed: 3,
   rejected: 1,
+  not_received: 2,
+  refunded: 1,
   expired: 0,
 };
+
+function formatCountdown(targetMs: number, nowMs: number): string {
+  const diffSec = Math.max(0, Math.floor((targetMs - nowMs) / 1000));
+  const hours = Math.floor(diffSec / 3600);
+  const minutes = Math.floor((diffSec % 3600) / 60);
+  const seconds = diffSec % 60;
+  return `${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
+}
 
 export function BuyerEscrowClient({
   initialOrder,
@@ -48,9 +59,20 @@ export function BuyerEscrowClient({
   const [actionTab, setActionTab] = useState<"delivered" | "reject">(
     "delivered"
   );
+  const [confirmNotReceived, setConfirmNotReceived] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
   const [testPin, setTestPin] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (order.status !== "dispatched" && order.status !== "not_received") {
+      return;
+    }
+    setNowMs(Date.now());
+    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [order.status]);
 
   useEffect(() => {
     const supabase = createClient();
@@ -207,6 +229,41 @@ export function BuyerEscrowClient({
       setRejectionReason("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to reject order.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleNotReceived() {
+    setError(null);
+    setLoading(true);
+    try {
+      const apiUrl =
+        process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+      const response = await fetch(`${apiUrl}/api/orders/not-received`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ short_code: order.short_code }),
+      });
+
+      const payload = (await response.json()) as {
+        error?: string;
+        order?: Order;
+      };
+
+      if (!response.ok || !payload.order) {
+        setError(payload.error ?? "Unable to report item not received.");
+        return;
+      }
+
+      setOrder(payload.order);
+      setConfirmNotReceived(false);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to report item not received."
+      );
     } finally {
       setLoading(false);
     }
@@ -445,9 +502,54 @@ export function BuyerEscrowClient({
             </form>
           )}
 
-          {/* paid_held / dispatched -> Tabbed Delivered (Share PIN) vs Reject Item */}
-          {(order.status === "paid_held" || order.status === "dispatched") && (
+          {/* paid_held / dispatched / not_received -> Countdown, Paused Banner & Actions */}
+          {(order.status === "paid_held" ||
+            order.status === "dispatched" ||
+            order.status === "not_received") && (
             <div className="mt-4 space-y-3">
+              {order.status === "dispatched" && (
+                <div className="flex items-center justify-between rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs text-sky-900">
+                  <div className="flex items-center gap-2 font-semibold">
+                    <Clock className="h-4 w-4 text-sky-700" />
+                    <span>48h Delivery Window</span>
+                  </div>
+                  <span className="font-mono font-bold text-sky-950">
+                    {formatCountdown(
+                      new Date(
+                        order.dispatched_at ?? order.updated_at
+                      ).getTime() +
+                        48 * 60 * 60 * 1000,
+                      nowMs
+                    )}
+                  </span>
+                </div>
+              )}
+
+              {order.status === "not_received" && (
+                <div className="rounded-xl border border-orange-200 bg-orange-50 p-3.5 text-xs text-orange-950">
+                  <div className="flex items-center justify-between gap-2 font-bold">
+                    <span className="flex items-center gap-1.5">
+                      <Clock className="h-4 w-4 text-orange-600" />
+                      12h Seller Grace Period
+                    </span>
+                    <span className="font-mono text-sm font-extrabold text-orange-800">
+                      {formatCountdown(
+                        order.grace_expires_at
+                          ? new Date(order.grace_expires_at).getTime()
+                          : new Date(order.updated_at).getTime() +
+                              12 * 60 * 60 * 1000,
+                        nowMs
+                      )}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 leading-relaxed text-orange-900">
+                    Auto-release paused. Seller has 12 hours to complete
+                    delivery or you will receive an automatic refund of your
+                    Item Price + Delivery Fee.
+                  </p>
+                </div>
+              )}
+
               <div className="grid grid-cols-2 rounded-xl bg-slate-100 p-1">
                 <button
                   type="button"
@@ -475,9 +577,64 @@ export function BuyerEscrowClient({
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
-                  Reject Item
+                  Reject Item at Gate
                 </button>
               </div>
+
+              {order.status === "dispatched" && (
+                <div>
+                  {!confirmNotReceived ? (
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActionTab("reject");
+                          setError(null);
+                        }}
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
+                      >
+                        <AlertOctagon className="h-3.5 w-3.5" />
+                        Reject Item at Gate
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setConfirmNotReceived(true);
+                          setError(null);
+                        }}
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs font-bold text-amber-900 transition hover:bg-amber-100"
+                      >
+                        <Clock className="h-3.5 w-3.5" />
+                        Item Not Received
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
+                      <p className="font-semibold">
+                        Pauses auto-release and gives the seller 12 hours to
+                        deliver.
+                      </p>
+                      <div className="mt-2.5 flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setConfirmNotReceived(false)}
+                          className="flex-1 rounded-lg border border-slate-300 bg-white py-2 text-xs font-semibold text-slate-700"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={handleNotReceived}
+                          className="flex-1 rounded-lg bg-amber-600 py-2 text-xs font-bold text-white hover:bg-amber-700 disabled:opacity-60"
+                        >
+                          {loading ? "Reporting..." : "Confirm Not Received"}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {actionTab === "delivered" ? (
                 <div className="space-y-3">
@@ -507,7 +664,8 @@ export function BuyerEscrowClient({
                     </div>
                   </div>
 
-                  {order.status === "dispatched" && (
+                  {(order.status === "dispatched" ||
+                    order.status === "not_received") && (
                     <div className="rounded-xl border border-sky-200 bg-sky-50 p-3.5 text-xs text-sky-900">
                       <div className="flex items-center gap-2 font-bold">
                         <Truck className="h-4 w-4" />
@@ -652,6 +810,20 @@ export function BuyerEscrowClient({
                   {order.rejection_reason}
                 </p>
               )}
+            </div>
+          )}
+
+          {order.status === "refunded" && (
+            <div className="mt-4 rounded-xl border border-purple-200 bg-purple-50 p-4 text-sm text-purple-900">
+              <div className="flex items-center gap-2 font-bold">
+                <CheckCircle2 className="h-4 w-4 text-purple-600" />
+                Escrow Refunded
+              </div>
+              <p className="mt-1 text-xs text-purple-800">
+                Your Item Price ({formatKes(order.item_price)}) + Delivery Fee (
+                {formatKes(order.delivery_fee)}) have been refunded to your
+                PayOnDrop wallet.
+              </p>
             </div>
           )}
         </section>

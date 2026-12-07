@@ -148,7 +148,7 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
             <StatusBadge status={order.status} />
           </div>
 
-          {order.status === "dispatched" && (
+          {(order.status === "dispatched" || order.status === "not_received") && (
             <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
               <div>
                 <label

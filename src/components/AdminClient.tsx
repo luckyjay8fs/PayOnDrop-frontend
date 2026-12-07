@@ -232,8 +232,9 @@ export function AdminClient({
               {formatKes(lockedEscrowKes)}
             </p>
             <p className="mt-0.5 text-[11px] text-slate-400">
-              Orders in <code className="font-mono">paid_held</code> or{" "}
-              <code className="font-mono">dispatched</code>
+              Orders in <code className="font-mono">paid_held</code>,{" "}
+              <code className="font-mono">dispatched</code>, or{" "}
+              <code className="font-mono">not_received</code>
             </p>
           </div>
 

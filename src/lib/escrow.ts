@@ -107,6 +107,18 @@ export const ORDER_STATUS_META: Record<
     badgeClass: "bg-rose-50 text-rose-800 ring-1 ring-rose-200",
     dotClass: "bg-rose-500",
   },
+  not_received: {
+    label: "Not Received",
+    description: "Buyer reported item not received. Under grace/review.",
+    badgeClass: "bg-orange-50 text-orange-800 ring-1 ring-orange-200",
+    dotClass: "bg-orange-500",
+  },
+  refunded: {
+    label: "Refunded",
+    description: "Escrow funds refunded to buyer.",
+    badgeClass: "bg-purple-50 text-purple-800 ring-1 ring-purple-200",
+    dotClass: "bg-purple-500",
+  },
   expired: {
     label: "Expired",
     description: "Escrow link expired before payment.",
