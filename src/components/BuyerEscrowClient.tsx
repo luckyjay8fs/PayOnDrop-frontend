@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { formatKes, normalizeKenyanPhone } from "@/lib/escrow";
 import { createClient } from "@/lib/supabase/client";
-import type { Order, OrderStatus } from "@/lib/types";
+import type { Order, OrderStatus, PaymentMethod } from "@/lib/types";
 import { StatusBadge } from "./StatusBadge";
 import { PaymentMethods } from "./PaymentMethods";
 
@@ -63,6 +63,8 @@ export function BuyerEscrowClient({
   const [confirmNotReceived, setConfirmNotReceived] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
   const [testPin, setTestPin] = useState<string | null>(null);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] =
+    useState<PaymentMethod>("mpesa");
   const [error, setError] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -131,6 +133,7 @@ export function BuyerEscrowClient({
         body: JSON.stringify({
           short_code: order.short_code,
           buyer_phone: normalized,
+          payment_method: selectedPaymentMethod,
         }),
       });
 
@@ -456,16 +459,24 @@ export function BuyerEscrowClient({
             </div>
           )}
 
-          {/* requested / link_sent -> Pay Safely with M-Pesa */}
+          {/* requested / link_sent -> Pay Safely */}
           {(order.status === "link_sent" || order.status === "requested") && (
             <form onSubmit={handlePay} className="mt-4 space-y-3">
-              <PaymentMethods compact />
+              <PaymentMethods
+                compact
+                selectedMethod={selectedPaymentMethod}
+                onSelectMethod={setSelectedPaymentMethod}
+              />
               <div>
                 <label
                   htmlFor="buyer_phone"
                   className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
                 >
-                  M-Pesa Phone Number
+                  {selectedPaymentMethod === "mpesa"
+                    ? "M-Pesa Phone Number"
+                    : selectedPaymentMethod === "airtel_money"
+                      ? "Airtel Money Phone Number"
+                      : "SMS Phone Number (for 4-Digit Release PIN)"}
                 </label>
                 <div className="relative mt-1.5">
                   <Smartphone className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 text-slate-400" />
@@ -475,12 +486,22 @@ export function BuyerEscrowClient({
                     inputMode="tel"
                     autoComplete="tel"
                     required
-                    placeholder="254712345678"
+                    placeholder={
+                      selectedPaymentMethod === "airtel_money"
+                        ? "254731234567"
+                        : "254712345678"
+                    }
                     value={buyerPhone}
                     onChange={(e) => setBuyerPhone(e.target.value)}
                     className="w-full rounded-xl border border-slate-300 bg-white py-3 pr-3.5 pl-10 font-mono text-base text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
+                {selectedPaymentMethod === "card" && (
+                  <p className="mt-1.5 text-[11px] text-slate-500">
+                    Visa / Mastercard checkout via Kopo Kopo; your 4-digit
+                    Release PIN is sent via SMS to this number.
+                  </p>
+                )}
               </div>
 
               <button
@@ -493,7 +514,11 @@ export function BuyerEscrowClient({
                 ) : (
                   <Lock className="h-4 w-4" />
                 )}
-                Pay Safely with M-Pesa
+                {selectedPaymentMethod === "mpesa"
+                  ? "Pay Safely with M-Pesa"
+                  : selectedPaymentMethod === "airtel_money"
+                    ? "Pay Safely with Airtel Money"
+                    : "Pay Safely with Card"}
               </button>
 
               <p className="text-center text-[11px] leading-relaxed text-slate-500">
@@ -650,10 +675,10 @@ export function BuyerEscrowClient({
                           Your <strong>one-time 4-digit Release PIN</strong> has
                           been sent via SMS to{" "}
                           <span className="font-mono font-semibold">
-                            {order.buyer_phone ?? "your M-Pesa number"}
+                            {order.buyer_phone ?? "your phone number"}
                           </span>
-                          . If the item is delivered in good condition, simply
-                          give this PIN to the rider to mark the order as
+                          . If the order is delivered in good condition, simply
+                          share this PIN upon delivery to mark the order as
                           completed.
                         </p>
                         {testPin && (

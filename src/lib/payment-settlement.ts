@@ -56,7 +56,7 @@ export async function settlePaidOrderAndNotify(params: {
 
   const buyerSms = await sendServerSms(
     buyerPhone,
-    `PayOnDrop: Funds held safely for ${finalOrder.item_name} (Order #${finalOrder.short_code}). Share Release PIN ${releasePin} with the rider ONLY after inspecting the item.`
+    `PayOnDrop: Funds held safely for ${finalOrder.item_name} (Order #${finalOrder.short_code}). Share Release PIN ${releasePin} ONLY after receiving and inspecting your order.`
   );
 
   const { data: sellerProfile } = await serviceClient
@@ -73,7 +73,7 @@ export async function settlePaidOrderAndNotify(params: {
   if (sellerPhone) {
     sellerSms = await sendServerSms(
       sellerPhone,
-      `PayOnDrop: Payment secured in escrow for Order #${finalOrder.short_code} (KES ${Number(finalOrder.item_price)}). You may now dispatch your rider from your dashboard.`
+      `PayOnDrop: Payment secured in escrow for Order #${finalOrder.short_code} (KES ${Number(finalOrder.item_price)}). You may now dispatch your order using your chosen delivery method.`
     );
   }
 

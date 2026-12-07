@@ -32,7 +32,11 @@ export async function POST(request: Request) {
         ? normalizeKenyanPhone(body.buyer_phone)
         : null;
     const paymentMethod: PaymentMethod =
-      body.payment_method === "card" ? "card" : "mpesa";
+      body.payment_method === "airtel_money"
+        ? "airtel_money"
+        : body.payment_method === "card"
+          ? "card"
+          : "mpesa";
 
     if (!shortCode) {
       return NextResponse.json(
@@ -118,7 +122,12 @@ export async function POST(request: Request) {
           Authorization: `Bearer ${tokenData.access_token}`,
         },
         body: JSON.stringify({
-          payment_channel: "M-PESA STK Push",
+          payment_channel:
+            paymentMethod === "airtel_money"
+              ? "Airtel Money"
+              : paymentMethod === "card"
+                ? "Card"
+                : "M-PESA STK Push",
           till_number: kopoTillNumber,
           subscriber: { phone_number: `+${normalizedPhone}` },
           amount: { currency: "KES", value: checkoutTotalKes },

@@ -85,13 +85,13 @@ export const ORDER_STATUS_META: Record<
   },
   paid_held: {
     label: "Paid & Held",
-    description: "Funds secured in escrow. Ready to dispatch rider.",
+    description: "Funds secured in escrow. Ready to dispatch order.",
     badgeClass: "bg-amber-50 text-amber-800 ring-1 ring-amber-200",
     dotClass: "bg-amber-500",
   },
   dispatched: {
     label: "Dispatched",
-    description: "Rider on the way. Waiting for doorstep PIN verification.",
+    description: "Order dispatched via seller's chosen delivery method. Waiting for PIN verification.",
     badgeClass: "bg-sky-50 text-sky-800 ring-1 ring-sky-200",
     dotClass: "bg-sky-500",
   },

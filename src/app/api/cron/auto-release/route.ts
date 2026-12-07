@@ -213,10 +213,20 @@ export async function GET(request: Request) {
       ) / 100
     );
     const platformFee = resolvePlatformFee(order);
-    const paymentMethod = order.payment_method === "card" ? "card" : "mpesa";
+    const paymentMethod =
+      order.payment_method === "card"
+        ? "card"
+        : order.payment_method === "airtel_money"
+          ? "airtel_money"
+          : "mpesa";
     const paymentReference =
       order.payment_reference ?? order.kopo_kopo_ref ?? null;
-    const payoutChannel = paymentMethod === "card" ? "card_bank" : "mpesa";
+    const payoutChannel =
+      paymentMethod === "card"
+        ? "card_bank"
+        : paymentMethod === "airtel_money"
+          ? "airtel_money"
+          : "mpesa";
     const payoutDestination = paymentReference ?? order.buyer_phone ?? null;
 
     const useMock =
@@ -244,7 +254,12 @@ export async function GET(request: Request) {
           }).toString(),
         });
         const tokenData = (await tokenRes.json()) as { access_token?: string };
-        if (tokenRes.ok && tokenData.access_token && paymentMethod === "mpesa" && order.buyer_phone) {
+        if (
+          tokenRes.ok &&
+          tokenData.access_token &&
+          (paymentMethod === "mpesa" || paymentMethod === "airtel_money") &&
+          order.buyer_phone
+        ) {
           const payRes = await fetch(`${kopoBaseUrl}/api/v1/payments`, {
             method: "POST",
             headers: {
@@ -276,7 +291,7 @@ export async function GET(request: Request) {
       type: "refund_to_original_method" | "platform_fee";
       amount: number;
       status: "completed";
-      payout_channel?: "mpesa" | "card_bank" | null;
+      payout_channel?: "mpesa" | "airtel_money" | "card_bank" | null;
       payout_destination?: string | null;
     }> = [
       {

@@ -514,7 +514,7 @@ export function DashboardClient({
                       )}
                       {order.rider_phone && (
                         <span>
-                          Rider:{" "}
+                          Delivery Contact:{" "}
                           <strong className="font-mono text-slate-800">
                             {order.rider_phone}
                           </strong>
@@ -558,7 +558,7 @@ export function DashboardClient({
                         className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-3 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-600"
                       >
                         <Truck className="h-3.5 w-3.5" />
-                        Dispatch Rider
+                        Dispatch Order
                       </button>
                     )}
                   </div>

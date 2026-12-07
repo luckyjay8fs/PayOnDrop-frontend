@@ -144,10 +144,13 @@ export async function POST(request: Request) {
       );
     }
 
+    const rawMethod = meta?.payment_method ?? typedOrder.payment_method;
     const paymentMethod: PaymentMethod =
-      meta?.payment_method === "card" || typedOrder.payment_method === "card"
-        ? "card"
-        : "mpesa";
+      rawMethod === "airtel_money"
+        ? "airtel_money"
+        : rawMethod === "card"
+          ? "card"
+          : "mpesa";
 
     const settled = await settlePaidOrderAndNotify({
       serviceClient,

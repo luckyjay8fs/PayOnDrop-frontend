@@ -101,7 +101,7 @@ export function DispatchRiderModal({
                 id="dispatch-modal-title"
                 className="text-base font-bold text-slate-900"
               >
-                Dispatch Rider
+                Dispatch Order
               </h3>
               <p className="text-xs text-slate-500">
                 Order <span className="font-mono">p/{order.short_code}</span>{" "}
@@ -139,7 +139,7 @@ export function DispatchRiderModal({
               htmlFor="rider_phone"
               className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
             >
-              Rider Phone Number
+              Delivery Contact Phone Number
             </label>
             <input
               id="rider_phone"
@@ -153,7 +153,8 @@ export function DispatchRiderModal({
               className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
             />
             <p className="mt-1 text-[11px] text-slate-500">
-              Format: 2547XXXXXXXX (or 07XXXXXXXX — auto-formatted)
+              Format: 2547XXXXXXXX (or 07XXXXXXXX — auto-formatted). The
+              seller&apos;s chosen delivery contact receives the PIN link.
             </p>
           </div>
 
@@ -177,7 +178,7 @@ export function DispatchRiderModal({
               className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-60"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              Confirm Dispatch
+              Confirm Order Dispatch
             </button>
           </div>
         </form>

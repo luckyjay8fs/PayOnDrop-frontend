@@ -15,7 +15,7 @@ export default function LegalHubPage() {
     <LegalDocumentLayout
       activeTab="legal"
       title="PayOnDrop Legal & Trust Center"
-      subtitle="Transparent escrow rules, buyer & seller protections, and data privacy commitments for Kenya."
+      subtitle="Transparent escrow rules, buyer & seller protections, and data privacy commitments for international social commerce."
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Link

@@ -121,7 +121,7 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
             </span>
             <div>
               <span className="block text-sm font-bold leading-none text-slate-900">
-                PayOnDrop Rider
+                PayOnDrop Delivery
               </span>
               <span className="text-[11px] text-slate-500">
                 Delivery PIN Verification
@@ -155,7 +155,7 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
                   htmlFor="rider-phone"
                   className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
                 >
-                  Your Rider Phone Number
+                  Delivery Contact Phone Number
                 </label>
                 <div className="relative mt-1.5">
                   <Phone className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />

@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
+import type { PaymentMethod as CheckoutPaymentMethod } from "@/lib/types";
 
 type MethodStatus = "available" | "soon";
-type MethodKey = "mpesa" | "airtel" | "card";
 
-interface PaymentMethod {
-  key: MethodKey;
+interface PaymentMethodOption {
+  key: CheckoutPaymentMethod;
   label: string;
   hint: string;
   status: MethodStatus;
@@ -113,13 +113,13 @@ export function CardsIcon() {
   );
 }
 
-const METHOD_ICONS: Record<MethodKey, () => ReactNode> = {
+const METHOD_ICONS: Record<CheckoutPaymentMethod, () => ReactNode> = {
   mpesa: MpesaIcon,
-  airtel: AirtelMoneyIcon,
+  airtel_money: AirtelMoneyIcon,
   card: CardsIcon,
 };
 
-export const PAYMENT_METHODS: PaymentMethod[] = [
+export const PAYMENT_METHODS: PaymentMethodOption[] = [
   {
     key: "mpesa",
     label: "M-Pesa",
@@ -127,49 +127,77 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
     status: "available",
   },
   {
-    key: "airtel",
+    key: "airtel_money",
     label: "Airtel Money",
     hint: "Mobile money",
-    status: "soon",
+    status: "available",
   },
   {
     key: "card",
     label: "Card",
     hint: "Visa / Mastercard",
-    status: "soon",
+    status: "available",
   },
 ];
 
-export function PaymentMethods({ compact = false }: { compact?: boolean }) {
+export function PaymentMethods({
+  compact = false,
+  selectedMethod = "mpesa",
+  onSelectMethod,
+}: {
+  compact?: boolean;
+  selectedMethod?: CheckoutPaymentMethod;
+  onSelectMethod?: (method: CheckoutPaymentMethod) => void;
+}) {
   return (
     <div>
       <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-        Payment options
+        {onSelectMethod ? "Select payment option" : "Payment options"}
       </p>
       <div
         className={`mt-1.5 grid gap-2 ${compact ? "grid-cols-3" : "sm:grid-cols-3"}`}
       >
         {PAYMENT_METHODS.map((method) => {
           const BrandIcon = METHOD_ICONS[method.key];
-          const available = method.status === "available";
-          return (
-            <div
-              key={method.key}
-              className={`flex items-center gap-2.5 rounded-xl border px-2.5 py-2 ${
-                available
-                  ? "border-emerald-300 bg-white ring-1 ring-emerald-200"
-                  : "border-slate-200 bg-slate-50 opacity-75"
-              }`}
-            >
+          const isSelected = onSelectMethod
+            ? selectedMethod === method.key
+            : method.key === "mpesa";
+          const baseClass = `flex items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition ${
+            isSelected
+              ? "border-emerald-400 bg-white ring-1 ring-emerald-200"
+              : "border-slate-200 bg-white hover:border-slate-300"
+          }`;
+
+          const inner = (
+            <>
               <BrandIcon />
               <span className="min-w-0">
                 <span className="block truncate text-xs font-bold text-slate-900">
                   {method.label}
                 </span>
                 <span className="block truncate text-[10px] text-slate-500">
-                  {available ? method.hint : "Coming soon"}
+                  {method.hint}
                 </span>
               </span>
+            </>
+          );
+
+          if (onSelectMethod) {
+            return (
+              <button
+                key={method.key}
+                type="button"
+                onClick={() => onSelectMethod(method.key)}
+                className={baseClass}
+              >
+                {inner}
+              </button>
+            );
+          }
+
+          return (
+            <div key={method.key} className={baseClass}>
+              {inner}
             </div>
           );
         })}

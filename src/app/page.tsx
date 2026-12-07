@@ -54,8 +54,8 @@ export default function HomePage() {
           <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg">
             Generate a PayOnDrop escrow link in 10 seconds, share it with your
             buyer on Instagram, WhatsApp, TikTok, Facebook, X or anywhere you
-            sell, and dispatch your rider only after M-Pesa funds are locked in
-            escrow.
+            sell, and dispatch your order only after funds are locked in
+            escrow — using your own choice of delivery.
           </p>
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -96,8 +96,8 @@ export default function HomePage() {
                 2. Dispatch with Proof
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                Once the buyer pays into escrow, assign your rider&apos;s{" "}
-                <code className="font-mono">2547...</code> number in one tap.
+                Once the buyer pays into escrow, dispatch the order with your
+                chosen delivery method and contact number.
               </p>
             </div>
 

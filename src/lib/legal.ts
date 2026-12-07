@@ -1,10 +1,10 @@
 export const LEGAL_META = {
   brand: "PayOnDrop",
-  domain: "payondrop.co.ke",
-  jurisdiction: "Republic of Kenya",
+  domain: "payondrop.com",
+  jurisdiction: "International (Governed by the Laws of the Republic of Kenya)",
   lastUpdated: "December 2026",
-  supportEmail: "support@payondrop.co.ke",
-  legalEmail: "legal@payondrop.co.ke",
+  supportEmail: "support@payondrop.com",
+  legalEmail: "legal@payondrop.com",
 } as const;
 
 export interface LegalSection {
@@ -19,13 +19,13 @@ export const TERMS_SECTIONS: LegalSection[] = [
     id: "overview",
     title: "1.1 Overview & Role of PayOnDrop",
     paragraphs: [
-      'PayOnDrop ("the Platform") is an automated, non-custodial software escrow and payment-link tool operated in the Republic of Kenya, powered by licensed Payment Service Provider Kopo Kopo (K2 Connect V2).',
-      "PayOnDrop facilitates secure pay-on-delivery transactions between independent social-commerce sellers and buyers.",
+      'PayOnDrop ("the Platform") is an automated, non-custodial software escrow and payment-link tool operated internationally via payondrop.com, powered by licensed Payment Service Provider Kopo Kopo (K2 Connect V2).',
+      "PayOnDrop facilitates secure pay-on-delivery transactions between independent social-commerce sellers and buyers worldwide.",
     ],
     bullets: [
       {
-        label: "Zero Dispute Mediation",
-        text: "PayOnDrop is strictly a technology provider. We are not a party to the sale, do not own or inspect any merchandise, do not manage delivery riders, and do not mediate post-delivery disputes.",
+        label: "Zero Dispute Mediation & Seller's Choice of Delivery",
+        text: "PayOnDrop is strictly a technology provider. We are not a party to the sale, do not own or inspect any merchandise, do not manage or control how the seller delivers the order (courier, parcel, rider, or pickup — delivery method is solely the seller's choice), and do not mediate post-delivery disputes.",
       },
     ],
   },
@@ -42,7 +42,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
       },
       {
         label: "Delivery Fee",
-        text: "Set by the seller. Strictly non-refundable once a rider is dispatched (except in confirmed non-delivery cases under Section 1.5).",
+        text: "Set by the seller. Strictly non-refundable once the order is dispatched (except in confirmed non-delivery cases under Section 1.5).",
       },
       {
         label: "PayOnDrop Buyer Protection Fee",
@@ -63,11 +63,11 @@ export const TERMS_SECTIONS: LegalSection[] = [
     bullets: [
       {
         label: "Seller Dispatch Notification",
-        text: "PayOnDrop immediately sends an automated SMS notification and dashboard update confirming that funds are secured in escrow so the seller can dispatch the rider. The seller does not receive withdrawable cash until delivery is confirmed.",
+        text: "PayOnDrop immediately sends an automated SMS notification and dashboard update confirming that funds are secured in escrow so the seller can dispatch the order using their chosen delivery method. The seller does not receive withdrawable cash until delivery is confirmed.",
       },
       {
         label: "Inspect Before Sharing PIN",
-        text: "A unique 4-digit Release PIN is sent to the buyer via SMS. The buyer must physically inspect the delivered item at the doorstep before sharing the 4-digit PIN with the rider.",
+        text: "A unique 4-digit Release PIN is sent to the buyer via SMS. The buyer must physically inspect the delivered order before sharing the 4-digit PIN to confirm order delivery.",
       },
       {
         label: "Finality of PIN Verification",
@@ -79,16 +79,16 @@ export const TERMS_SECTIONS: LegalSection[] = [
     id: "rejection",
     title: "1.4 Doorstep Rejection & Automated Refunds",
     paragraphs: [
-      'If the buyer is not satisfied with the item upon inspection at the doorstep (and before sharing the 4-digit PIN), the buyer must tap "Reject Item at Gate" on their order link while the rider is present and submit a brief rejection reason (minimum 3 characters).',
+      'If the buyer is not satisfied with the item upon inspection at delivery (and before sharing the 4-digit PIN), the buyer must tap "Reject Item at Gate" on their order link upon delivery and submit a brief rejection reason (minimum 3 characters).',
     ],
     bullets: [
       {
         label: "Buyer Refund",
-        text: "100% of the Item Price is automatically refunded strictly to the buyer's original payment method (the M-Pesa number or card used at checkout).",
+        text: "100% of the Item Price is automatically refunded strictly to the buyer's original payment method (the M-Pesa number, Airtel Money number, or card used at checkout).",
       },
       {
-        label: "Seller / Rider Compensation",
-        text: "100% of the Delivery Fee is automatically credited to the seller's in-app wallet to compensate the rider for the trip.",
+        label: "Seller Delivery Compensation",
+        text: "100% of the Delivery Fee is automatically credited to the seller's in-app wallet to cover the seller's delivery cost.",
       },
       {
         label: "Non-Refundable Fees",
@@ -113,7 +113,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
       },
       {
         label: "Reporting Non-Delivery",
-        text: 'If the rider has not arrived, the buyer must tap "Item Not Received" before the 48-hour window expires. This pauses automatic payout and gives the seller a final 12-hour grace period to complete delivery. If no valid PIN is entered before the 12-hour grace period expires, PayOnDrop automatically refunds 100% of Item Price + Delivery Fee back to the buyer\'s original payment method (Processing and Buyer Protection fees remain non-refundable).',
+        text: 'If the order has not arrived, the buyer must tap "Item Not Received" before the 48-hour window expires. This pauses automatic payout and gives the seller a final 12-hour grace period to complete order delivery. If no valid PIN is entered before the 12-hour grace period expires, PayOnDrop automatically refunds 100% of Item Price + Delivery Fee back to the buyer\'s original payment method (Processing and Buyer Protection fees remain non-refundable).',
       },
       {
         label: "Auto-Release on Silence",
@@ -175,7 +175,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     bullets: [
       {
         label: "Contact & Payment Details",
-        text: "Phone numbers (2547... / 2541...) for buyers, sellers, and riders, plus seller payout details (M-Pesa, Airtel Money, or Card/Bank destination).",
+        text: "Phone numbers (2547... / 2541...) for buyers, sellers, and designated delivery contacts, plus seller payout details (M-Pesa, Airtel Money, or Card/Bank destination).",
       },
       {
         label: "Seller Profile Data",
@@ -200,7 +200,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       },
       {
         label: "Transactional Alerts",
-        text: "Sending automated SMS notifications (payment confirmations to sellers, 4-digit Release PINs to buyers, and dispatch links to riders) via Africa's Talking.",
+        text: "Sending automated SMS notifications (payment confirmations to sellers, 4-digit Release PINs to buyers, and delivery verification links for dispatched orders) via Africa's Talking.",
       },
       {
         label: "Audit Trail",
@@ -240,7 +240,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     id: "rights-contact",
     title: "2.5 Your Rights Under the Kenya Data Protection Act, 2019",
     paragraphs: [
-      "You have the right to request access to, correction of, or deletion of your personal data, subject to mandatory financial ledger and fraud-prevention retention requirements. For privacy inquiries or data requests, contact us at support@payondrop.co.ke or legal@payondrop.co.ke.",
+      "You have the right to request access to, correction of, or deletion of your personal data, subject to mandatory financial ledger and fraud-prevention retention requirements. For privacy inquiries or data requests, contact us at support@payondrop.com or legal@payondrop.com.",
     ],
   },
 ];
@@ -248,14 +248,14 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
 export const HOW_IT_WORKS_STEPS = [
   {
     step: "Step 1: Pay Safely via Checkout Link",
-    body: "The seller sends you a PayOnDrop checkout link showing the item photo, item price, and delivery fee. You pay via M-Pesa STK Push. Your money is held safely in escrow — the seller gets an instant SMS confirming payment is secured so they can dispatch, but cannot withdraw the cash yet.",
+    body: "The seller sends you a PayOnDrop checkout link showing the item photo, item price, and delivery fee. You pay via M-Pesa, Airtel Money, or Card. Your money is held safely in escrow — the seller gets an instant SMS confirming payment is secured so they can dispatch your order, but cannot withdraw the cash yet.",
   },
   {
-    step: "Step 2: Inspect at the Gate",
-    body: "The seller dispatches a rider to your location, and you receive a secret 4-digit Release PIN via SMS. When the rider arrives, open the package and inspect the item thoroughly while keeping your PIN private.",
+    step: "Step 2: Receive & Inspect Your Order",
+    body: "The seller dispatches your order using their chosen delivery method, and you receive a secret 4-digit Release PIN via SMS. When your order arrives, open the package and inspect the item thoroughly while keeping your PIN private.",
   },
   {
     step: "Step 3: Release, Reject, or Report Non-Delivery",
-    body: "Happy with the item? Share your 4-digit PIN with the rider to release funds to the seller. Not what you ordered? Keep your PIN secret, tap 'Reject Item at Gate' with a brief reason, and receive an automatic refund of the Item Price to your original payment method. Rider never showed up? Tap 'Item Not Received' before the 48-hour window ends for a 12-hour seller grace period and automatic full refund if still undelivered.",
+    body: "Happy with the item? Share your 4-digit PIN upon delivery to release funds to the seller. Not what you ordered? Keep your PIN secret, tap 'Reject Item at Gate' with a brief reason, and receive an automatic refund of the Item Price to your original payment method. Order never arrived? Tap 'Item Not Received' before the 48-hour window ends for a 12-hour seller grace period and automatic full refund if still undelivered.",
   },
 ] as const;

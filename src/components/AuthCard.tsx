@@ -22,11 +22,11 @@ export function AuthCard({
   portalLabel = "Seller Portal",
   signInTitle = "Sign in to your dashboard",
   signUpTitle = "Create seller account",
-  subtitle = "Manage escrow links, track M-Pesa deposits, and dispatch riders.",
+  subtitle = "Manage escrow links, track payments, and dispatch orders.",
   signInButtonLabel = "Sign In to Dashboard",
   signUpButtonLabel = "Create Seller Account",
   nextPath = "/dashboard",
-  emailPlaceholder = "shop@example.co.ke",
+  emailPlaceholder = "shop@payondrop.com",
 }: AuthCardProps) {
   const router = useRouter();
   const { isConfigured } = getSupabaseEnv();
