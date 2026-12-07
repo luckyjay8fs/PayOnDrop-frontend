@@ -107,7 +107,7 @@ export const ORDER_STATUS_META: Record<
   },
   rejected: {
     label: "Rejected",
-    description: "Rejected at gate. Item refunded & delivery compensated.",
+    description: "Rejected on delivery. Item price refunded & delivery compensated.",
     badgeClass: "bg-rose-50 text-rose-800 ring-1 ring-rose-200",
     dotClass: "bg-rose-500",
   },

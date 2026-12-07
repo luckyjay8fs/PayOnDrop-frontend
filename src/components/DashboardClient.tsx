@@ -64,6 +64,7 @@ export function DashboardClient({
   const [filter, setFilter] = useState<FilterTab>("active");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [dispatchingOrder, setDispatchingOrder] = useState<Order | null>(null);
+  const [replacementOrder, setReplacementOrder] = useState<Order | null>(null);
   const [realtimeLive, setRealtimeLive] = useState(false);
 
   useEffect(() => {
@@ -395,6 +396,8 @@ export function DashboardClient({
         <CreateEscrowForm
           sellerId={userId}
           onOrderCreated={handleOrderCreated}
+          prefillOrder={replacementOrder}
+          onClearPrefill={() => setReplacementOrder(null)}
         />
 
         {/* Orders List */}
@@ -562,6 +565,21 @@ export function DashboardClient({
                       >
                         <Truck className="h-3.5 w-3.5" />
                         Dispatch Order
+                      </button>
+                    )}
+
+                    {order.status === "rejected" && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReplacementOrder(order);
+                          document
+                            .getElementById("create-escrow-form")
+                            ?.scrollIntoView({ behavior: "smooth" });
+                        }}
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white shadow-xs hover:bg-slate-800"
+                      >
+                        Create Replacement Link
                       </button>
                     )}
                   </div>

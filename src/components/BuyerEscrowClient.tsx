@@ -69,6 +69,9 @@ export function BuyerEscrowClient({
   );
   const [confirmNotReceived, setConfirmNotReceived] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
+  const [rejectionOption, setRejectionOption] = useState<
+    "refund_only" | "request_replacement"
+  >("refund_only");
   const [testPin, setTestPin] = useState<string | null>(null);
   const [selectedPaymentMethod, setSelectedPaymentMethod] =
     useState<PaymentMethod>("mpesa");
@@ -272,6 +275,7 @@ export function BuyerEscrowClient({
         body: JSON.stringify({
           short_code: order.short_code,
           rejection_reason: trimmedReason,
+          resolution_preference: rejectionOption,
         }),
       });
 
@@ -779,94 +783,92 @@ export function BuyerEscrowClient({
                 </div>
               )}
 
-              <div className="grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+              <div
+                className={`grid gap-1 rounded-xl bg-slate-100 p-1 ${
+                  order.status === "paid_held" || order.status === "dispatched"
+                    ? "grid-cols-3"
+                    : "grid-cols-2"
+                }`}
+              >
                 <button
                   type="button"
                   onClick={() => {
                     setActionTab("delivered");
+                    setConfirmNotReceived(false);
                     setError(null);
                   }}
-                  className={`rounded-lg py-2 text-xs font-bold transition ${
-                    actionTab === "delivered"
+                  className={`rounded-lg px-2 py-2 text-[11px] font-bold transition ${
+                    actionTab === "delivered" && !confirmNotReceived
                       ? "bg-white text-emerald-800 shadow-xs"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
-                  Delivered (Share PIN)
+                  Delivered (PIN)
                 </button>
                 <button
                   type="button"
                   onClick={() => {
                     setActionTab("reject");
+                    setConfirmNotReceived(false);
                     setError(null);
                   }}
-                  className={`rounded-lg py-2 text-xs font-bold transition ${
-                    actionTab === "reject"
+                  className={`rounded-lg px-2 py-2 text-[11px] font-bold transition ${
+                    actionTab === "reject" && !confirmNotReceived
                       ? "bg-white text-rose-700 shadow-xs"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
-                  Reject Order at Gate
+                  Reject Order on Delivery
                 </button>
+                {(order.status === "paid_held" ||
+                  order.status === "dispatched") && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConfirmNotReceived((prev) => !prev);
+                      setError(null);
+                    }}
+                    className={`rounded-lg px-2 py-2 text-[11px] font-bold transition ${
+                      confirmNotReceived
+                        ? "bg-white text-amber-800 shadow-xs"
+                        : "text-amber-900 hover:bg-amber-50"
+                    }`}
+                  >
+                    Order Not Delivered
+                  </button>
+                )}
               </div>
 
-              {(order.status === "paid_held" || order.status === "dispatched") && (
-                <div>
-                  {!confirmNotReceived ? (
-                    <div className="grid grid-cols-2 gap-2">
+              {(order.status === "paid_held" ||
+                order.status === "dispatched") &&
+                confirmNotReceived && (
+                  <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
+                    <p className="font-semibold">
+                      Order {formatOrderNumber(order.short_code)}: Pauses
+                      auto-release and notifies the seller with a 12-hour grace
+                      period to complete order delivery. If still undelivered,
+                      your Item Price + Delivery Fee will be refunded (0.8%
+                      Protection Fee is non-refundable).
+                    </p>
+                    <div className="mt-2.5 flex gap-2">
                       <button
                         type="button"
-                        onClick={() => {
-                          setActionTab("reject");
-                          setError(null);
-                        }}
-                        className="flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
+                        onClick={() => setConfirmNotReceived(false)}
+                        className="flex-1 rounded-lg border border-slate-300 bg-white py-2 text-xs font-semibold text-slate-700"
                       >
-                        <AlertOctagon className="h-3.5 w-3.5" />
-                        Reject Order at Gate
+                        Cancel
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          setConfirmNotReceived(true);
-                          setError(null);
-                        }}
-                        className="flex items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs font-bold text-amber-900 transition hover:bg-amber-100"
+                        disabled={loading}
+                        onClick={handleNotReceived}
+                        className="flex-1 rounded-lg bg-amber-600 py-2 text-xs font-bold text-white hover:bg-amber-700 disabled:opacity-60"
                       >
-                        <Clock className="h-3.5 w-3.5" />
-                        Order Not Delivered
+                        {loading ? "Reporting..." : "Confirm Order Not Delivered"}
                       </button>
                     </div>
-                  ) : (
-                    <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
-                      <p className="font-semibold">
-                        Order #{order.short_code}: Pauses auto-release and
-                        notifies the seller with a 12-hour grace period to
-                        complete order delivery. If still undelivered, your Item
-                        Price + Delivery Fee will be refunded (0.8% Protection
-                        Fee is non-refundable).
-                      </p>
-                      <div className="mt-2.5 flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setConfirmNotReceived(false)}
-                          className="flex-1 rounded-lg border border-slate-300 bg-white py-2 text-xs font-semibold text-slate-700"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="button"
-                          disabled={loading}
-                          onClick={handleNotReceived}
-                          className="flex-1 rounded-lg bg-amber-600 py-2 text-xs font-bold text-white hover:bg-amber-700 disabled:opacity-60"
-                        >
-                          {loading ? "Reporting..." : "Confirm Order Not Delivered"}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
+                  </div>
+                )}
 
               {actionTab === "delivered" ? (
                 <div className="space-y-3">
@@ -901,12 +903,12 @@ export function BuyerEscrowClient({
                     <div className="rounded-xl border border-sky-200 bg-sky-50 p-3.5 text-xs text-sky-900">
                       <div className="flex items-center gap-2 font-bold">
                         <Truck className="h-4 w-4" />
-                        Rider Dispatched
+                        Order Dispatched
                       </div>
                       {order.rider_phone && (
                         <p className="mt-1 flex items-center gap-1.5">
                           <Phone className="h-3.5 w-3.5" />
-                          Rider:{" "}
+                          Delivery Contact:{" "}
                           <a
                             href={`tel:+${order.rider_phone}`}
                             className="font-mono font-bold underline"
@@ -938,7 +940,7 @@ export function BuyerEscrowClient({
                 >
                   <div>
                     <p className="text-sm font-bold text-rose-950">
-                      Reject Order at Gate (Order #{order.short_code})
+                      Reject Order on Delivery ({formatOrderNumber(order.short_code)})
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-rose-800">
                       Tell us why you are rejecting this order before your refund
@@ -950,8 +952,66 @@ export function BuyerEscrowClient({
                       <span className="font-semibold">
                         {formatKes(order.delivery_fee)}
                       </span>{" "}
-                      is non-refundable).
+                      and 0.8% protection fee are non-refundable).
                     </p>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <p className="text-xs font-semibold text-rose-900">
+                      What would you like to do?
+                    </p>
+                    <label
+                      className={`flex cursor-pointer items-start gap-2 rounded-xl border p-2.5 text-xs transition ${
+                        rejectionOption === "refund_only"
+                          ? "border-rose-500 bg-white ring-1 ring-rose-300"
+                          : "border-rose-200 bg-white/60"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="rejection_option"
+                        checked={rejectionOption === "refund_only"}
+                        onChange={() => setRejectionOption("refund_only")}
+                        className="mt-0.5 accent-rose-600"
+                      />
+                      <span>
+                        <strong className="block text-rose-950">
+                          Reject completely &amp; wait for refund
+                        </strong>
+                        <span className="text-[11px] text-slate-600">
+                          Return the rejected order; 100% of Item Price (
+                          {formatKes(order.item_price)}) is refunded to your
+                          original payment method.
+                        </span>
+                      </span>
+                    </label>
+                    <label
+                      className={`flex cursor-pointer items-start gap-2 rounded-xl border p-2.5 text-xs transition ${
+                        rejectionOption === "request_replacement"
+                          ? "border-rose-500 bg-white ring-1 ring-rose-300"
+                          : "border-rose-200 bg-white/60"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="rejection_option"
+                        checked={rejectionOption === "request_replacement"}
+                        onChange={() =>
+                          setRejectionOption("request_replacement")
+                        }
+                        className="mt-0.5 accent-rose-600"
+                      />
+                      <span>
+                        <strong className="block text-rose-950">
+                          Return order &amp; request another item
+                        </strong>
+                        <span className="text-[11px] text-slate-600">
+                          Return the rejected order; seller is notified to send
+                          a replacement link (new delivery fee + 0.8% protection
+                          fee apply).
+                        </span>
+                      </span>
+                    </label>
                   </div>
 
                   <div className="flex flex-wrap gap-1.5">

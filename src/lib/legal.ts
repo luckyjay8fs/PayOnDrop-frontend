@@ -77,22 +77,23 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     id: "rejection",
-    title: "1.4 Doorstep Rejection & Automated Refunds",
+    title: "1.4 Rejection on Delivery, Returns & Replacement Orders",
     paragraphs: [
-      'If the buyer is not satisfied with the order upon inspection at delivery (and before sharing the 4-digit PIN), the buyer must tap "Reject Order at Gate" on their order link upon delivery and submit a brief rejection reason (minimum 3 characters).',
+      'If the buyer is not satisfied with the order upon inspection at delivery (and before sharing the 4-digit PIN), the buyer must tap "Reject Order on Delivery" on their order link, select a return/replacement preference, and submit a brief rejection reason (minimum 3 characters).',
+      "Upon rejection, the seller is notified immediately via SMS and dashboard update, and the rejected order must be returned to the seller or designated delivery contact.",
     ],
     bullets: [
       {
-        label: "Buyer Refund",
-        text: "100% of the Item Price is automatically refunded strictly to the buyer's original payment method (the M-Pesa number, Airtel Money number, or card used at checkout).",
+        label: "Option A — Reject Completely & Refund",
+        text: "100% of the Item Price is automatically refunded strictly to the buyer's original payment method (the M-Pesa number, Airtel Money number, or card used at checkout). 100% of the Delivery Fee is credited to the seller's in-app wallet.",
       },
       {
-        label: "Seller Delivery Compensation",
-        text: "100% of the Delivery Fee is automatically credited to the seller's in-app wallet to cover the seller's delivery cost.",
+        label: "Option B — Request a Replacement Item",
+        text: "If the buyer opts to receive another or replacement item after returning the rejected order, the seller issues a new PayOnDrop escrow link. The replacement order is treated as a separate transaction and incurs a new Delivery Fee plus the standard 0.8% PayOnDrop Protection Fee (for items above KES 499) and gateway processing fee.",
       },
       {
         label: "Non-Refundable Fees",
-        text: "The PayOnDrop Buyer Protection Fee (0.8% where applicable) and Kopo Kopo Payment Processing Fee remain non-refundable.",
+        text: "On any rejected order, the original PayOnDrop Buyer Protection Fee (0.8% where applicable) and Kopo Kopo Payment Processing Fee remain non-refundable.",
       },
     ],
   },
@@ -105,7 +106,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
     bullets: [
       {
         label: "48-Hour Delivery Window",
-        text: 'Once a seller marks an order as dispatched, the buyer has 48 hours to inspect the order and either share the 4-digit Release PIN, tap "Reject Order at Gate," or tap "Order Not Delivered."',
+        text: 'Once a seller marks an order as dispatched, the buyer has 48 hours to inspect the order and either share the 4-digit Release PIN, tap "Reject Order on Delivery," or tap "Order Not Delivered."',
       },
       {
         label: "PIN Validity & 3-Attempt Lockout",
@@ -256,6 +257,6 @@ export const HOW_IT_WORKS_STEPS = [
   },
   {
     step: "Step 3: Release, Reject, or Report Non-Delivery",
-    body: "Happy with the order? Share your 4-digit PIN upon delivery to release funds to the seller. Not what you ordered? Keep your PIN secret, tap 'Reject Order at Gate' with a brief reason, and receive an automatic refund of the Item Price to your original payment method. Order never arrived? Tap 'Order Not Delivered' before the 48-hour window ends for a 12-hour seller grace period and automatic full refund if still undelivered.",
+    body: "Happy with the order? Share your 4-digit PIN upon delivery to release funds to the seller. Not what you ordered? Keep your PIN secret, tap 'Reject Order on Delivery', return the order, and choose either an automatic refund of the Item Price or a replacement order (new delivery fee + 0.8% protection fee apply). Order never arrived? Tap 'Order Not Delivered' before the 48-hour window ends for a 12-hour seller grace period and automatic full refund if still undelivered.",
   },
 ] as const;

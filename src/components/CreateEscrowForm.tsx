@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Check,
   Copy,
@@ -11,13 +11,19 @@ import {
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
-import { calculateEscrowBreakdown, formatKes } from "@/lib/escrow";
+import {
+  calculateEscrowBreakdown,
+  formatKes,
+  formatOrderNumber,
+} from "@/lib/escrow";
 import { createClient } from "@/lib/supabase/client";
 import type { Order, OrderItem } from "@/lib/types";
 
 interface CreateEscrowFormProps {
   sellerId: string;
   onOrderCreated: (order: Order) => void;
+  prefillOrder?: Order | null;
+  onClearPrefill?: () => void;
 }
 
 interface DraftItem {
@@ -38,7 +44,11 @@ function createDraftItem(): DraftItem {
   };
 }
 
-export function CreateEscrowForm({ onOrderCreated }: CreateEscrowFormProps) {
+export function CreateEscrowForm({
+  onOrderCreated,
+  prefillOrder,
+  onClearPrefill,
+}: CreateEscrowFormProps) {
   const [entryMode, setEntryMode] = useState<"single" | "multi">("single");
 
   // Single-item state
@@ -58,6 +68,19 @@ export function CreateEscrowForm({ onOrderCreated }: CreateEscrowFormProps) {
   const [error, setError] = useState<string | null>(null);
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!prefillOrder) return;
+    setEntryMode("single");
+    setItemName(`${prefillOrder.item_name} (Replacement)`);
+    setItemDescription(prefillOrder.item_description ?? "");
+    setPriceInput(String(Math.round(Number(prefillOrder.item_price) || 0)));
+    setDeliveryInput(
+      String(Math.round(Number(prefillOrder.delivery_fee) || 200))
+    );
+    setCreatedOrder(null);
+    setError(null);
+  }, [prefillOrder]);
 
   const itemsTotalKes = useMemo(() => {
     if (entryMode === "single") {
@@ -235,6 +258,7 @@ export function CreateEscrowForm({ onOrderCreated }: CreateEscrowFormProps) {
       setPriceInput("");
       setDraftItems([createDraftItem(), createDraftItem()]);
       setDeliveryInput("200");
+      onClearPrefill?.();
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to create escrow link."
@@ -246,7 +270,7 @@ export function CreateEscrowForm({ onOrderCreated }: CreateEscrowFormProps) {
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-      <div className="flex items-center gap-2">
+      <div id="create-escrow-form" className="flex items-center gap-2">
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
           <PlusCircle className="h-4 w-4" />
         </span>
@@ -260,6 +284,25 @@ export function CreateEscrowForm({ onOrderCreated }: CreateEscrowFormProps) {
           </p>
         </div>
       </div>
+
+      {prefillOrder && (
+        <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          <span>
+            Creating replacement link for{" "}
+            <strong className="font-mono">
+              {formatOrderNumber(prefillOrder.short_code)}
+            </strong>{" "}
+            (new delivery fee + 0.8% protection fee apply).
+          </span>
+          <button
+            type="button"
+            onClick={onClearPrefill}
+            className="shrink-0 font-semibold text-amber-800 hover:underline"
+          >
+            Clear
+          </button>
+        </div>
+      )}
 
       {/* Single Item vs Multiple Items Tabs */}
       <div className="mt-4 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
