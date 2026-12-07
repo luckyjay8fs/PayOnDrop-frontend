@@ -88,8 +88,8 @@ export const TERMS_SECTIONS: LegalSection[] = [
         text: "100% of the Item Price is automatically refunded strictly to the buyer's original payment method (the M-Pesa number, Airtel Money number, or card used at checkout). 100% of the Delivery Fee is credited to the seller's in-app wallet.",
       },
       {
-        label: "Option B — Request a Replacement Item",
-        text: "If the buyer opts to receive another or replacement item after returning the rejected order, the seller issues a new PayOnDrop escrow link. The replacement order is treated as a separate transaction and incurs a new Delivery Fee plus the standard 0.8% PayOnDrop Protection Fee (for items above KES 499) and gateway processing fee.",
+        label: "Option B — Request a Replacement Item (Same Order Number)",
+        text: "If the buyer opts to receive another or replacement item instead of an immediate refund, 100% of the Item Price remains held safely in escrow under the same Order Number (POD-...) while the first Delivery Fee is credited to the seller. The buyer pays a new Delivery Fee (plus gateway processing fee) on the same order link to reactivate delivery and generate a fresh 4-digit Release PIN.",
       },
       {
         label: "Non-Refundable Fees",

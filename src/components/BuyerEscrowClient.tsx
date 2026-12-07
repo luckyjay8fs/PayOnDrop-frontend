@@ -16,7 +16,12 @@ import {
   Smartphone,
   Truck,
 } from "lucide-react";
-import { formatKes, formatOrderNumber, normalizeKenyanPhone } from "@/lib/escrow";
+import {
+  calculateKopoKopoCollectionFee,
+  formatKes,
+  formatOrderNumber,
+  normalizeKenyanPhone,
+} from "@/lib/escrow";
 import { createClient } from "@/lib/supabase/client";
 import type { Order, OrderStatus, PaymentMethod } from "@/lib/types";
 import { StatusBadge } from "./StatusBadge";
@@ -36,6 +41,7 @@ const STEP_INDEX: Record<OrderStatus, number> = {
   dispatched: 2,
   completed: 3,
   rejected: 1,
+  replacement_pending: 1,
   not_received: 2,
   refunded: 1,
   expired: 0,
@@ -75,10 +81,14 @@ export function BuyerEscrowClient({
   const [selectedPaymentMethod, setSelectedPaymentMethod] =
     useState<PaymentMethod>("mpesa");
   const [error, setError] = useState<string | null>(null);
-  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [nowMs, setNowMs] = useState<number | null>(null);
 
   useEffect(() => {
-    if (order.status !== "dispatched" && order.status !== "not_received") {
+    if (
+      order.status !== "paid_held" &&
+      order.status !== "dispatched" &&
+      order.status !== "not_received"
+    ) {
       return;
     }
     setNowMs(Date.now());
@@ -172,7 +182,11 @@ export function BuyerEscrowClient({
     try {
       const apiUrl =
         process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
-      const response = await fetch(`${apiUrl}/api/payments/kopokopo/stk-push`, {
+      const endpoint =
+        order.status === "replacement_pending"
+          ? `${apiUrl}/api/payments/replacement-delivery`
+          : `${apiUrl}/api/payments/kopokopo/stk-push`;
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -290,6 +304,7 @@ export function BuyerEscrowClient({
 
       setOrder(payload.order);
       setRejectionReason("");
+      setActionTab("delivered");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to reject order.");
     } finally {
@@ -521,9 +536,33 @@ export function BuyerEscrowClient({
             </div>
           )}
 
-          {/* requested / link_sent -> Pay Safely */}
-          {(order.status === "link_sent" || order.status === "requested") && (
+          {/* requested / link_sent / replacement_pending -> Pay Safely */}
+          {(order.status === "link_sent" ||
+            order.status === "requested" ||
+            order.status === "replacement_pending") && (
             <form onSubmit={handlePay} className="mt-4 space-y-3">
+              {order.status === "replacement_pending" && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950">
+                  <p className="font-bold">
+                    Replacement Requested ({formatOrderNumber(order.short_code)})
+                  </p>
+                  <p className="mt-1 leading-relaxed text-amber-900">
+                    Your Item Price ({formatKes(order.item_price)}) remains
+                    safely held in escrow. Pay the new Delivery Fee (
+                    {formatKes(order.delivery_fee)} +{" "}
+                    {formatKes(
+                      calculateKopoKopoCollectionFee(Number(order.delivery_fee))
+                    )}{" "}
+                    gateway fee) to reactivate this order and generate a fresh
+                    4-digit Release PIN.
+                  </p>
+                  {order.rejection_reason && (
+                    <p className="mt-1.5 text-[11px] text-amber-800">
+                      <strong>Reason:</strong> {order.rejection_reason}
+                    </p>
+                  )}
+                </div>
+              )}
               <PaymentMethods
                 compact
                 selectedMethod={selectedPaymentMethod}
@@ -720,11 +759,18 @@ export function BuyerEscrowClient({
                 ) : (
                   <Lock className="h-4 w-4" />
                 )}
-                {selectedPaymentMethod === "mpesa"
-                  ? "Pay Safely with M-Pesa"
-                  : selectedPaymentMethod === "airtel_money"
-                    ? "Pay Safely with Airtel Money"
-                    : "Pay Safely with Card"}
+                {order.status === "replacement_pending"
+                  ? `Pay Delivery Fee (${formatKes(
+                      Number(order.delivery_fee) +
+                        calculateKopoKopoCollectionFee(
+                          Number(order.delivery_fee)
+                        )
+                    )}) & Reactivate`
+                  : selectedPaymentMethod === "mpesa"
+                    ? "Pay Safely with M-Pesa"
+                    : selectedPaymentMethod === "airtel_money"
+                      ? "Pay Safely with Airtel Money"
+                      : "Pay Safely with Card"}
               </button>
 
               <p className="text-center text-[11px] leading-relaxed text-slate-500">
@@ -746,13 +792,15 @@ export function BuyerEscrowClient({
                     <span>48h Delivery Window</span>
                   </div>
                   <span className="font-mono font-bold text-sky-950">
-                    {formatCountdown(
-                      new Date(
-                        order.dispatched_at ?? order.updated_at
-                      ).getTime() +
-                        48 * 60 * 60 * 1000,
-                      nowMs
-                    )}
+                    {nowMs !== null
+                      ? formatCountdown(
+                          new Date(
+                            order.dispatched_at ?? order.updated_at
+                          ).getTime() +
+                            48 * 60 * 60 * 1000,
+                          nowMs
+                        )
+                      : "--h --m --s"}
                   </span>
                 </div>
               )}
@@ -765,13 +813,15 @@ export function BuyerEscrowClient({
                       12h Seller Grace Period
                     </span>
                     <span className="font-mono text-sm font-extrabold text-orange-800">
-                      {formatCountdown(
-                        order.grace_expires_at
-                          ? new Date(order.grace_expires_at).getTime()
-                          : new Date(order.updated_at).getTime() +
-                              12 * 60 * 60 * 1000,
-                        nowMs
-                      )}
+                      {nowMs !== null
+                        ? formatCountdown(
+                            order.grace_expires_at
+                              ? new Date(order.grace_expires_at).getTime()
+                              : new Date(order.updated_at).getTime() +
+                                  12 * 60 * 60 * 1000,
+                            nowMs
+                          )
+                        : "--h --m --s"}
                     </span>
                   </div>
                   <p className="mt-1.5 leading-relaxed text-orange-900">

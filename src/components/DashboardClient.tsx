@@ -167,7 +167,8 @@ export function DashboardClient({
         (o) =>
           o.status === "paid_held" ||
           o.status === "dispatched" ||
-          o.status === "not_received"
+          o.status === "not_received" ||
+          o.status === "replacement_pending"
       )
       .reduce(
         (sum, o) =>

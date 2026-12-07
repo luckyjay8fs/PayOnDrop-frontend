@@ -111,6 +111,12 @@ export const ORDER_STATUS_META: Record<
     badgeClass: "bg-rose-50 text-rose-800 ring-1 ring-rose-200",
     dotClass: "bg-rose-500",
   },
+  replacement_pending: {
+    label: "Replacement Pending",
+    description: "Buyer requested replacement; awaiting new delivery fee payment.",
+    badgeClass: "bg-amber-50 text-amber-800 ring-1 ring-amber-200",
+    dotClass: "bg-amber-500",
+  },
   not_received: {
     label: "Order Not Delivered",
     description: "Buyer reported order not delivered. 12h grace period active.",

@@ -71,6 +71,7 @@ export function AdminClient({
       orders.filter(
         (o) =>
           o.status === "rejected" ||
+          o.status === "replacement_pending" ||
           o.status === "not_received" ||
           o.status === "refunded"
       ),
@@ -241,8 +242,9 @@ export function AdminClient({
             </p>
             <p className="mt-0.5 text-[11px] text-slate-400">
               Orders in <code className="font-mono">paid_held</code>,{" "}
-              <code className="font-mono">dispatched</code>, or{" "}
-              <code className="font-mono">not_received</code>
+              <code className="font-mono">dispatched</code>,{" "}
+              <code className="font-mono">not_received</code>, or{" "}
+              <code className="font-mono">replacement_pending</code>
             </p>
           </div>
 
