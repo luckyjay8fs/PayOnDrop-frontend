@@ -15,7 +15,7 @@ import {
   Truck,
   Wallet,
 } from "lucide-react";
-import { formatKes, formatOrderNumber } from "@/lib/escrow";
+import { formatKes, formatOrderNumber, formatTimestamp } from "@/lib/escrow";
 import { createClient } from "@/lib/supabase/client";
 import type { Order, OrderStatus, WalletTransaction } from "@/lib/types";
 import { CreateEscrowForm } from "./CreateEscrowForm";
@@ -353,7 +353,7 @@ export function DashboardClient({
                           {WALLET_TX_LABELS[tx.type] ?? tx.type}
                         </p>
                         <p className="text-[11px] text-slate-400">
-                          {new Date(tx.created_at).toLocaleString()} ·{" "}
+                          {formatTimestamp(tx.created_at)} ·{" "}
                           <span className="capitalize">{tx.status}</span>
                         </p>
                       </div>

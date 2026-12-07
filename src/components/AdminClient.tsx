@@ -18,7 +18,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
-import { formatKes, formatOrderNumber } from "@/lib/escrow";
+import { formatKes, formatOrderNumber, formatTimestamp } from "@/lib/escrow";
 import { createClient } from "@/lib/supabase/client";
 import type { Order, OrderEvent, WalletTransaction } from "@/lib/types";
 
@@ -348,7 +348,7 @@ export function AdminClient({
                             {formatKes(tx.amount)}
                           </td>
                           <td className="py-2.5 text-slate-400">
-                            {new Date(tx.created_at).toLocaleString()}
+                            {formatTimestamp(tx.created_at)}
                           </td>
                         </tr>
                       ))}
@@ -462,7 +462,7 @@ export function AdminClient({
                             {formatKes(tx.amount)}
                           </td>
                           <td className="py-2.5 text-slate-400">
-                            {new Date(tx.created_at).toLocaleString()}
+                            {formatTimestamp(tx.created_at)}
                           </td>
                         </tr>
                       ))}
@@ -546,7 +546,7 @@ export function AdminClient({
                           order.status === "not_received" && (
                             <p className="mt-1 text-xs font-semibold text-amber-700">
                               12h Grace Expires:{" "}
-                              {new Date(order.grace_expires_at).toLocaleString()}
+                              {formatTimestamp(order.grace_expires_at)}
                             </p>
                           )}
                         {order.rejection_reason && (
@@ -615,7 +615,7 @@ export function AdminClient({
                                     {ev.event_type}
                                   </div>
                                   <div className="text-[10px] text-slate-400">
-                                    {new Date(ev.created_at).toLocaleString()}
+                                    {formatTimestamp(ev.created_at)}
                                   </div>
                                 </div>
                               </li>

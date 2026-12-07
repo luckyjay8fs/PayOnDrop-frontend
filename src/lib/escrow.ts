@@ -71,6 +71,18 @@ export function formatOrderNumber(shortCode: string): string {
   return `POD-${shortCode.trim().toUpperCase()}`;
 }
 
+export function formatTimestamp(iso: string): string {
+  return new Date(iso).toLocaleString("en-KE", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Africa/Nairobi",
+  });
+}
+
 export const ORDER_STATUS_META: Record<
   OrderStatus,
   { label: string; description: string; badgeClass: string; dotClass: string }
