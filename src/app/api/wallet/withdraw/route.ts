@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { normalizeKenyanPhone } from "@/lib/escrow";
 import { createClient, createServiceRoleClient } from "@/lib/supabase/server";
+import type { PayoutChannel } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,17 @@ const KOPO_KOPO_OUTBOUND_FEE_KES = 50;
 
 interface WithdrawRequestBody {
   amount?: unknown;
+  payout_channel?: unknown;
+  payout_destination?: unknown;
   mpesa_phone?: unknown;
+}
+
+function resolvePayoutChannel(raw: unknown): PayoutChannel | null {
+  if (raw === undefined || raw === null || raw === "") return "mpesa";
+  if (raw === "mpesa" || raw === "airtel_money" || raw === "card_bank") {
+    return raw;
+  }
+  return null;
 }
 
 export async function POST(request: Request) {
@@ -71,16 +82,43 @@ export async function POST(request: Request) {
       );
     }
 
-    const normalizedPhone =
-      typeof rawBody.mpesa_phone === "string"
-        ? normalizeKenyanPhone(rawBody.mpesa_phone)
-        : null;
-
-    if (!normalizedPhone) {
+    const payoutChannel = resolvePayoutChannel(rawBody.payout_channel);
+    if (!payoutChannel) {
       return NextResponse.json(
-        { error: "Valid Kenyan M-Pesa phone number (2547... or 07...) is required." },
+        { error: "Invalid payout_channel. Use 'mpesa', 'airtel_money', or 'card_bank'." },
         { status: 400 }
       );
+    }
+
+    const rawDestination =
+      typeof rawBody.payout_destination === "string"
+        ? rawBody.payout_destination.trim()
+        : typeof rawBody.mpesa_phone === "string"
+          ? rawBody.mpesa_phone.trim()
+          : "";
+
+    let resolvedDestination: string | null = null;
+    if (payoutChannel === "mpesa" || payoutChannel === "airtel_money") {
+      resolvedDestination = normalizeKenyanPhone(rawDestination);
+      if (!resolvedDestination) {
+        return NextResponse.json(
+          {
+            error:
+              payoutChannel === "airtel_money"
+                ? "Valid Kenyan Airtel Money phone number (2547... or 07...) is required."
+                : "Valid Kenyan M-Pesa phone number (2547... or 07...) is required.",
+          },
+          { status: 400 }
+        );
+      }
+    } else {
+      if (rawDestination.length < 4) {
+        return NextResponse.json(
+          { error: "Valid bank account or card reference (min 4 characters) is required." },
+          { status: 400 }
+        );
+      }
+      resolvedDestination = rawDestination;
     }
 
     const roundedAmount = Math.round(amount * 100) / 100;
@@ -146,7 +184,9 @@ export async function POST(request: Request) {
 
     if (useMockGateway) {
       // Simulate Kopo Kopo POST /api/v1/payments outbound payout
-      console.log(`[MOCK KOPO KOPO PAYOUT] Sent KES ${netPayout} to ${normalizedPhone}`);
+      console.log(
+        `[MOCK KOPO KOPO PAYOUT] Sent KES ${netPayout} via ${payoutChannel} to ${resolvedDestination}`
+      );
     } else {
       // TODO: Live Kopo Kopo K2 Connect V2 Pay API
       const kopoBaseUrl =
@@ -197,14 +237,19 @@ export async function POST(request: Request) {
           Authorization: `Bearer ${tokenData.access_token}`,
         },
         body: JSON.stringify({
-          destination_type: "mobile_wallet",
-          destination_reference: `+${normalizedPhone}`,
+          destination_type:
+            payoutChannel === "card_bank" ? "bank_account" : "mobile_wallet",
+          destination_reference:
+            payoutChannel === "card_bank"
+              ? resolvedDestination
+              : `+${resolvedDestination}`,
           amount: {
             currency: "KES",
             value: netPayout,
           },
           metadata: {
             user_id: userId,
+            payout_channel: payoutChannel,
             withdrawal_ref: `WD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
           },
         }),
@@ -234,6 +279,8 @@ export async function POST(request: Request) {
         type: "withdrawal",
         amount: roundedAmount,
         status: "completed",
+        payout_channel: payoutChannel,
+        payout_destination: resolvedDestination,
       });
 
     if (txError) {
@@ -249,6 +296,8 @@ export async function POST(request: Request) {
       fee: KOPO_KOPO_OUTBOUND_FEE_KES,
       net_sent: netPayout,
       new_balance: newBalance,
+      payout_channel: payoutChannel,
+      payout_destination: resolvedDestination,
     });
   } catch (err) {
     return NextResponse.json(

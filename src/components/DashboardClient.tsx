@@ -37,6 +37,7 @@ const WALLET_TX_LABELS: Record<WalletTransaction["type"], string> = {
   escrow_release: "Escrow Release",
   delivery_compensation: "Delivery Compensation",
   refund: "Escrow Refund",
+  refund_to_original_method: "Refund to Original Method",
   withdrawal: "M-Pesa Withdrawal",
   platform_fee: "Platform Fee",
   admin_sweep: "Admin Sweep",
@@ -267,7 +268,7 @@ export function DashboardClient({
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
             >
               <ArrowUpRight className="h-4 w-4" />
-              Withdraw to M-Pesa
+              Withdraw Funds
             </button>
           </div>
 
@@ -291,19 +292,13 @@ export function DashboardClient({
                 </span>
                 {!walletFlags.isRefundOnly && (
                   <>
-                    <span
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-500 opacity-75"
-                      title="Airtel Money withdrawals coming soon"
-                    >
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-800">
                       <AirtelMoneyIcon />
-                      <span>Airtel Money · Soon</span>
+                      <span>Airtel Money</span>
                     </span>
-                    <span
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-500 opacity-75"
-                      title="Card payouts coming soon"
-                    >
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-800">
                       <CardsIcon />
-                      <span>Card · Soon</span>
+                      <span>Card / Bank</span>
                     </span>
                   </>
                 )}
@@ -587,11 +582,17 @@ export function DashboardClient({
         hasRefunds={walletFlags.hasRefunds}
         isRefundOnly={walletFlags.isRefundOnly}
         onClose={() => setWithdrawModalOpen(false)}
-        onSuccess={({ newBalance, transaction, netSent, mpesaPhone }) => {
+        onSuccess={({
+          newBalance,
+          transaction,
+          netSent,
+          payoutChannel,
+          payoutDestination,
+        }) => {
           setWalletBalance(newBalance);
           setWalletTransactions((prev) => [transaction, ...prev].slice(0, 15));
           setWithdrawNotice(
-            `Sent ${formatKes(netSent)} to ${mpesaPhone} (KES 50 Kopo Kopo fee deducted).`
+            `Sent ${formatKes(netSent)} via ${payoutChannel} to ${payoutDestination} (KES 50 Kopo Kopo fee deducted).`
           );
         }}
       />

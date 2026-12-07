@@ -213,35 +213,80 @@ export async function GET(request: Request) {
       ) / 100
     );
     const platformFee = resolvePlatformFee(order);
+    const paymentMethod = order.payment_method === "card" ? "card" : "mpesa";
+    const paymentReference =
+      order.payment_reference ?? order.kopo_kopo_ref ?? null;
+    const payoutChannel = paymentMethod === "card" ? "card_bank" : "mpesa";
+    const payoutDestination = paymentReference ?? order.buyer_phone ?? null;
 
-    let matchedBuyerId: string | null = order.buyer_id ?? null;
-    if (!matchedBuyerId && order.buyer_phone) {
-      const { data: buyerProfile } = await serviceClient
-        .from("profiles")
-        .select("id")
-        .eq("mpesa_phone", order.buyer_phone)
-        .maybeSingle();
-      matchedBuyerId =
-        (buyerProfile as { id?: string } | null)?.id ?? null;
+    const useMock =
+      (process.env.USE_MOCK_GATEWAY ?? "true").trim().toLowerCase() === "true" ||
+      !process.env.KOPOKOPO_CLIENT_ID?.trim() ||
+      !process.env.KOPOKOPO_CLIENT_SECRET?.trim();
+
+    let refundGatewayRef: string | null = null;
+    if (refundAmount > 0) {
+      if (useMock) {
+        refundGatewayRef = `K2REFUNDMOCK-${order.short_code.toUpperCase()}`;
+        console.log(
+          `[MOCK REFUND] Refunded KES ${refundAmount} to original ${paymentMethod}`
+        );
+      } else {
+        const kopoBaseUrl =
+          process.env.KOPOKOPO_BASE_URL?.trim() || "https://sandbox.kopokopo.com";
+        const tokenRes = await fetch(`${kopoBaseUrl}/oauth/token`, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            client_id: process.env.KOPOKOPO_CLIENT_ID!.trim(),
+            client_secret: process.env.KOPOKOPO_CLIENT_SECRET!.trim(),
+            grant_type: "client_credentials",
+          }).toString(),
+        });
+        const tokenData = (await tokenRes.json()) as { access_token?: string };
+        if (tokenRes.ok && tokenData.access_token && paymentMethod === "mpesa" && order.buyer_phone) {
+          const payRes = await fetch(`${kopoBaseUrl}/api/v1/payments`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${tokenData.access_token}`,
+            },
+            body: JSON.stringify({
+              destination_type: "mobile_wallet",
+              destination_reference: `+${order.buyer_phone}`,
+              amount: { currency: "KES", value: refundAmount },
+              metadata: {
+                order_id: order.id,
+                short_code: order.short_code,
+                payment_reference: paymentReference,
+              },
+            }),
+          });
+          refundGatewayRef =
+            payRes.headers.get("location")?.split("/").pop() ?? paymentReference;
+        } else {
+          refundGatewayRef = paymentReference;
+        }
+      }
     }
-
-    const creditedBuyer = matchedBuyerId
-      ? await creditProfileWallet(serviceClient, matchedBuyerId, refundAmount)
-      : false;
 
     const refundTxInserts: Array<{
       user_id: string | null;
       order_id: string;
-      type: "refund" | "platform_fee";
+      type: "refund_to_original_method" | "platform_fee";
       amount: number;
-      status: "completed" | "pending";
+      status: "completed";
+      payout_channel?: "mpesa" | "card_bank" | null;
+      payout_destination?: string | null;
     }> = [
       {
-        user_id: creditedBuyer ? matchedBuyerId : null,
+        user_id: order.buyer_id ?? null,
         order_id: order.id,
-        type: "refund",
+        type: "refund_to_original_method",
         amount: refundAmount,
-        status: creditedBuyer ? "completed" : "pending",
+        status: "completed",
+        payout_channel: payoutChannel,
+        payout_destination: payoutDestination,
       },
     ];
 
@@ -258,17 +303,32 @@ export async function GET(request: Request) {
 
     await serviceClient.from("wallet_transactions").insert(refundTxInserts);
 
-    await serviceClient.from("order_events").insert({
-      order_id: order.id,
-      event_type: "auto_refunded_12h",
-      metadata: {
-        short_code: order.short_code,
-        buyer_id: creditedBuyer ? matchedBuyerId : null,
-        buyer_phone: order.buyer_phone,
-        refund_amount: refundAmount,
-        platform_fee: platformFee,
+    await serviceClient.from("order_events").insert([
+      {
+        order_id: order.id,
+        event_type: "auto_refunded_12h",
+        metadata: {
+          short_code: order.short_code,
+          payment_method: paymentMethod,
+          payment_reference: paymentReference,
+          buyer_phone: order.buyer_phone,
+          refund_amount: refundAmount,
+          platform_fee: platformFee,
+        },
       },
-    });
+      {
+        order_id: order.id,
+        event_type: "refund_to_original_method",
+        metadata: {
+          short_code: order.short_code,
+          payment_method: paymentMethod,
+          payment_reference: paymentReference,
+          buyer_phone: order.buyer_phone,
+          refund_amount: refundAmount,
+          refund_gateway_ref: refundGatewayRef,
+        },
+      },
+    ]);
 
     refundedCount += 1;
   }

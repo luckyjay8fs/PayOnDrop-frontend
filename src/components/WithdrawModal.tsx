@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { AlertCircle, ArrowDownToLine, Info, Loader2, X } from "lucide-react";
 import { formatKes, normalizeKenyanPhone } from "@/lib/escrow";
-import type { WalletTransaction } from "@/lib/types";
+import type { PayoutChannel, WalletTransaction } from "@/lib/types";
 import { AirtelMoneyIcon, CardsIcon, MpesaIcon } from "./PaymentMethods";
 
 const MIN_WITHDRAWAL_KES = 100;
@@ -21,7 +21,8 @@ interface WithdrawModalProps {
     newBalance: number;
     transaction: WalletTransaction;
     netSent: number;
-    mpesaPhone: string;
+    payoutChannel: PayoutChannel;
+    payoutDestination: string;
   }) => void;
 }
 
@@ -35,15 +36,17 @@ export function WithdrawModal({
   onSuccess,
 }: WithdrawModalProps) {
   const maxAllowed = Math.min(walletBalance, MAX_WITHDRAWAL_KES);
+  const [payoutChannel, setPayoutChannel] = useState<PayoutChannel>("mpesa");
   const [amountInput, setAmountInput] = useState<string>("");
-  const [phoneInput, setPhoneInput] = useState<string>(defaultPhone);
+  const [destinationInput, setDestinationInput] = useState<string>(defaultPhone);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
+      setPayoutChannel("mpesa");
       setAmountInput(maxAllowed >= MIN_WITHDRAWAL_KES ? String(Math.floor(maxAllowed)) : "");
-      setPhoneInput(defaultPhone);
+      setDestinationInput(defaultPhone);
       setError(null);
     }
   }, [open, maxAllowed, defaultPhone]);
@@ -82,10 +85,24 @@ export function WithdrawModal({
       return;
     }
 
-    const normalizedPhone = normalizeKenyanPhone(phoneInput);
-    if (!normalizedPhone) {
-      setError("Enter a valid Kenyan M-Pesa number (e.g. 254712345678 or 0712345678).");
-      return;
+    let resolvedDestination: string | null = null;
+    if (payoutChannel === "mpesa" || payoutChannel === "airtel_money") {
+      resolvedDestination = normalizeKenyanPhone(destinationInput);
+      if (!resolvedDestination) {
+        setError(
+          payoutChannel === "airtel_money"
+            ? "Enter a valid Kenyan Airtel Money number (e.g. 254731234567 or 0731234567)."
+            : "Enter a valid Kenyan M-Pesa number (e.g. 254712345678 or 0712345678)."
+        );
+        return;
+      }
+    } else {
+      const trimmed = destinationInput.trim();
+      if (trimmed.length < 4) {
+        setError("Enter a valid bank account or card reference (at least 4 characters).");
+        return;
+      }
+      resolvedDestination = trimmed;
     }
 
     setSubmitting(true);
@@ -95,7 +112,8 @@ export function WithdrawModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           amount: parsedAmount,
-          mpesa_phone: normalizedPhone,
+          payout_channel: payoutChannel,
+          payout_destination: resolvedDestination,
         }),
       });
 
@@ -105,6 +123,8 @@ export function WithdrawModal({
         fee?: number;
         net_sent?: number;
         new_balance?: number;
+        payout_channel?: PayoutChannel;
+        payout_destination?: string;
         error?: string;
       };
 
@@ -115,11 +135,14 @@ export function WithdrawModal({
       const newBalance = Number(data.new_balance ?? walletBalance - parsedAmount);
       const netSent = Number(data.net_sent ?? netReceive);
       const withdrawnAmount = Number(data.withdrawn ?? parsedAmount);
+      const finalChannel = data.payout_channel ?? payoutChannel;
+      const finalDestination = data.payout_destination ?? resolvedDestination;
 
       onSuccess({
         newBalance,
         netSent,
-        mpesaPhone: normalizedPhone,
+        payoutChannel: finalChannel,
+        payoutDestination: finalDestination,
         transaction: {
           id: `wd-${Date.now()}`,
           user_id: null,
@@ -127,6 +150,8 @@ export function WithdrawModal({
           type: "withdrawal",
           amount: withdrawnAmount,
           status: "completed",
+          payout_channel: finalChannel,
+          payout_destination: finalDestination,
           created_at: new Date().toISOString(),
         },
       });
@@ -172,26 +197,45 @@ export function WithdrawModal({
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-              {isRefundOnly ? "Original Payment Method (Refund)" : "Withdraw Via"}
+              {isRefundOnly ? "Original Payment Method (Refund)" : "Select Payout Method"}
             </p>
             <div className="mt-1.5 grid grid-cols-3 gap-2">
-              <div className="flex items-center gap-2 rounded-xl border border-emerald-400 bg-emerald-50/40 px-2 py-2 ring-1 ring-emerald-200">
+              <button
+                type="button"
+                onClick={() => {
+                  setPayoutChannel("mpesa");
+                  setDestinationInput(defaultPhone);
+                }}
+                className={`flex items-center gap-2 rounded-xl border px-2 py-2 text-left transition ${
+                  payoutChannel === "mpesa"
+                    ? "border-emerald-500 bg-emerald-50/50 ring-1 ring-emerald-200"
+                    : "border-slate-200 bg-white hover:bg-slate-50"
+                }`}
+              >
                 <MpesaIcon />
                 <span className="min-w-0">
                   <span className="block truncate text-[11px] font-bold text-slate-900">
                     M-Pesa
                   </span>
                   <span className="block truncate text-[10px] text-emerald-700">
-                    Active
+                    KES 50 fee
                   </span>
                 </span>
-              </div>
+              </button>
 
               {!isRefundOnly && (
                 <>
-                  <div
-                    className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 opacity-65"
-                    title="Airtel Money withdrawals coming soon"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPayoutChannel("airtel_money");
+                      setDestinationInput("");
+                    }}
+                    className={`flex items-center gap-2 rounded-xl border px-2 py-2 text-left transition ${
+                      payoutChannel === "airtel_money"
+                        ? "border-rose-500 bg-rose-50/50 ring-1 ring-rose-200"
+                        : "border-slate-200 bg-white hover:bg-slate-50"
+                    }`}
                   >
                     <AirtelMoneyIcon />
                     <span className="min-w-0">
@@ -199,25 +243,33 @@ export function WithdrawModal({
                         Airtel
                       </span>
                       <span className="block truncate text-[10px] text-slate-500">
-                        Soon
+                        Mobile
                       </span>
                     </span>
-                  </div>
+                  </button>
 
-                  <div
-                    className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 opacity-65"
-                    title="Card payouts coming soon"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPayoutChannel("card_bank");
+                      setDestinationInput("");
+                    }}
+                    className={`flex items-center gap-2 rounded-xl border px-2 py-2 text-left transition ${
+                      payoutChannel === "card_bank"
+                        ? "border-slate-900 bg-slate-100 ring-1 ring-slate-300"
+                        : "border-slate-200 bg-white hover:bg-slate-50"
+                    }`}
                   >
                     <CardsIcon />
                     <span className="min-w-0">
                       <span className="block truncate text-[11px] font-bold text-slate-900">
-                        Card
+                        Card/Bank
                       </span>
                       <span className="block truncate text-[10px] text-slate-500">
-                        Soon
+                        Account
                       </span>
                     </span>
-                  </div>
+                  </button>
                 </>
               )}
             </div>
@@ -271,18 +323,28 @@ export function WithdrawModal({
 
           <div>
             <label
-              htmlFor="withdraw-phone"
+              htmlFor="withdraw-destination"
               className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
             >
-              M-Pesa Phone Number
+              {payoutChannel === "mpesa"
+                ? "M-Pesa Phone Number"
+                : payoutChannel === "airtel_money"
+                  ? "Airtel Money Phone Number"
+                  : "Bank Account / Card Reference"}
             </label>
             <input
-              id="withdraw-phone"
-              type="tel"
+              id="withdraw-destination"
+              type={payoutChannel === "card_bank" ? "text" : "tel"}
               required
-              value={phoneInput}
-              onChange={(e) => setPhoneInput(e.target.value)}
-              placeholder="254712345678"
+              value={destinationInput}
+              onChange={(e) => setDestinationInput(e.target.value)}
+              placeholder={
+                payoutChannel === "mpesa"
+                  ? "254712345678"
+                  : payoutChannel === "airtel_money"
+                    ? "254731234567"
+                    : "e.g. KCB 1102345678 or Card **** 4242"
+              }
               className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
             />
           </div>
@@ -336,7 +398,7 @@ export function WithdrawModal({
               ) : (
                 <>
                   <ArrowDownToLine className="h-3.5 w-3.5" />
-                  Send {netReceive > 0 ? formatKes(netReceive) : "to M-Pesa"}
+                  Send {netReceive > 0 ? formatKes(netReceive) : "Payout"}
                 </>
               )}
             </button>
