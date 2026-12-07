@@ -1,0 +1,261 @@
+export const LEGAL_META = {
+  brand: "PayOnDrop",
+  domain: "payondrop.co.ke",
+  jurisdiction: "Republic of Kenya",
+  lastUpdated: "December 2026",
+  supportEmail: "support@payondrop.co.ke",
+  legalEmail: "legal@payondrop.co.ke",
+} as const;
+
+export interface LegalSection {
+  id: string;
+  title: string;
+  paragraphs: string[];
+  bullets?: Array<{ label?: string; text: string }>;
+}
+
+export const TERMS_SECTIONS: LegalSection[] = [
+  {
+    id: "overview",
+    title: "1.1 Overview & Role of PayOnDrop",
+    paragraphs: [
+      'PayOnDrop ("the Platform") is an automated, non-custodial software escrow and payment-link tool operated in the Republic of Kenya, powered by licensed Payment Service Provider Kopo Kopo (K2 Connect V2).',
+      "PayOnDrop facilitates secure pay-on-delivery transactions between independent social-commerce sellers and buyers.",
+    ],
+    bullets: [
+      {
+        label: "Zero Dispute Mediation",
+        text: "PayOnDrop is strictly a technology provider. We are not a party to the sale, do not own or inspect any merchandise, do not manage delivery riders, and do not mediate post-delivery disputes.",
+      },
+    ],
+  },
+  {
+    id: "fees",
+    title: "1.2 Fees & Payment Processing",
+    paragraphs: [
+      "All payments are processed in Kenyan Shillings (KES) via M-Pesa STK Push (or supported checkout methods). At checkout, the buyer pays a transparent breakdown:",
+    ],
+    bullets: [
+      {
+        label: "Item Price",
+        text: "Set by the seller.",
+      },
+      {
+        label: "Delivery Fee",
+        text: "Set by the seller. Strictly non-refundable once a rider is dispatched (except in confirmed non-delivery cases under Section 1.5).",
+      },
+      {
+        label: "PayOnDrop Buyer Protection Fee",
+        text: "KES 0 (Free) for items priced at KES 499 and below; 0.8% of the Item Price for items priced above KES 499. Covers automated escrow holding and PIN security and is non-refundable.",
+      },
+      {
+        label: "Payment Processing Fee (Kopo Kopo)",
+        text: "Passed through transparently at Kopo Kopo's standard Lipa na M-PESA rates on the order subtotal (Item Price + Delivery Fee): 0% up to KES 500; 0.55% for KES 501–36,364; KES 200 flat for KES 36,365+. This fee is non-refundable.",
+      },
+    ],
+  },
+  {
+    id: "pin-confirmation",
+    title: "1.3 Payment Confirmation, Seller Notification & 4-Digit Release PIN",
+    paragraphs: [
+      "When the buyer completes checkout, funds are held securely in PayOnDrop's Kopo Kopo escrow account until delivery is verified.",
+    ],
+    bullets: [
+      {
+        label: "Seller Dispatch Notification",
+        text: "PayOnDrop immediately sends an automated SMS notification and dashboard update confirming that funds are secured in escrow so the seller can dispatch the rider. The seller does not receive withdrawable cash until delivery is confirmed.",
+      },
+      {
+        label: "Inspect Before Sharing PIN",
+        text: "A unique 4-digit Release PIN is sent to the buyer via SMS. The buyer must physically inspect the delivered item at the doorstep before sharing the 4-digit PIN with the rider.",
+      },
+      {
+        label: "Finality of PIN Verification",
+        text: "Sharing or entering the 4-digit PIN confirms full satisfaction with the item. Once verified, Item Price + Delivery Fee are immediately and irreversibly credited to the seller's in-app wallet. No post-PIN refunds or disputes are supported.",
+      },
+    ],
+  },
+  {
+    id: "rejection",
+    title: "1.4 Doorstep Rejection & Automated Refunds",
+    paragraphs: [
+      'If the buyer is not satisfied with the item upon inspection at the doorstep (and before sharing the 4-digit PIN), the buyer must tap "Reject Item at Gate" on their order link while the rider is present and submit a brief rejection reason (minimum 3 characters).',
+    ],
+    bullets: [
+      {
+        label: "Buyer Refund",
+        text: "100% of the Item Price is automatically refunded strictly to the buyer's original payment method (the M-Pesa number or card used at checkout).",
+      },
+      {
+        label: "Seller / Rider Compensation",
+        text: "100% of the Delivery Fee is automatically credited to the seller's in-app wallet to compensate the rider for the trip.",
+      },
+      {
+        label: "Non-Refundable Fees",
+        text: "The PayOnDrop Buyer Protection Fee (0.8% where applicable) and Kopo Kopo Payment Processing Fee remain non-refundable.",
+      },
+    ],
+  },
+  {
+    id: "safety-net",
+    title: '1.5 Delivery Window, "Item Not Received" Protection & PIN Validity',
+    paragraphs: [
+      "Every dispatched order includes a built-in 3-Part Safety Net to protect both buyers and sellers:",
+    ],
+    bullets: [
+      {
+        label: "48-Hour Delivery Window",
+        text: 'Once a seller marks an order as dispatched, the buyer has 48 hours to inspect the item and either share the 4-digit Release PIN, tap "Reject Item at Gate," or tap "Item Not Received."',
+      },
+      {
+        label: "PIN Validity & 3-Attempt Lockout",
+        text: "Your 4-digit Release PIN is a one-time code valid only while the order is active (paid_held, dispatched, or not_received within the grace period). PIN verification locks after 3 failed attempts to prevent brute-force guessing, and the PIN is permanently wiped once the order is completed, rejected, or refunded.",
+      },
+      {
+        label: "Reporting Non-Delivery",
+        text: 'If the rider has not arrived, the buyer must tap "Item Not Received" before the 48-hour window expires. This pauses automatic payout and gives the seller a final 12-hour grace period to complete delivery. If no valid PIN is entered before the 12-hour grace period expires, PayOnDrop automatically refunds 100% of Item Price + Delivery Fee back to the buyer\'s original payment method (Processing and Buyer Protection fees remain non-refundable).',
+      },
+      {
+        label: "Auto-Release on Silence",
+        text: 'Only if the full 48-hour delivery window passes without the buyer entering the PIN, rejecting the item, or tapping "Item Not Received" will the system assume successful delivery and release held funds to the seller\'s in-app wallet.',
+      },
+    ],
+  },
+  {
+    id: "disbursements",
+    title: "1.6 Fund Disbursement, Buyer Refunds & Seller Withdrawals",
+    paragraphs: [
+      "Cleared seller earnings sit in the seller's PayOnDrop in-app wallet for on-demand withdrawal via M-Pesa, Airtel Money, or Card / Bank. Buyer refunds are always returned strictly to the original checkout payment method and are not held as withdrawable buyer wallet cash.",
+    ],
+    bullets: [
+      {
+        label: "Minimum Withdrawal",
+        text: "KES 100 per withdrawal request.",
+      },
+      {
+        label: "Withdrawal Fee",
+        text: "Outbound withdrawals incur Kopo Kopo's standard KES 50 flat transfer fee, automatically deducted from the withdrawn amount (e.g. withdrawing KES 2,200 sends KES 2,150 net).",
+      },
+      {
+        label: "Transfer Speed & Limits",
+        text: "Withdrawals are processed via Kopo Kopo's K2 Connect API (up to KES 250,000 per single transfer), subject to mobile network and banking availability.",
+      },
+    ],
+  },
+  {
+    id: "prohibited",
+    title: "1.7 Prohibited Items & Acceptable Use",
+    paragraphs: [
+      "You may not use PayOnDrop to sell, purchase, or deliver illegal goods, weapons, narcotics, counterfeit merchandise, stolen property, or regulated financial instruments. PayOnDrop reserves the right to suspend accounts or block links linked to suspected fraud or prohibited items.",
+    ],
+  },
+  {
+    id: "liability",
+    title: "1.8 Limitation of Liability & Service Availability",
+    paragraphs: [
+      "PayOnDrop depends on third-party infrastructure including Safaricom M-Pesa, Airtel Money, Kopo Kopo, Africa's Talking, and banking networks. PayOnDrop is not liable for delays, failed callbacks, or service interruptions caused by telco or payment-network outages. To the maximum extent permitted by Kenyan law, PayOnDrop's aggregate liability for any claim is limited to the platform fees collected on the relevant order.",
+    ],
+  },
+  {
+    id: "governing-law",
+    title: "1.9 Governing Law & Jurisdiction",
+    paragraphs: [
+      "These Terms & Conditions are governed by and construed in accordance with the laws of the Republic of Kenya. Any disputes arising out of or in connection with the Platform shall be subject to the exclusive jurisdiction of the courts of Kenya.",
+    ],
+  },
+];
+
+export const PRIVACY_SECTIONS: LegalSection[] = [
+  {
+    id: "data-collect",
+    title: "2.1 Data We Collect",
+    paragraphs: [
+      "PayOnDrop is committed to protecting your personal data in compliance with the Kenya Data Protection Act, 2019.",
+    ],
+    bullets: [
+      {
+        label: "Contact & Payment Details",
+        text: "Phone numbers (2547... / 2541...) for buyers, sellers, and riders, plus seller payout details (M-Pesa, Airtel Money, or Card/Bank destination).",
+      },
+      {
+        label: "Seller Profile Data",
+        text: "Shop names and email addresses for account authentication.",
+      },
+      {
+        label: "Order & Audit Data",
+        text: "Item descriptions, item photos uploaded by sellers, pricing, payment references, rejection reasons, and timestamped order events.",
+      },
+    ],
+  },
+  {
+    id: "data-use",
+    title: "2.2 How We Use Your Data",
+    paragraphs: [
+      "We process your data strictly to operate the escrow workflow and comply with Kenyan financial and audit obligations:",
+    ],
+    bullets: [
+      {
+        label: "Payment Processing & Refunds",
+        text: "Initiating checkout payments, processing seller withdrawals, and routing buyer refunds strictly back to the original payment method via Kopo Kopo.",
+      },
+      {
+        label: "Transactional Alerts",
+        text: "Sending automated SMS notifications (payment confirmations to sellers, 4-digit Release PINs to buyers, and dispatch links to riders) via Africa's Talking.",
+      },
+      {
+        label: "Audit Trail",
+        text: "Maintaining an immutable log of order events to enforce the 48-hour delivery window, 12-hour grace period, and doorstep rejection rules.",
+      },
+    ],
+  },
+  {
+    id: "security-sharing",
+    title: "2.3 Data Security & Sharing",
+    paragraphs: [
+      "We apply strict technical safeguards to protect transaction integrity and user privacy:",
+    ],
+    bullets: [
+      {
+        label: "No Third-Party Selling",
+        text: "We never sell, rent, or trade your phone numbers or personal data to marketers or third parties.",
+      },
+      {
+        label: "PIN Encryption",
+        text: "Your 4-digit Release PIN is stored exclusively as a cryptographic SHA-256 hash and is permanently wiped from the database once the order is completed, rejected, or refunded.",
+      },
+      {
+        label: "Core Infrastructure Partners",
+        text: "Data is shared only with Supabase (database & auth), Kopo Kopo (payment processing & payouts), and Africa's Talking (SMS delivery) strictly as needed to complete your transaction.",
+      },
+    ],
+  },
+  {
+    id: "cookies",
+    title: "2.4 Cookies & Session Storage",
+    paragraphs: [
+      "PayOnDrop uses strictly necessary authentication cookies (via Supabase Auth) to keep sellers and administrators signed in securely. We do not use third-party advertising or behavioral tracking cookies.",
+    ],
+  },
+  {
+    id: "rights-contact",
+    title: "2.5 Your Rights Under the Kenya Data Protection Act, 2019",
+    paragraphs: [
+      "You have the right to request access to, correction of, or deletion of your personal data, subject to mandatory financial ledger and fraud-prevention retention requirements. For privacy inquiries or data requests, contact us at support@payondrop.co.ke or legal@payondrop.co.ke.",
+    ],
+  },
+];
+
+export const HOW_IT_WORKS_STEPS = [
+  {
+    step: "Step 1: Pay Safely via Checkout Link",
+    body: "The seller sends you a PayOnDrop checkout link showing the item photo, item price, and delivery fee. You pay via M-Pesa STK Push. Your money is held safely in escrow — the seller gets an instant SMS confirming payment is secured so they can dispatch, but cannot withdraw the cash yet.",
+  },
+  {
+    step: "Step 2: Inspect at the Gate",
+    body: "The seller dispatches a rider to your location, and you receive a secret 4-digit Release PIN via SMS. When the rider arrives, open the package and inspect the item thoroughly while keeping your PIN private.",
+  },
+  {
+    step: "Step 3: Release, Reject, or Report Non-Delivery",
+    body: "Happy with the item? Share your 4-digit PIN with the rider to release funds to the seller. Not what you ordered? Keep your PIN secret, tap 'Reject Item at Gate' with a brief reason, and receive an automatic refund of the Item Price to your original payment method. Rider never showed up? Tap 'Item Not Received' before the 48-hour window ends for a 12-hour seller grace period and automatic full refund if still undelivered.",
+  },
+] as const;

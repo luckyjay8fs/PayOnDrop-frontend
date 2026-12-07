@@ -30,6 +30,24 @@ export default function LoginPage() {
         <Suspense fallback={<AuthCard />}>
           <LoginContent />
         </Suspense>
+
+        <p className="mt-4 text-center text-xs text-slate-500">
+          By continuing, you agree to PayOnDrop&apos;s{" "}
+          <Link
+            href="/terms"
+            className="font-semibold text-emerald-700 hover:underline"
+          >
+            Terms of Service
+          </Link>{" "}
+          and{" "}
+          <Link
+            href="/privacy"
+            className="font-semibold text-emerald-700 hover:underline"
+          >
+            Privacy Policy
+          </Link>
+          .
+        </p>
       </div>
     </div>
   );

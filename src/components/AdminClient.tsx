@@ -117,7 +117,7 @@ export function AdminClient({
 
       setRevenueBalance(0);
       setSweepMessage(
-        `Swept ${formatKes(payload.swept_amount_kes ?? 0)} to M-Pesa with KES 0 transfer fee (${payload.kopo_kopo_ref ?? "K2"}).`
+        `Swept ${formatKes(payload.swept_amount_kes ?? 0)} to your linked settlement account with KES 0 transfer fee (${payload.kopo_kopo_ref ?? "K2"}).`
       );
       router.refresh();
     } catch (err) {
@@ -203,7 +203,7 @@ export function AdminClient({
                 {formatKes(revenueBalance)}
               </p>
               <p className="mt-0.5 text-[11px] text-slate-400">
-                Your 0.8% platform_ledger balance
+                0.8% protection fee in <code className="font-mono">platform_ledger</code>
               </p>
             </div>
             <button
@@ -217,7 +217,7 @@ export function AdminClient({
               ) : (
                 <ArrowUpRight className="h-3.5 w-3.5" />
               )}
-              {sweeping ? "Sweeping..." : "Sweep Profit to M-Pesa"}
+              {sweeping ? "Sweeping..." : "Sweep Profit to Personal Account"}
             </button>
           </div>
 

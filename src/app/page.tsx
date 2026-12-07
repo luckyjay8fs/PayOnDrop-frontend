@@ -122,7 +122,20 @@ export default function HomePage() {
       </main>
 
       <footer className="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
-        PayOnDrop Escrow MVP &middot; Free up to KES 499, then 0.8% fee
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-4 px-4">
+          <span>
+            PayOnDrop Escrow &middot; Free up to KES 499, then 0.8% fee
+          </span>
+          <Link href="/legal" className="hover:text-slate-800 hover:underline">
+            Legal &amp; Trust
+          </Link>
+          <Link href="/terms" className="hover:text-slate-800 hover:underline">
+            Terms of Service
+          </Link>
+          <Link href="/privacy" className="hover:text-slate-800 hover:underline">
+            Privacy Policy
+          </Link>
+        </div>
       </footer>
     </div>
   );

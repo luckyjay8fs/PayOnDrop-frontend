@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   AlertOctagon,
   CheckCircle2,
@@ -801,8 +802,8 @@ export function BuyerEscrowClient({
               </div>
               <p className="mt-1 text-xs text-rose-800">
                 This order has been marked as rejected. Your item refund (
-                {formatKes(order.item_price)}) has been credited to your
-                PayOnDrop wallet.
+                {formatKes(order.item_price)}) is routed back to your original
+                payment method.
               </p>
               {order.rejection_reason && (
                 <p className="mt-2 rounded-lg bg-white/80 px-2.5 py-1.5 text-xs text-rose-900 ring-1 ring-rose-200">
@@ -822,11 +823,30 @@ export function BuyerEscrowClient({
               <p className="mt-1 text-xs text-purple-800">
                 Your Item Price ({formatKes(order.item_price)}) + Delivery Fee (
                 {formatKes(order.delivery_fee)}) have been refunded to your
-                PayOnDrop wallet.
+                original payment method.
               </p>
             </div>
           )}
         </section>
+
+        <p className="pt-2 text-center text-[11px] text-slate-500">
+          Protected by PayOnDrop Escrow ·{" "}
+          <Link
+            href="/terms"
+            target="_blank"
+            className="font-semibold text-emerald-700 hover:underline"
+          >
+            Terms of Service
+          </Link>{" "}
+          ·{" "}
+          <Link
+            href="/privacy"
+            target="_blank"
+            className="font-semibold text-emerald-700 hover:underline"
+          >
+            Privacy Policy
+          </Link>
+        </p>
       </main>
     </div>
   );
