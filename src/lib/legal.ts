@@ -41,7 +41,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
     id: "fees",
     title: "1.2 Fees & Payment Processing",
     paragraphs: [
-      "All payments are processed in Kenyan Shillings (KES) via M-Pesa STK Push (or supported checkout methods). At checkout, the buyer pays a transparent breakdown:",
+      "Payments are supported via M-Pesa STK Push, Airtel Money Push, and Visa / Mastercard (3D Secure). Mobile money checkouts are processed in Kenyan Shillings (KES), while international Card checkouts may be billed in any supported currency (Section 1.11) with underlying escrow ledger accounting maintained in KES. At checkout, the buyer pays a transparent breakdown:",
     ],
     bullets: [
       {
@@ -58,7 +58,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
       },
       {
         label: "Payment Processing Fee (Kopo Kopo)",
-        text: "Passed through transparently at Kopo Kopo's standard Lipa na M-PESA rates on the order subtotal (Item Price + Delivery Fee): 0% up to KES 500; 0.55% for KES 501–36,364; KES 200 flat for KES 36,365+. This fee is non-refundable.",
+        text: "Passed through transparently at Kopo Kopo's standard collection rates on the order subtotal (Item Price + Delivery Fee): 0% up to KES 500; 0.55% for KES 501–36,364; KES 200 flat for KES 36,365+. This fee is non-refundable.",
       },
     ],
   },
@@ -174,23 +174,25 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     id: "liability",
-    title: "1.8 Limitation of Liability & Service Availability",
+    title: "1.8 Limitation of Liability, Chargebacks & Service Availability",
     paragraphs: [
-      "PayOnDrop depends on third-party infrastructure including Safaricom M-Pesa, Airtel Money, Kopo Kopo, Africa's Talking, and banking networks. PayOnDrop is not liable for delays, failed callbacks, or service interruptions caused by telco or payment-network outages. To the maximum extent permitted by Kenyan law, PayOnDrop's aggregate liability for any claim is limited to the platform fees collected on the relevant order.",
+      "PayOnDrop depends on third-party infrastructure including Safaricom M-Pesa, Airtel Money, Kopo Kopo, card networks (Visa/Mastercard), cloud/email providers, and banking partners. PayOnDrop is not liable for delays, failed callbacks, or service interruptions caused by telco, banking, or payment-network outages.",
+      "For international card chargebacks or payment disputes, PayOnDrop provides timestamped audit records (item photos, dispatch logs, email PIN delivery confirmations, and delivery-window timers) to payment processors and reserves the right to offset or recover verified fraudulent chargebacks.",
+      "To the maximum extent permitted by applicable law, PayOnDrop's aggregate liability for any claim is limited to the platform fees collected on the relevant order. Nothing in these Terms limits non-waivable statutory consumer rights where prohibited by local law.",
     ],
   },
   {
     id: "governing-law",
-    title: "1.9 Governing Law & Jurisdiction",
+    title: "1.9 Governing Law, Amicable Resolution & International Users",
     paragraphs: [
-      "These Terms & Conditions are governed by and construed in accordance with the laws of the Republic of Kenya. Any disputes arising out of or in connection with the Platform shall be subject to the exclusive jurisdiction of the courts of Kenya.",
+      "Before initiating formal proceedings, both parties agree to contact support@payondrop.com or legal@payondrop.com for good-faith resolution. Subject to mandatory consumer-protection laws that apply in your country of residence, these Terms & Conditions are governed by and construed in accordance with the laws of the Republic of Kenya.",
     ],
   },
   {
     id: "audit-records",
     title: "1.10 Order Numbers, Synchronized Timers & Audit Records",
     paragraphs: [
-      "Every transaction is permanently tracked by a unique PayOnDrop Order Number (POD-...) and payment gateway reference, with synchronized 48-hour delivery and 12-hour grace timers plus immutable timestamps visible across the Buyer page, Seller dashboard, and PayOnDrop Admin records for transparent complaint and refund verification.",
+      "Every transaction is permanently tracked by a unique PayOnDrop Order Number (POD-...) and payment gateway reference, with synchronized seller-selected delivery windows (2 hours to 2 weeks) and tiered grace timers (2h, 6h, 12h, or 24h) plus immutable timestamps visible across the Buyer page, Seller dashboard, and PayOnDrop Admin records for transparent complaint and refund verification.",
     ],
   },
   {
@@ -198,7 +200,15 @@ export const TERMS_SECTIONS: LegalSection[] = [
     title: "1.11 Multi-Currency Card Payments & FX Refunds",
     paragraphs: [
       "International Buyers paying by credit or debit card may select any supported billing currency (including KES, USD, EUR, GBP, CAD, AUD, AED, ZAR, UGX, TZS, and NGN). PayOnDrop displays the converted total and locked exchange rate at checkout while maintaining the underlying escrow ledger in Kenyan Shillings (KES).",
-      "If a multi-currency card order is rejected on delivery or auto-refunded after the 12-hour grace period, the eligible refund is returned in the Buyer's original card billing currency using the order's recorded exchange rate (or card-issuer conversion where applicable). Card-issuer foreign transaction fees, if any, are governed by the Buyer's issuing bank.",
+      "If a multi-currency card order is rejected on delivery or auto-refunded after the applicable grace period (2h, 6h, 12h, or 24h), the eligible refund is returned in the Buyer's original card billing currency using the order's recorded exchange rate (or card-issuer conversion where applicable). Card-issuer foreign transaction fees, if any, are governed by the Buyer's issuing bank.",
+    ],
+  },
+  {
+    id: "global-compliance",
+    title: "1.12 Global Eligibility, Taxes & Local Compliance",
+    paragraphs: [
+      "You must be at least 18 years old (or the legal age of majority in your jurisdiction) to use PayOnDrop, and you may not use the Platform in violation of applicable international trade sanctions, export controls, or anti-money-laundering (AML) laws.",
+      "Buyers and sellers are solely responsible for complying with local consumer, shipping, customs/import duty, VAT, and tax obligations in their respective countries.",
     ],
   },
 ];
@@ -206,14 +216,14 @@ export const TERMS_SECTIONS: LegalSection[] = [
 export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     id: "data-collect",
-    title: "2.1 Data We Collect",
+    title: "2.1 Data We Collect (Global Privacy Standards)",
     paragraphs: [
-      "PayOnDrop is committed to protecting your personal data in compliance with the Kenya Data Protection Act, 2019.",
+      "PayOnDrop is committed to protecting your personal data worldwide in alignment with international privacy frameworks, including the EU/UK GDPR, California CCPA/CPRA, the Kenya Data Protection Act, 2019, and equivalent global data-protection laws.",
     ],
     bullets: [
       {
         label: "Contact & Payment Details",
-        text: "Phone numbers (2547... / 2541...) for buyers, sellers, and designated delivery contacts, plus seller payout details (M-Pesa, Airtel Money, or Card/Bank destination).",
+        text: "International and local phone numbers for buyers, sellers, and designated delivery contacts, plus seller payout details (M-Pesa, Airtel Money, or Card/Bank destination).",
       },
       {
         label: "Seller & Optional Business Profile Data",
@@ -227,9 +237,9 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   },
   {
     id: "data-use",
-    title: "2.2 How We Use Your Data",
+    title: "2.2 Legal Bases & How We Use Your Data",
     paragraphs: [
-      "We process your data strictly to operate the escrow workflow and comply with Kenyan financial and audit obligations:",
+      "We process your personal data strictly on lawful bases — contractual necessity (operating escrow and delivery verification), legal/AML/anti-fraud obligations, and legitimate interest in platform security:",
     ],
     bullets: [
       {
@@ -238,32 +248,32 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       },
       {
         label: "Transactional Alerts & 5-Digit Release PINs",
-        text: "Sending automated email notifications (5-digit Release PINs to the buyer's signed-in email, 48-hour delivery and 12-hour grace timer alerts, and seller escrow confirmations) and optional SMS alerts for local delivery coordination.",
+        text: "Sending automated email notifications (5-digit Release PINs to the buyer's email address—signed-in or guest—live delivery-window and tiered grace timer alerts, and seller escrow confirmations) and optional SMS alerts for local delivery coordination.",
       },
       {
         label: "Audit Trail & Safety Compliance",
-        text: "Maintaining an immutable log of order events and seller-uploaded item photos to enforce the 48-hour delivery window, 12-hour grace period, doorstep rejection rules, and prohibited-items compliance.",
+        text: "Maintaining an immutable log of order events and seller-uploaded item photos to enforce the seller-selected delivery window (2h–2 weeks), tiered grace period (2h, 6h, 12h, or 24h), doorstep rejection rules, and prohibited-items compliance.",
       },
     ],
   },
   {
     id: "security-sharing",
-    title: "2.3 Data Security & Sharing",
+    title: "2.3 Data Security, Cross-Border Transfers & Retention",
     paragraphs: [
-      "We apply strict technical safeguards to protect transaction integrity and user privacy:",
+      "We apply strict technical safeguards to protect transaction integrity and user privacy across borders:",
     ],
     bullets: [
       {
-        label: "No Third-Party Selling",
-        text: "We never sell, rent, or trade your phone numbers or personal data to marketers or third parties.",
+        label: "No Selling of Personal Data",
+        text: "We never sell, rent, or trade your phone numbers, email addresses, or personal data to marketers, data brokers, or third parties.",
       },
       {
-        label: "PIN Encryption",
-        text: "Your 5-digit Release PIN is stored exclusively as a cryptographic SHA-256 hash and is permanently wiped from the database once the order is completed, rejected, or refunded.",
+        label: "PIN Encryption & Data Retention",
+        text: "Your 5-digit Release PIN is stored exclusively as a cryptographic SHA-256 hash and is permanently wiped from the database once the order is completed, rejected, or refunded. Financial ledger records and order-photo audit logs are retained only as long as required for fraud prevention, chargeback defense, and statutory tax/accounting laws.",
       },
       {
-        label: "Core Infrastructure Partners",
-        text: "Data is shared only with Supabase (database & auth), Kopo Kopo (payment processing & payouts), and our transactional email / SMS providers strictly as needed to complete your transaction.",
+        label: "Cross-Border Infrastructure Partners",
+        text: "To serve buyers and sellers globally, data is encrypted in transit (TLS) and processed only with essential infrastructure partners — Supabase (database & auth), Kopo Kopo (payment processing & payouts), and transactional email/SMS providers — strictly as needed to complete your transaction.",
       },
     ],
   },
@@ -271,14 +281,14 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     id: "cookies",
     title: "2.4 Cookies & Session Storage",
     paragraphs: [
-      "PayOnDrop uses strictly necessary authentication cookies (via Supabase Auth) to keep sellers and administrators signed in securely. We do not use third-party advertising or behavioral tracking cookies.",
+      "PayOnDrop uses strictly necessary authentication cookies (via Supabase Auth) and local UI preference storage (such as theme and currency display) to keep the Platform functional and secure. We do not use third-party advertising or cross-site behavioral tracking cookies.",
     ],
   },
   {
     id: "rights-contact",
-    title: "2.5 Your Rights Under the Kenya Data Protection Act, 2019",
+    title: "2.5 Your Global Privacy Rights",
     paragraphs: [
-      "You have the right to request access to, correction of, or deletion of your personal data, subject to mandatory financial ledger and fraud-prevention retention requirements. For privacy inquiries or data requests, contact us at support@payondrop.com or legal@payondrop.com.",
+      "Regardless of your country or region, you have the right to request access to, correction of, export (portability) of, restriction/objection to processing of, or deletion of your personal data, subject to mandatory financial ledger, AML, and fraud-prevention retention requirements. You also have the right to lodge a complaint with your local data protection authority. For privacy inquiries or data requests, contact us at support@payondrop.com or legal@payondrop.com.",
     ],
   },
 ];

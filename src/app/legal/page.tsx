@@ -49,12 +49,12 @@ export default function LegalHubPage() {
             <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-sky-700" />
           </div>
           <h2 className="mt-3 text-base font-bold text-slate-900">
-            Privacy Policy (Kenya DPA 2019)
+            Global Privacy Policy
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-slate-600">
-            Explains what contact and order data we collect, SHA-256 PIN
-            hashing, Supabase / Kopo Kopo / Africa&apos;s Talking processing,
-            and your statutory data rights.
+            Explains what contact and order data we collect worldwide, SHA-256
+            PIN hashing, cross-border infrastructure (Supabase / Kopo Kopo),
+            and your global privacy rights (GDPR, CCPA, Kenya DPA 2019).
           </p>
         </Link>
       </div>
