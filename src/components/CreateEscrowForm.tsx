@@ -19,6 +19,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import type { Order, OrderItem } from "@/lib/types";
 import { ShareOrderActions } from "./ShareOrderActions";
+import { ItemPhotoPicker } from "./ItemPhotoPicker";
 
 interface CreateEscrowFormProps {
   sellerId: string;
@@ -452,19 +453,14 @@ export function CreateEscrowForm({
                 onChange={(e) => setItemDescription(e.target.value)}
                 className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
               />
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={(e) =>
-                  setImageFiles(Array.from(e.target.files ?? []).slice(0, 4))
-                }
-                className="mt-2 block w-full text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200"
-              />
-              <p className="mt-1 text-[11px] text-slate-500">
-                Upload at least 1 clear photo of the actual item (max 4).
-                Required for buyer inspection and prohibited-items compliance.
-              </p>
+              <div className="mt-2">
+                <ItemPhotoPicker
+                  files={imageFiles}
+                  onChange={setImageFiles}
+                  maxFiles={4}
+                  helperText="Upload or snap at least 1 clear photo of the actual item (max 4). Required for buyer inspection and prohibited-items compliance."
+                />
+              </div>
             </div>
           </>
         ) : (
@@ -529,16 +525,12 @@ export function CreateEscrowForm({
                 <label className="block text-[11px] font-medium text-slate-600">
                   Item photo(s){idx === 0 ? " (at least 1 order photo required)" : ""}
                 </label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onChange={(e) =>
-                    updateDraftItem(item.id, {
-                      files: Array.from(e.target.files ?? []).slice(0, 3),
-                    })
+                <ItemPhotoPicker
+                  files={item.files}
+                  onChange={(nextFiles) =>
+                    updateDraftItem(item.id, { files: nextFiles })
                   }
-                  className="block w-full text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-100"
+                  maxFiles={3}
                 />
               </div>
             ))}
@@ -598,7 +590,7 @@ export function CreateEscrowForm({
             </span>
           </div>
           <div className="mt-1.5 flex items-center justify-between text-slate-600">
-            <span>Buyer Pays via M-Pesa</span>
+            <span>Total Buyer Pays at Checkout</span>
             <span className="font-bold text-slate-900">
               {itemsTotalKes > 0 ? formatKes(breakdown.buyerTotalKes) : "KES 0"}
             </span>
