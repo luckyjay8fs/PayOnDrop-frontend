@@ -2,12 +2,28 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://payondrop.com";
+const googleSiteVerification =
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
+  alternates: {
+    canonical: "/",
+  },
   title: "PayOnDrop — Pay-on-Delivery Escrow for Social Sellers & Businesses",
   description:
     "Create instant escrow links for orders from any social platform — Instagram, WhatsApp, TikTok, Facebook, X and more. Funds are held safely until delivery is confirmed.",
+  keywords: [
+    "PayOnDrop",
+    "pay on delivery escrow",
+    "social commerce escrow",
+    "M-Pesa escrow",
+    "safe online shopping Kenya",
+    "payment link escrow",
+  ],
+  verification: googleSiteVerification
+    ? { google: googleSiteVerification }
+    : undefined,
   icons: {
     icon: "/logo.png",
     apple: "/logo.png",
