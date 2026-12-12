@@ -18,8 +18,10 @@ import {
 } from "lucide-react";
 import {
   calculateKopoKopoCollectionFee,
+  formatCountdown,
   formatKes,
   formatOrderNumber,
+  formatTimestamp,
   normalizeKenyanPhone,
 } from "@/lib/escrow";
 import { createClient } from "@/lib/supabase/client";
@@ -46,14 +48,6 @@ const STEP_INDEX: Record<OrderStatus, number> = {
   refunded: 1,
   expired: 0,
 };
-
-function formatCountdown(targetMs: number, nowMs: number): string {
-  const diffSec = Math.max(0, Math.floor((targetMs - nowMs) / 1000));
-  const hours = Math.floor(diffSec / 3600);
-  const minutes = Math.floor((diffSec % 3600) / 60);
-  const seconds = diffSec % 60;
-  return `${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
-}
 
 export function BuyerEscrowClient({
   initialOrder,
@@ -1183,6 +1177,34 @@ export function BuyerEscrowClient({
               </p>
             </div>
           )}
+          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[11px] text-slate-600">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span>
+                Order No:{" "}
+                <strong className="font-mono text-slate-900">
+                  {formatOrderNumber(order.short_code)}
+                </strong>
+              </span>
+              {order.payment_reference && (
+                <span>
+                  Ref:{" "}
+                  <strong className="font-mono text-slate-900">
+                    {order.payment_reference}
+                  </strong>{" "}
+                  ({(order.payment_method ?? "mpesa").toUpperCase()})
+                </span>
+              )}
+            </div>
+            <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-slate-500">
+              <span>Created: {formatTimestamp(order.created_at)}</span>
+              {order.dispatched_at && (
+                <span>Dispatched: {formatTimestamp(order.dispatched_at)}</span>
+              )}
+              {order.completed_at && (
+                <span>Completed: {formatTimestamp(order.completed_at)}</span>
+              )}
+            </div>
+          </div>
         </section>
 
         <p className="pt-2 text-center text-[11px] text-slate-500">

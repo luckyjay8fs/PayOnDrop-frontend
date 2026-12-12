@@ -7,6 +7,7 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   Check,
+  Clock,
   Copy,
   ExternalLink,
   LogOut,
@@ -15,7 +16,12 @@ import {
   Truck,
   Wallet,
 } from "lucide-react";
-import { formatKes, formatOrderNumber, formatTimestamp } from "@/lib/escrow";
+import {
+  formatCountdown,
+  formatKes,
+  formatOrderNumber,
+  formatTimestamp,
+} from "@/lib/escrow";
 import { createClient } from "@/lib/supabase/client";
 import type { Order, OrderStatus, WalletTransaction } from "@/lib/types";
 import { CreateEscrowForm } from "./CreateEscrowForm";
@@ -45,7 +51,7 @@ const WALLET_TX_LABELS: Record<WalletTransaction["type"], string> = {
   admin_sweep: "Admin Sweep",
 };
 
-type FilterTab = "all" | "active" | "completed";
+type FilterTab = "active" | "dispatched" | "rejected" | "completed" | "all";
 
 export function DashboardClient({
   userId,
@@ -68,6 +74,13 @@ export function DashboardClient({
   const [dispatchingOrder, setDispatchingOrder] = useState<Order | null>(null);
   const [replacementOrder, setReplacementOrder] = useState<Order | null>(null);
   const [realtimeLive, setRealtimeLive] = useState(false);
+  const [nowMs, setNowMs] = useState<number | null>(null);
+
+  useEffect(() => {
+    setNowMs(Date.now());
+    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const supabase = createClient();
@@ -144,7 +157,25 @@ export function DashboardClient({
 
   const filteredOrders = useMemo(() => {
     if (filter === "active") {
-      return orders.filter((o) => o.status !== "completed");
+      return orders.filter(
+        (o) =>
+          o.status !== "completed" &&
+          o.status !== "rejected" &&
+          o.status !== "refunded"
+      );
+    }
+    if (filter === "dispatched") {
+      return orders.filter(
+        (o) => o.status === "dispatched" || o.status === "not_received"
+      );
+    }
+    if (filter === "rejected") {
+      return orders.filter(
+        (o) =>
+          o.status === "rejected" ||
+          o.status === "replacement_pending" ||
+          o.status === "refunded"
+      );
     }
     if (filter === "completed") {
       return orders.filter((o) => o.status === "completed");
@@ -405,8 +436,16 @@ export function DashboardClient({
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-bold text-slate-900">Your Orders</h2>
-            <div className="flex rounded-xl bg-slate-200/70 p-1 text-xs font-semibold">
-              {(["active", "all", "completed"] as FilterTab[]).map((tab) => (
+            <div className="flex flex-wrap rounded-xl bg-slate-200/70 p-1 text-xs font-semibold">
+              {(
+                [
+                  "active",
+                  "dispatched",
+                  "rejected",
+                  "completed",
+                  "all",
+                ] as FilterTab[]
+              ).map((tab) => (
                 <button
                   key={tab}
                   type="button"
@@ -474,23 +513,18 @@ export function DashboardClient({
                   <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-2.5 text-xs">
                     <div>
                       <span className="block text-[10px] text-slate-500">
-                        Buyer Total
+                        Item Price
                       </span>
                       <span className="font-bold text-slate-900">
-                        {formatKes(
-                          Number(order.item_price) +
-                            Number(order.delivery_fee) +
-                            Number(order.gateway_fee) +
-                            Number(order.platform_fee)
-                        )}
+                        {formatKes(order.item_price)}
                       </span>
                     </div>
                     <div>
                       <span className="block text-[10px] text-slate-500">
-                        Platform Fee
+                        Delivery Fee
                       </span>
-                      <span className="font-semibold text-slate-700">
-                        {formatKes(order.platform_fee)}
+                      <span className="font-semibold text-slate-800">
+                        {formatKes(order.delivery_fee)}
                       </span>
                     </div>
                     <div>
@@ -507,15 +541,139 @@ export function DashboardClient({
                         )}
                       </span>
                     </div>
+                    <div>
+                      <span className="block text-[10px] text-slate-500">
+                        0.8% Protection
+                      </span>
+                      <span className="font-medium text-slate-700">
+                        {formatKes(order.platform_fee)}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] text-slate-500">
+                        Gateway Fee
+                      </span>
+                      <span className="font-medium text-slate-700">
+                        {formatKes(order.gateway_fee)}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] text-slate-500">
+                        Buyer Total
+                      </span>
+                      <span className="font-bold text-slate-900">
+                        {formatKes(
+                          Number(order.item_price) +
+                            Number(order.delivery_fee) +
+                            Number(order.gateway_fee) +
+                            Number(order.platform_fee)
+                        )}
+                      </span>
+                    </div>
                   </div>
 
-                  {(order.buyer_phone || order.rider_phone) && (
-                    <div className="mt-2.5 flex flex-wrap gap-3 text-xs text-slate-600">
+                  {/* Live Timers & Outcome Tracking */}
+                  {order.status === "dispatched" && (
+                    <div className="mt-2.5 flex items-center justify-between rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
+                      <span className="flex items-center gap-1.5 font-semibold">
+                        <Clock className="h-3.5 w-3.5 text-sky-700" />
+                        48h Delivery Window
+                      </span>
+                      <span className="font-mono font-bold text-sky-950">
+                        {nowMs !== null
+                          ? formatCountdown(
+                              new Date(
+                                order.dispatched_at ?? order.updated_at
+                              ).getTime() +
+                                48 * 60 * 60 * 1000,
+                              nowMs
+                            )
+                          : "--h --m --s"}
+                      </span>
+                    </div>
+                  )}
+
+                  {order.status === "not_received" && (
+                    <div className="mt-2.5 flex items-center justify-between rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-xs text-orange-950">
+                      <span className="flex items-center gap-1.5 font-bold">
+                        <Clock className="h-3.5 w-3.5 text-orange-600" />
+                        12h Grace Period (Order Not Delivered)
+                      </span>
+                      <span className="font-mono font-extrabold text-orange-800">
+                        {nowMs !== null
+                          ? formatCountdown(
+                              order.grace_expires_at
+                                ? new Date(order.grace_expires_at).getTime()
+                                : new Date(order.updated_at).getTime() +
+                                    12 * 60 * 60 * 1000,
+                              nowMs
+                            )
+                          : "--h --m --s"}
+                      </span>
+                    </div>
+                  )}
+
+                  {(order.status === "rejected" ||
+                    order.status === "replacement_pending") && (
+                    <div className="mt-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-900">
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
+                        <span>
+                          {order.status === "replacement_pending"
+                            ? "Replacement Requested"
+                            : "Rejected on Delivery"}
+                        </span>
+                        <span className="text-[11px] font-normal text-rose-700">
+                          {formatTimestamp(order.updated_at)}
+                        </span>
+                      </div>
+                      {order.rejection_reason && (
+                        <p className="mt-1 text-[11px] text-rose-800">
+                          Reason: {order.rejection_reason}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {order.status === "completed" && order.completed_at && (
+                    <div className="mt-2.5 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+                      <span className="font-semibold">
+                        Delivered &amp; Released
+                      </span>
+                      <span className="font-mono text-[11px] text-emerald-800">
+                        {formatTimestamp(order.completed_at)}
+                      </span>
+                    </div>
+                  )}
+
+                  {order.status === "refunded" && (
+                    <div className="mt-2.5 flex items-center justify-between rounded-xl border border-purple-200 bg-purple-50 px-3 py-2 text-xs text-purple-900">
+                      <span className="font-semibold">
+                        Auto-Refunded to Buyer
+                      </span>
+                      <span className="font-mono text-[11px] text-purple-800">
+                        {formatTimestamp(order.updated_at)}
+                      </span>
+                    </div>
+                  )}
+
+                  {(order.buyer_phone ||
+                    order.buyer_email ||
+                    order.rider_phone ||
+                    order.payment_reference) && (
+                    <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
                       {order.buyer_phone && (
                         <span>
                           Buyer:{" "}
                           <strong className="font-mono text-slate-800">
                             {order.buyer_phone}
+                          </strong>
+                        </span>
+                      )}
+                      {order.buyer_email && (
+                        <span>
+                          Email:{" "}
+                          <strong className="font-mono text-slate-800">
+                            {order.buyer_email}
                           </strong>
                         </span>
                       )}
@@ -525,6 +683,15 @@ export function DashboardClient({
                           <strong className="font-mono text-slate-800">
                             {order.rider_phone}
                           </strong>
+                        </span>
+                      )}
+                      {order.payment_reference && (
+                        <span>
+                          Payment Ref:{" "}
+                          <strong className="font-mono text-slate-800">
+                            {order.payment_reference}
+                          </strong>{" "}
+                          ({(order.payment_method ?? "mpesa").toUpperCase()})
                         </span>
                       )}
                     </div>

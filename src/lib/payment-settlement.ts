@@ -93,6 +93,14 @@ export async function settlePaidOrderAndNotify(params: {
   ]);
   const resolvedBuyerEmail = explicitBuyerEmail?.trim() || registeredBuyerEmail;
 
+  if (resolvedBuyerEmail && resolvedBuyerEmail !== finalOrder.buyer_email) {
+    await serviceClient
+      .from("orders")
+      .update({ buyer_email: resolvedBuyerEmail })
+      .eq("id", finalOrder.id);
+    finalOrder.buyer_email = resolvedBuyerEmail;
+  }
+
   if (sellerEmail) {
     await sendServerEmail({
       to: sellerEmail,

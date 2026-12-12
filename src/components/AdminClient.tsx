@@ -13,14 +13,25 @@ import {
   Landmark,
   Loader2,
   Lock,
+  Search,
   ShieldAlert,
   Users,
   Wallet,
 } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
-import { formatKes, formatOrderNumber, formatTimestamp } from "@/lib/escrow";
+import {
+  formatCountdown,
+  formatKes,
+  formatOrderNumber,
+  formatTimestamp,
+} from "@/lib/escrow";
 import { createClient } from "@/lib/supabase/client";
-import type { Order, OrderEvent, WalletTransaction } from "@/lib/types";
+import type {
+  Order,
+  OrderEvent,
+  OrderStatus,
+  WalletTransaction,
+} from "@/lib/types";
 
 interface AdminClientProps {
   initialOrders: Order[];
@@ -57,6 +68,37 @@ export function AdminClient({
   const [sweepMessage, setSweepMessage] = useState<string | null>(null);
   const [sweepError, setSweepError] = useState<string | null>(null);
   const [revenueBalance, setRevenueBalance] = useState(platformRevenueBalance);
+  const [orderSearch, setOrderSearch] = useState("");
+  const [orderStatusFilter, setOrderStatusFilter] = useState<
+    "all" | OrderStatus
+  >("all");
+  const [nowMs, setNowMs] = useState<number | null>(null);
+
+  useEffect(() => {
+    setNowMs(Date.now());
+    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const masterFilteredOrders = useMemo(() => {
+    const q = orderSearch.trim().toLowerCase();
+    return orders.filter((o) => {
+      if (orderStatusFilter !== "all" && o.status !== orderStatusFilter) {
+        return false;
+      }
+      if (!q) return true;
+      const orderNo = formatOrderNumber(o.short_code).toLowerCase();
+      return (
+        orderNo.includes(q) ||
+        o.short_code.toLowerCase().includes(q) ||
+        o.item_name.toLowerCase().includes(q) ||
+        (o.payment_reference ?? "").toLowerCase().includes(q) ||
+        (o.buyer_phone ?? "").toLowerCase().includes(q) ||
+        (o.buyer_email ?? "").toLowerCase().includes(q) ||
+        (o.rider_phone ?? "").toLowerCase().includes(q)
+      );
+    });
+  }, [orders, orderSearch, orderStatusFilter]);
 
   useEffect(() => {
     setRevenueBalance(platformRevenueBalance);
@@ -358,26 +400,67 @@ export function AdminClient({
               )}
             </div>
 
-            {/* All Orders Ledger */}
+            {/* Master Order Tracking & Ledger */}
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-              <h2 className="text-sm font-bold text-slate-900">
-                Orders Ledger ({orders.length})
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-sm font-bold text-slate-900">
+                  Master Order Tracker ({masterFilteredOrders.length} /{" "}
+                  {orders.length})
+                </h2>
+                <div className="relative w-full sm:w-72">
+                  <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="search"
+                    value={orderSearch}
+                    onChange={(e) => setOrderSearch(e.target.value)}
+                    placeholder="Search POD-..., ref, phone, email..."
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs text-slate-900 outline-none focus:border-emerald-500 focus:bg-white"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                {(
+                  [
+                    "all",
+                    "paid_held",
+                    "dispatched",
+                    "not_received",
+                    "replacement_pending",
+                    "rejected",
+                    "completed",
+                    "refunded",
+                  ] as const
+                ).map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setOrderStatusFilter(st)}
+                    className={`rounded-lg px-2.5 py-1 capitalize transition ${
+                      orderStatusFilter === st
+                        ? "bg-slate-900 text-white"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    }`}
+                  >
+                    {st === "all" ? "All" : st.replace(/_/g, " ")}
+                  </button>
+                ))}
+              </div>
+
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 text-slate-500">
                       <th className="py-2 pr-3 font-semibold">Order No.</th>
-                      <th className="py-2 pr-3 font-semibold">Order</th>
+                      <th className="py-2 pr-3 font-semibold">Order &amp; Parties</th>
                       <th className="py-2 pr-3 font-semibold">Method</th>
-                      <th className="py-2 pr-3 font-semibold">Volume</th>
-                      <th className="py-2 pr-3 font-semibold">0.8% Fee</th>
-                      <th className="py-2 pr-3 font-semibold">Gateway</th>
+                      <th className="py-2 pr-3 font-semibold">Amounts</th>
+                      <th className="py-2 pr-3 font-semibold">Timer / Timestamp</th>
                       <th className="py-2 font-semibold">Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {orders.map((order) => (
+                    {masterFilteredOrders.map((order) => (
                       <tr key={order.id}>
                         <td className="py-2.5 pr-3 font-mono text-slate-700">
                           <span className="block font-bold">
@@ -389,25 +472,69 @@ export function AdminClient({
                             </span>
                           )}
                         </td>
-                        <td className="py-2.5 pr-3 font-medium text-slate-900">
-                          {order.item_name}
+                        <td className="py-2.5 pr-3">
+                          <span className="block font-semibold text-slate-900">
+                            {order.item_name}
+                          </span>
+                          <span className="block text-[10px] text-slate-500">
+                            {order.buyer_phone ? `+${order.buyer_phone}` : "No phone"}
+                            {order.buyer_email ? ` · ${order.buyer_email}` : ""}
+                          </span>
+                          {order.rider_phone && (
+                            <span className="block text-[10px] text-slate-400">
+                              Delivery: +{order.rider_phone}
+                            </span>
+                          )}
                         </td>
                         <td className="py-2.5 pr-3 text-[11px] font-semibold uppercase text-slate-600">
                           {order.payment_method ?? "mpesa"}
                         </td>
-                        <td className="py-2.5 pr-3 text-slate-800">
-                          {formatKes(
-                            Number(order.item_price) +
-                              Number(order.delivery_fee) +
-                              Number(order.gateway_fee) +
-                              Number(order.platform_fee)
+                        <td className="py-2.5 pr-3 text-[11px] text-slate-700">
+                          <span className="block font-bold text-slate-900">
+                            Item {formatKes(order.item_price)} + Del{" "}
+                            {formatKes(order.delivery_fee)}
+                          </span>
+                          <span className="block text-[10px] text-emerald-700">
+                            0.8%: {formatKes(order.platform_fee)} · GW:{" "}
+                            {formatKes(order.gateway_fee)}
+                          </span>
+                        </td>
+                        <td className="py-2.5 pr-3 font-mono text-[11px]">
+                          {order.status === "dispatched" ? (
+                            <span className="font-bold text-sky-700">
+                              48h:{" "}
+                              {nowMs !== null
+                                ? formatCountdown(
+                                    new Date(
+                                      order.dispatched_at ?? order.updated_at
+                                    ).getTime() +
+                                      48 * 60 * 60 * 1000,
+                                    nowMs
+                                  )
+                                : "--h --m --s"}
+                            </span>
+                          ) : order.status === "not_received" ? (
+                            <span className="font-bold text-orange-700">
+                              12h:{" "}
+                              {nowMs !== null
+                                ? formatCountdown(
+                                    order.grace_expires_at
+                                      ? new Date(order.grace_expires_at).getTime()
+                                      : new Date(order.updated_at).getTime() +
+                                          12 * 60 * 60 * 1000,
+                                    nowMs
+                                  )
+                                : "--h --m --s"}
+                            </span>
+                          ) : order.completed_at ? (
+                            <span className="text-emerald-700">
+                              Done: {formatTimestamp(order.completed_at)}
+                            </span>
+                          ) : (
+                            <span className="text-slate-400">
+                              {formatTimestamp(order.updated_at)}
+                            </span>
                           )}
-                        </td>
-                        <td className="py-2.5 pr-3 font-semibold text-emerald-700">
-                          {formatKes(order.platform_fee)}
-                        </td>
-                        <td className="py-2.5 pr-3 text-slate-600">
-                          {formatKes(order.gateway_fee)}
                         </td>
                         <td className="py-2.5">
                           <StatusBadge status={order.status} />

@@ -83,6 +83,14 @@ export function formatTimestamp(iso: string): string {
   });
 }
 
+export function formatCountdown(targetMs: number, nowMs: number): string {
+  const diffSec = Math.max(0, Math.floor((targetMs - nowMs) / 1000));
+  const hours = Math.floor(diffSec / 3600);
+  const minutes = Math.floor((diffSec % 3600) / 60);
+  const seconds = diffSec % 60;
+  return `${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
+}
+
 export const ORDER_STATUS_META: Record<
   OrderStatus,
   { label: string; description: string; badgeClass: string; dotClass: string }

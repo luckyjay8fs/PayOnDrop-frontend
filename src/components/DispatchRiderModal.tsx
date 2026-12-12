@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, Truck, X } from "lucide-react";
-import { formatKes, normalizeKenyanPhone } from "@/lib/escrow";
+import { formatKes, formatOrderNumber, normalizeKenyanPhone } from "@/lib/escrow";
 import { createClient } from "@/lib/supabase/client";
 import type { Order } from "@/lib/types";
 
@@ -18,8 +18,16 @@ export function DispatchRiderModal({
   onDispatched,
 }: DispatchRiderModalProps) {
   const [riderPhone, setRiderPhone] = useState("");
+  const [buyerEmail, setBuyerEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (order) {
+      setBuyerEmail(order.buyer_email ?? "");
+      setError(null);
+    }
+  }, [order]);
 
   if (!order) return null;
 
@@ -31,6 +39,12 @@ export function DispatchRiderModal({
     const normalized = normalizeKenyanPhone(riderPhone);
     if (!normalized) {
       setError("Enter a valid phone number (e.g. 254712345678 or 0712345678).");
+      return;
+    }
+
+    const trimmedBuyerEmail = buyerEmail.trim();
+    if (trimmedBuyerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedBuyerEmail)) {
+      setError("Enter a valid buyer email address.");
       return;
     }
 
@@ -56,6 +70,7 @@ export function DispatchRiderModal({
         body: JSON.stringify({
           order_id: order.id,
           rider_phone: normalized,
+          ...(trimmedBuyerEmail ? { buyer_email: trimmedBuyerEmail } : {}),
         }),
       });
 
@@ -104,7 +119,10 @@ export function DispatchRiderModal({
                 Dispatch Order
               </h3>
               <p className="text-xs text-slate-500">
-                Order <span className="font-mono">p/{order.short_code}</span>{" "}
+                Order{" "}
+                <span className="font-mono font-semibold text-slate-700">
+                  {formatOrderNumber(order.short_code)}
+                </span>{" "}
                 &middot;{" "}
                 {formatKes(
                   Number(order.item_price) + Number(order.delivery_fee)
@@ -124,16 +142,41 @@ export function DispatchRiderModal({
           </button>
         </div>
 
-        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+        <div className="mt-4 space-y-1 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
           <p className="font-semibold text-slate-900">{order.item_name}</p>
           {order.buyer_phone && (
-            <p className="mt-1 text-slate-600">
-              Buyer M-Pesa: <span className="font-mono">{order.buyer_phone}</span>
+            <p className="text-slate-600">
+              Buyer Phone: <span className="font-mono">{order.buyer_phone}</span>
+            </p>
+          )}
+          {order.buyer_email && (
+            <p className="text-slate-600">
+              Buyer Email: <span className="font-mono">{order.buyer_email}</span>
             </p>
           )}
         </div>
 
         <form onSubmit={handleDispatch} className="mt-4 space-y-4">
+          <div>
+            <label
+              htmlFor="dispatch_buyer_email"
+              className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+            >
+              Buyer Email (for 48h Dispatch &amp; Grace Alerts)
+            </label>
+            <input
+              id="dispatch_buyer_email"
+              type="email"
+              placeholder="buyer@example.com"
+              value={buyerEmail}
+              onChange={(e) => setBuyerEmail(e.target.value)}
+              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+            />
+            <p className="mt-1 text-[11px] text-slate-500">
+              Buyer receives an email + SMS when dispatched with the 48-hour
+              delivery timer link.
+            </p>
+          </div>
           <div>
             <label
               htmlFor="rider_phone"

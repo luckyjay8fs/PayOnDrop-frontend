@@ -164,6 +164,13 @@ export const TERMS_SECTIONS: LegalSection[] = [
       "These Terms & Conditions are governed by and construed in accordance with the laws of the Republic of Kenya. Any disputes arising out of or in connection with the Platform shall be subject to the exclusive jurisdiction of the courts of Kenya.",
     ],
   },
+  {
+    id: "audit-records",
+    title: "1.10 Order Numbers, Synchronized Timers & Audit Records",
+    paragraphs: [
+      "Every transaction is permanently tracked by a unique PayOnDrop Order Number (POD-...) and payment gateway reference, with synchronized 48-hour delivery and 12-hour grace timers plus immutable timestamps visible across the Buyer page, Seller dashboard, and PayOnDrop Admin records for transparent complaint and refund verification.",
+    ],
+  },
 ];
 
 export const PRIVACY_SECTIONS: LegalSection[] = [
