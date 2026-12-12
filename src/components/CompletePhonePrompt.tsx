@@ -13,11 +13,13 @@ interface CompletePhonePromptProps {
 }
 
 export function CompletePhonePrompt({
-  title = "Add your M-Pesa phone number",
-  subtitle = "A mobile money phone number is required for M-Pesa payments, SMS Release PINs, and rider dispatch.",
-  buttonLabel = "Save Phone & Continue",
+  title = "Complete your account details",
+  subtitle = "Your full name and phone number are required for escrow fund isolation, SMS Release PINs, and order delivery.",
+  buttonLabel = "Save & Continue",
 }: CompletePhonePromptProps) {
   const router = useRouter();
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,10 +28,15 @@ export function CompletePhonePrompt({
     e.preventDefault();
     setError(null);
 
+    if (firstName.trim().length < 2 || lastName.trim().length < 2) {
+      setError("Please enter both your first name and last name.");
+      return;
+    }
+
     const normalized = normalizeKenyanPhone(phone);
     if (!normalized) {
       setError(
-        "Enter a valid M-Pesa phone number (e.g. 0712345678 or 254712345678)."
+        "Enter a valid phone number (e.g. 0712345678 or 254712345678)."
       );
       return;
     }
@@ -38,7 +45,12 @@ export function CompletePhonePrompt({
     try {
       const supabase = createClient();
       const { error: updateError } = await supabase.auth.updateUser({
-        data: { phone: normalized },
+        data: {
+          full_name: `${firstName.trim()} ${lastName.trim()}`.trim(),
+          first_name: firstName.trim(),
+          last_name: lastName.trim(),
+          phone: normalized,
+        },
       });
 
       if (updateError) {
@@ -66,12 +78,51 @@ export function CompletePhonePrompt({
       <p className="mt-1 text-sm text-slate-600">{subtitle}</p>
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label
+              htmlFor="complete-first-name"
+              className="block text-sm font-medium text-slate-700"
+            >
+              First Name
+            </label>
+            <input
+              id="complete-first-name"
+              type="text"
+              required
+              autoComplete="given-name"
+              placeholder="Jane"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="complete-last-name"
+              className="block text-sm font-medium text-slate-700"
+            >
+              Last Name
+            </label>
+            <input
+              id="complete-last-name"
+              type="text"
+              required
+              autoComplete="family-name"
+              placeholder="Kamau"
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+            />
+          </div>
+        </div>
+
         <div>
           <label
             htmlFor="complete-phone"
             className="block text-sm font-medium text-slate-700"
           >
-            M-Pesa Phone Number
+            Phone Number
           </label>
           <div className="relative mt-1.5">
             <Phone className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />

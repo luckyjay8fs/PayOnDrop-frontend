@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { PayOnDropWordmark } from "@/components/PayOnDropLogo";
 import { LEGAL_META, type LegalSection } from "@/lib/legal";
 
 interface LegalDocumentLayoutProps {
@@ -22,12 +23,7 @@ export function LegalDocumentLayout({
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3.5">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
-              <ShieldCheck className="h-5 w-5" />
-            </span>
-            <span className="text-lg font-extrabold tracking-tight text-slate-900">
-              PayOnDrop
-            </span>
+            <PayOnDropWordmark size="sm" />
           </Link>
 
           <Link

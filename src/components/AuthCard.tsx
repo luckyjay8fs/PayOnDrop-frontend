@@ -32,6 +32,8 @@ export function AuthCard({
   const { isConfigured } = getSupabaseEnv();
 
   const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
@@ -130,10 +132,14 @@ export function AuthCard({
 
     let normalizedPhone: string | null = null;
     if (mode === "signup") {
+      if (firstName.trim().length < 2 || lastName.trim().length < 2) {
+        setError("Please enter both your first name and last name.");
+        return;
+      }
       normalizedPhone = normalizeKenyanPhone(phone);
       if (!normalizedPhone) {
         setError(
-          "Enter a valid M-Pesa phone number (e.g. 0712345678 or 254712345678)."
+          "Enter a valid phone number (e.g. 0712345678 or 254712345678)."
         );
         return;
       }
@@ -155,12 +161,16 @@ export function AuthCard({
         router.push(nextPath);
         router.refresh();
       } else {
+        const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
             data: {
+              full_name: fullName,
+              first_name: firstName.trim(),
+              last_name: lastName.trim(),
               phone: normalizedPhone,
             },
           },
@@ -302,6 +312,47 @@ export function AuthCard({
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        {mode === "signup" && (
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label
+                htmlFor="auth-first-name"
+                className="block text-sm font-medium text-slate-700"
+              >
+                First Name
+              </label>
+              <input
+                id="auth-first-name"
+                type="text"
+                required
+                autoComplete="given-name"
+                placeholder="Jane"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="auth-last-name"
+                className="block text-sm font-medium text-slate-700"
+              >
+                Last Name
+              </label>
+              <input
+                id="auth-last-name"
+                type="text"
+                required
+                autoComplete="family-name"
+                placeholder="Kamau"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              />
+            </div>
+          </div>
+        )}
+
         <div>
           <label
             htmlFor="auth-email"
@@ -327,7 +378,7 @@ export function AuthCard({
               htmlFor="auth-phone"
               className="block text-sm font-medium text-slate-700"
             >
-              M-Pesa Phone Number
+              Phone Number
             </label>
             <input
               id="auth-phone"

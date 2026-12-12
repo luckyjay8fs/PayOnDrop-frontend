@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PayOnDropWordmark } from "@/components/PayOnDropLogo";
 import { PaymentMethods } from "@/components/PaymentMethods";
 import {
   ArrowRight,
@@ -15,12 +16,7 @@ export default function HomePage() {
       <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3.5">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
-              <ShieldCheck className="h-5 w-5" />
-            </span>
-            <span className="text-lg font-bold tracking-tight text-slate-900">
-              PayOnDrop
-            </span>
+            <PayOnDropWordmark size="sm" />
           </Link>
           <div className="flex items-center gap-2">
             <Link

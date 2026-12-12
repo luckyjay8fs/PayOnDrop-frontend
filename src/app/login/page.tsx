@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { AuthCard } from "@/components/AuthCard";
+import { PayOnDropWordmark } from "@/components/PayOnDropLogo";
 
 function LoginContent() {
   const searchParams = useSearchParams();
@@ -19,12 +20,9 @@ export default function LoginPage() {
       <div className="mx-auto w-full max-w-md">
         <Link
           href="/"
-          className="mb-6 flex items-center justify-center gap-2 text-slate-900"
+          className="mb-6 flex items-center justify-center"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
-            <ShieldCheck className="h-5 w-5" />
-          </span>
-          <span className="text-xl font-bold tracking-tight">PayOnDrop</span>
+          <PayOnDropWordmark size="lg" subtitle />
         </Link>
 
         <Suspense fallback={<AuthCard />}>

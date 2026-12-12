@@ -1,15 +1,89 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ShieldCheck } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { AuthCard } from "@/components/AuthCard";
 import { BuyerEscrowClient } from "@/components/BuyerEscrowClient";
 import { CompletePhonePrompt } from "@/components/CompletePhonePrompt";
-import { formatKes } from "@/lib/escrow";
+import { PayOnDropWordmark } from "@/components/PayOnDropLogo";
+import { formatKes, formatOrderNumber } from "@/lib/escrow";
 import { getSupabaseEnv } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import type { Order } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ short_code: string }>;
+}): Promise<Metadata> {
+  const { short_code } = await params;
+  const { isConfigured } = getSupabaseEnv();
+
+  if (!isConfigured) {
+    return {
+      title: `PayOnDrop Escrow · ${formatOrderNumber(short_code)}`,
+    };
+  }
+
+  const supabase = await createClient();
+  const { data: order } = await supabase
+    .from("orders")
+    .select(
+      "short_code, item_name, item_description, item_price, delivery_fee"
+    )
+    .eq("short_code", short_code)
+    .maybeSingle();
+
+  if (!order) {
+    return {
+      title: "PayOnDrop — Escrow Order Not Found",
+    };
+  }
+
+  const typed = order as Pick<
+    Order,
+    "short_code" | "item_name" | "item_description" | "item_price" | "delivery_fee"
+  >;
+  const orderNo = formatOrderNumber(typed.short_code);
+  const title = `Order ${orderNo} · ${typed.item_name} (${formatKes(
+    typed.item_price
+  )}) — PayOnDrop Escrow`;
+  const descParts = [
+    typed.item_description?.trim(),
+    `Item: ${formatKes(typed.item_price)}`,
+    `Delivery: ${formatKes(typed.delivery_fee)}`,
+    "Pay safely on delivery via M-Pesa, Airtel Money, or Card.",
+  ].filter(Boolean);
+  const description = descParts.join(" · ");
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      url: `/p/${typed.short_code}`,
+      siteName: "PayOnDrop",
+      type: "website",
+      images: [
+        {
+          url: "/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: "PayOnDrop — Secure Pay-on-Delivery Escrow",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/opengraph-image"],
+    },
+  };
+}
 
 export default async function BuyerEscrowPage({
   params,
@@ -57,28 +131,30 @@ export default async function BuyerEscrowPage({
   }
 
   const typedOrder = order as Order;
+  const orderNo = formatOrderNumber(typedOrder.short_code);
+  const previewImages = Array.from(
+    new Set([
+      ...(typedOrder.item_images ?? []),
+      ...((typedOrder.order_items ?? []).flatMap((item) => item.images ?? [])),
+    ])
+  );
 
   if (!authData.user) {
     return (
       <div className="min-h-dvh bg-slate-50 px-4 py-8">
         <div className="mx-auto w-full max-w-md space-y-4">
-          <Link
-            href="/"
-            className="flex items-center justify-center gap-2 text-slate-900"
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
-              <ShieldCheck className="h-5 w-5" />
-            </span>
-            <span className="text-xl font-bold tracking-tight">PayOnDrop</span>
+          <Link href="/" className="flex items-center justify-center">
+            <PayOnDropWordmark size="lg" subtitle />
           </Link>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <div className="flex items-center justify-between gap-2">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
+            <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">
-                  Escrow Order p/{typedOrder.short_code}
+                  Escrow Order{" "}
+                  <span className="font-mono">{orderNo}</span>
                 </p>
-                <p className="truncate text-sm font-bold text-slate-900">
+                <p className="text-base font-bold text-slate-900">
                   {typedOrder.item_name}
                 </p>
               </div>
@@ -91,17 +167,83 @@ export default async function BuyerEscrowPage({
                 )}
               </span>
             </div>
+
+            {typedOrder.item_description && (
+              <p className="text-xs leading-relaxed text-slate-600">
+                {typedOrder.item_description}
+              </p>
+            )}
+
+            <div className="flex flex-wrap gap-3 text-[11px] text-slate-500">
+              <span>
+                Item:{" "}
+                <strong className="text-slate-800">
+                  {formatKes(typedOrder.item_price)}
+                </strong>
+              </span>
+              <span>
+                Delivery:{" "}
+                <strong className="text-slate-800">
+                  {formatKes(typedOrder.delivery_fee)}
+                </strong>
+              </span>
+              <span>
+                Protection:{" "}
+                <strong className="text-slate-800">
+                  {formatKes(typedOrder.platform_fee)}
+                </strong>
+              </span>
+            </div>
+
+            {typedOrder.order_items && typedOrder.order_items.length > 0 && (
+              <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-xs">
+                {typedOrder.order_items.map((item, idx) => (
+                  <li
+                    key={`${item.name}-${idx}`}
+                    className="flex items-center justify-between gap-2 py-1.5"
+                  >
+                    <span className="font-medium text-slate-800">
+                      {item.name}
+                    </span>
+                    <span className="font-semibold text-slate-900">
+                      {formatKes(item.price)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {previewImages.length > 0 && (
+              <div className="flex gap-2 overflow-x-auto pt-1">
+                {previewImages.map((url, idx) => (
+                  <a
+                    key={`${url}-${idx}`}
+                    href={url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-slate-200"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={url}
+                      alt={typedOrder.item_name}
+                      className="h-full w-full object-cover"
+                    />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           <AuthCard
             portalLabel="Buyer Checkout"
             signInTitle="Sign in to pay safely"
             signUpTitle="Create buyer account"
-            subtitle="Sign in with Google, Facebook, or email to lock M-Pesa funds in PayOnDrop escrow."
+            subtitle="Sign in with Google, Facebook, or email to pay via M-Pesa, Airtel Money, or Card."
             signInButtonLabel="Sign In to Continue"
             signUpButtonLabel="Create Account & Continue"
             nextPath={`/p/${short_code}`}
-            emailPlaceholder="buyer@example.co.ke"
+            emailPlaceholder="buyer@payondrop.com"
           />
         </div>
       </div>
@@ -117,17 +259,11 @@ export default async function BuyerEscrowPage({
     return (
       <div className="min-h-dvh bg-slate-50 px-4 py-8">
         <div className="mx-auto w-full max-w-md space-y-4">
-          <Link
-            href="/"
-            className="flex items-center justify-center gap-2 text-slate-900"
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
-              <ShieldCheck className="h-5 w-5" />
-            </span>
-            <span className="text-xl font-bold tracking-tight">PayOnDrop</span>
+          <Link href="/" className="flex items-center justify-center">
+            <PayOnDropWordmark size="lg" subtitle />
           </Link>
           <CompletePhonePrompt
-            subtitle="Add your M-Pesa phone number to receive your 4-digit Release PIN via SMS and complete checkout."
+            subtitle="Add your phone number to receive your 4-digit Release PIN via SMS and complete checkout."
             buttonLabel="Save Phone & Continue to Checkout"
           />
         </div>

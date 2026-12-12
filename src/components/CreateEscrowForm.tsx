@@ -18,6 +18,7 @@ import {
 } from "@/lib/escrow";
 import { createClient } from "@/lib/supabase/client";
 import type { Order, OrderItem } from "@/lib/types";
+import { ShareOrderActions } from "./ShareOrderActions";
 
 interface CreateEscrowFormProps {
   sellerId: string;
@@ -633,6 +634,8 @@ export function CreateEscrowForm({
               </>
             )}
           </button>
+
+          <ShareOrderActions order={createdOrder} />
         </div>
       )}
     </section>

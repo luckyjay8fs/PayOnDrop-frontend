@@ -20,7 +20,9 @@ import { createClient } from "@/lib/supabase/client";
 import type { Order, OrderStatus, WalletTransaction } from "@/lib/types";
 import { CreateEscrowForm } from "./CreateEscrowForm";
 import { DispatchRiderModal } from "./DispatchRiderModal";
+import { PayOnDropMark } from "./PayOnDropLogo";
 import { AirtelMoneyIcon, CardsIcon, MpesaIcon } from "./PaymentMethods";
+import { ShareOrderActions } from "./ShareOrderActions";
 import { StatusBadge } from "./StatusBadge";
 import { WithdrawModal } from "./WithdrawModal";
 
@@ -211,9 +213,7 @@ export function DashboardClient({
       <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
-              <ShieldCheck className="h-5 w-5" />
-            </span>
+            <PayOnDropMark className="h-9 w-9" />
             <div>
               <span className="block text-sm font-bold leading-none text-slate-900">
                 PayOnDrop
@@ -584,6 +584,14 @@ export function DashboardClient({
                       </button>
                     )}
                   </div>
+
+                  {(order.status === "link_sent" ||
+                    order.status === "requested" ||
+                    order.status === "replacement_pending") && (
+                    <div className="mt-2 border-t border-slate-100">
+                      <ShareOrderActions order={order} compact />
+                    </div>
+                  )}
                 </article>
               ))}
             </div>
