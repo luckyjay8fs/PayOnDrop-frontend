@@ -171,7 +171,7 @@ export function ItemPhotoPicker({
           type="button"
           disabled={atLimit || processing}
           onClick={() => cameraInputRef.current?.click()}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#00C853]/40 bg-[#00C853]/15 px-3 py-2 text-xs font-semibold text-[#00C853] transition hover:bg-[#00C853]/25 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {processing ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -185,13 +185,13 @@ export function ItemPhotoPicker({
           type="button"
           disabled={atLimit || processing}
           onClick={() => galleryInputRef.current?.click()}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-800 bg-black px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-neutral-700 hover:text-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <ImagePlus className="h-3.5 w-3.5" />
           Choose Photos
         </button>
 
-        <span className="text-[11px] font-medium text-slate-500">
+        <span className="text-[11px] font-medium text-slate-400">
           {files.length}/{maxFiles} · Max 2 MB/photo
         </span>
       </div>

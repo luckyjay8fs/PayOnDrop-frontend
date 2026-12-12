@@ -213,29 +213,29 @@ export function WithdrawModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="withdraw-modal-title"
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
+      <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl border border-teal-950/60 bg-[#090D16] p-5 shadow-2xl sm:rounded-2xl">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3
               id="withdraw-modal-title"
-              className="text-base font-bold text-slate-900"
+              className="text-base font-bold text-white"
             >
-              Withdraw to M-Pesa
+              Withdraw Funds
             </h3>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-400">
               Available balance:{" "}
-              <strong className="text-emerald-700">{formatKes(walletBalance)}</strong>
+              <strong className="font-mono text-[#00C853]">{formatKes(walletBalance)}</strong>
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-lg p-1 text-slate-400 hover:bg-neutral-800 hover:text-white"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
@@ -244,7 +244,7 @@ export function WithdrawModal({
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
               {isRefundOnly ? "Original Payment Method (Refund)" : "Select Payout Method"}
             </p>
             <div className="mt-1.5 grid grid-cols-3 gap-2">
@@ -256,16 +256,16 @@ export function WithdrawModal({
                 }}
                 className={`flex items-center gap-2 rounded-xl border px-2 py-2 text-left transition ${
                   payoutChannel === "mpesa"
-                    ? "border-emerald-500 bg-emerald-50/50 ring-1 ring-emerald-200"
-                    : "border-slate-200 bg-white hover:bg-slate-50"
+                    ? "border-[#00C853] bg-black ring-1 ring-[#00C853]/30"
+                    : "border-neutral-800 bg-black hover:border-neutral-700"
                 }`}
               >
                 <MpesaIcon />
                 <span className="min-w-0">
-                  <span className="block truncate text-[11px] font-bold text-slate-900">
+                  <span className="block truncate text-[11px] font-bold text-white">
                     M-Pesa
                   </span>
-                  <span className="block truncate text-[10px] text-emerald-700">
+                  <span className="block truncate text-[10px] text-[#00C853]">
                     KES 50 fee
                   </span>
                 </span>
@@ -281,16 +281,16 @@ export function WithdrawModal({
                     }}
                     className={`flex items-center gap-2 rounded-xl border px-2 py-2 text-left transition ${
                       payoutChannel === "airtel_money"
-                        ? "border-rose-500 bg-rose-50/50 ring-1 ring-rose-200"
-                        : "border-slate-200 bg-white hover:bg-slate-50"
+                        ? "border-[#FF3B30] bg-black ring-1 ring-[#FF3B30]/30"
+                        : "border-neutral-800 bg-black hover:border-neutral-700"
                     }`}
                   >
                     <AirtelMoneyIcon />
                     <span className="min-w-0">
-                      <span className="block truncate text-[11px] font-bold text-slate-900">
+                      <span className="block truncate text-[11px] font-bold text-white">
                         Airtel
                       </span>
-                      <span className="block truncate text-[10px] text-slate-500">
+                      <span className="block truncate text-[10px] text-slate-400">
                         Mobile
                       </span>
                     </span>
@@ -304,16 +304,16 @@ export function WithdrawModal({
                     }}
                     className={`flex items-center gap-2 rounded-xl border px-2 py-2 text-left transition ${
                       payoutChannel === "card_bank"
-                        ? "border-slate-900 bg-slate-100 ring-1 ring-slate-300"
-                        : "border-slate-200 bg-white hover:bg-slate-50"
+                        ? "border-[#14B8A6] bg-black ring-1 ring-[#14B8A6]/30"
+                        : "border-neutral-800 bg-black hover:border-neutral-700"
                     }`}
                   >
                     <CardsIcon />
                     <span className="min-w-0">
-                      <span className="block truncate text-[11px] font-bold text-slate-900">
+                      <span className="block truncate text-[11px] font-bold text-white">
                         Card/Bank
                       </span>
-                      <span className="block truncate text-[10px] text-slate-500">
+                      <span className="block truncate text-[10px] text-slate-400">
                         Account
                       </span>
                     </span>
@@ -324,8 +324,8 @@ export function WithdrawModal({
           </div>
 
           {hasRefunds && (
-            <div className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-[11px] text-sky-900">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-600" />
+            <div className="flex items-start gap-2 rounded-xl border border-[#14B8A6]/35 bg-[#14B8A6]/10 px-3 py-2 text-[11px] text-[#14B8A6]">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>
                 Buyer refunds can only be withdrawn via the original mode of
                 payment (M-Pesa).
@@ -337,7 +337,7 @@ export function WithdrawModal({
             <div className="flex items-center justify-between">
               <label
                 htmlFor="withdraw-amount"
-                className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+                className="block text-xs font-semibold uppercase tracking-wide text-slate-400"
               >
                 Amount (KES)
               </label>
@@ -350,7 +350,7 @@ export function WithdrawModal({
                       : ""
                   )
                 }
-                className="text-xs font-semibold text-emerald-700 hover:text-emerald-800"
+                className="text-xs font-semibold text-[#00C853] hover:text-[#10B981]"
               >
                 Max ({formatKes(maxAllowed)})
               </button>
@@ -365,7 +365,7 @@ export function WithdrawModal({
               value={amountInput}
               onChange={(e) => setAmountInput(e.target.value)}
               placeholder="e.g. 1500"
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3 py-2.5 font-mono text-sm font-semibold text-white focus:border-[#00C853] focus:outline-none"
             />
           </div>
 
@@ -373,7 +373,7 @@ export function WithdrawModal({
             <div>
               <label
                 htmlFor="withdraw-destination"
-                className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+                className="block text-xs font-semibold uppercase tracking-wide text-slate-400"
               >
                 {payoutChannel === "mpesa"
                   ? "M-Pesa Phone Number"
@@ -388,19 +388,19 @@ export function WithdrawModal({
                 placeholder={
                   payoutChannel === "mpesa" ? "254712345678" : "254731234567"
                 }
-                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3 py-2.5 font-mono text-sm text-white focus:border-[#00C853] focus:outline-none"
               />
             </div>
           ) : (
-            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-slate-200/70 p-1 text-xs font-semibold">
+            <div className="space-y-3 rounded-xl border border-neutral-800 bg-black p-3">
+              <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-neutral-900 p-1 text-xs font-semibold">
                 <button
                   type="button"
                   onClick={() => setCardBankMode("bank")}
                   className={`rounded-md py-1.5 transition ${
                     cardBankMode === "bank"
-                      ? "bg-white text-slate-900 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-[#00C853] text-black font-bold"
+                      : "text-slate-400 hover:text-white"
                   }`}
                 >
                   Bank Account (PesaLink)
@@ -410,8 +410,8 @@ export function WithdrawModal({
                   onClick={() => setCardBankMode("card")}
                   className={`rounded-md py-1.5 transition ${
                     cardBankMode === "card"
-                      ? "bg-white text-slate-900 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-[#00C853] text-black font-bold"
+                      : "text-slate-400 hover:text-white"
                   }`}
                 >
                   Debit Card Payout
@@ -423,7 +423,7 @@ export function WithdrawModal({
                   <div>
                     <label
                       htmlFor="withdraw-bank"
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-slate-300"
                     >
                       Bank Name
                     </label>
@@ -431,7 +431,7 @@ export function WithdrawModal({
                       id="withdraw-bank"
                       value={bankName}
                       onChange={(e) => setBankName(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-emerald-600"
+                      className="mt-1 w-full rounded-lg border border-neutral-800 bg-[#090D16] px-3 py-2 text-xs font-medium text-white outline-none focus:border-[#00C853]"
                     >
                       {BANK_OPTIONS.map((b) => (
                         <option key={b} value={b}>
@@ -444,7 +444,7 @@ export function WithdrawModal({
                     <div>
                       <label
                         htmlFor="withdraw-custom-bank"
-                        className="block text-xs font-semibold text-slate-700"
+                        className="block text-xs font-semibold text-slate-300"
                       >
                         Enter Bank Name
                       </label>
@@ -455,14 +455,14 @@ export function WithdrawModal({
                         placeholder="e.g. DTB / Family Bank / International Bank"
                         value={customBankName}
                         onChange={(e) => setCustomBankName(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-emerald-600"
+                        className="mt-1 w-full rounded-lg border border-neutral-800 bg-[#090D16] px-3 py-2 text-xs text-white outline-none focus:border-[#00C853]"
                       />
                     </div>
                   )}
                   <div>
                     <label
                       htmlFor="withdraw-holder"
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-slate-300"
                     >
                       Account Holder Full Name
                     </label>
@@ -473,13 +473,13 @@ export function WithdrawModal({
                       placeholder="e.g. Jane Wanjiku Kamau"
                       value={accountHolder}
                       onChange={(e) => setAccountHolder(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-emerald-600"
+                      className="mt-1 w-full rounded-lg border border-neutral-800 bg-[#090D16] px-3 py-2 text-xs text-white outline-none focus:border-[#00C853]"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="withdraw-acct"
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-slate-300"
                     >
                       Bank Account Number
                     </label>
@@ -490,7 +490,7 @@ export function WithdrawModal({
                       placeholder="e.g. 1102345678"
                       value={accountNumber}
                       onChange={(e) => setAccountNumber(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 outline-none focus:border-emerald-600"
+                      className="mt-1 w-full rounded-lg border border-neutral-800 bg-[#090D16] px-3 py-2 font-mono text-xs text-white outline-none focus:border-[#00C853]"
                     />
                   </div>
                 </>
@@ -499,7 +499,7 @@ export function WithdrawModal({
                   <div>
                     <label
                       htmlFor="withdraw-card-holder"
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-slate-300"
                     >
                       Cardholder Full Name
                     </label>
@@ -510,13 +510,13 @@ export function WithdrawModal({
                       placeholder="e.g. Jane Wanjiku Kamau"
                       value={accountHolder}
                       onChange={(e) => setAccountHolder(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-emerald-600"
+                      className="mt-1 w-full rounded-lg border border-neutral-800 bg-[#090D16] px-3 py-2 text-xs text-white outline-none focus:border-[#00C853]"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="withdraw-card-number"
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-slate-300"
                     >
                       Debit / Prepaid Card Number
                     </label>
@@ -536,9 +536,9 @@ export function WithdrawModal({
                           digits.match(/.{1,4}/g)?.join(" ") ?? ""
                         );
                       }}
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 outline-none focus:border-emerald-600"
+                      className="mt-1 w-full rounded-lg border border-neutral-800 bg-[#090D16] px-3 py-2 font-mono text-xs text-white outline-none focus:border-[#00C853]"
                     />
-                    <p className="mt-1 text-[10px] text-slate-500">
+                    <p className="mt-1 text-[10px] text-slate-400">
                       No CVC or expiry needed to receive payouts. Only the last
                       4 digits are saved.
                     </p>
@@ -548,29 +548,29 @@ export function WithdrawModal({
             </div>
           )}
 
-          <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-            <div className="flex items-center justify-between text-slate-600">
+          <div className="space-y-1.5 rounded-xl border border-neutral-800 bg-black p-3 text-xs">
+            <div className="flex items-center justify-between text-slate-400">
               <span>Withdrawal Amount</span>
-              <span className="font-semibold text-slate-900">
+              <span className="font-mono font-semibold text-white">
                 {Number.isFinite(parsedAmount) && parsedAmount > 0
                   ? formatKes(parsedAmount)
                   : "KES 0"}
               </span>
             </div>
-            <div className="flex items-center justify-between text-slate-600">
+            <div className="flex items-center justify-between text-slate-400">
               <span>Kopo Kopo Outbound Fee</span>
-              <span className="font-semibold text-rose-600">
+              <span className="font-mono font-semibold text-[#FF3B30]">
                 - {formatKes(KOPO_KOPO_OUTBOUND_FEE_KES)}
               </span>
             </div>
-            <div className="flex items-center justify-between border-t border-slate-200 pt-1.5 text-sm font-bold text-slate-900">
+            <div className="flex items-center justify-between border-t border-neutral-800 pt-1.5 text-sm font-bold text-white">
               <span>Net You Receive</span>
-              <span className="text-emerald-700">{formatKes(netReceive)}</span>
+              <span className="font-mono text-[#00C853]">{formatKes(netReceive)}</span>
             </div>
           </div>
 
           {error && (
-            <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+            <div className="flex items-start gap-2 rounded-xl border border-[#FF3B30]/40 bg-[#FF3B30]/10 px-3 py-2 text-xs text-[#FF3B30]">
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>{error}</span>
             </div>
@@ -580,14 +580,14 @@ export function WithdrawModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="flex-1 rounded-xl border border-neutral-800 bg-black px-4 py-2.5 text-xs font-semibold text-slate-300 hover:bg-neutral-900"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || !validAmount}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#00C853] px-4 py-2.5 text-xs font-bold text-black shadow-xs hover:bg-[#10B981] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? (
                 <>

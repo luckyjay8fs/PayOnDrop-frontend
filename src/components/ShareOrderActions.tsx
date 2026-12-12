@@ -85,14 +85,14 @@ export function ShareOrderActions({
 
   return (
     <div className={compact ? "pt-2" : "pt-3"}>
-      <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+      <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
         Share Order Details &amp; Link
       </p>
       <div className="flex flex-wrap gap-1.5">
         <button
           type="button"
           onClick={() => openSocial("whatsapp")}
-          className="inline-flex items-center gap-1 rounded-lg bg-[#25D366]/15 px-2.5 py-1.5 text-[11px] font-bold text-[#128C7E] transition hover:bg-[#25D366]/25"
+          className="inline-flex items-center gap-1 rounded-lg border border-[#25D366]/30 bg-[#25D366]/15 px-2.5 py-1.5 text-[11px] font-bold text-[#25D366] transition hover:bg-[#25D366]/25"
         >
           WhatsApp
         </button>
@@ -100,7 +100,7 @@ export function ShareOrderActions({
         <button
           type="button"
           onClick={() => openSocial("telegram")}
-          className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1.5 text-[11px] font-bold text-sky-700 transition hover:bg-sky-100"
+          className="inline-flex items-center gap-1 rounded-lg border border-sky-500/30 bg-sky-500/15 px-2.5 py-1.5 text-[11px] font-bold text-sky-400 transition hover:bg-sky-500/25"
         >
           Telegram
         </button>
@@ -108,7 +108,7 @@ export function ShareOrderActions({
         <button
           type="button"
           onClick={() => openSocial("x")}
-          className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1.5 text-[11px] font-bold text-slate-800 transition hover:bg-slate-200"
+          className="inline-flex items-center gap-1 rounded-lg border border-neutral-800 bg-black px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:border-neutral-700"
         >
           X
         </button>
@@ -116,7 +116,7 @@ export function ShareOrderActions({
         <button
           type="button"
           onClick={() => openSocial("facebook")}
-          className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1.5 text-[11px] font-bold text-blue-700 transition hover:bg-blue-100"
+          className="inline-flex items-center gap-1 rounded-lg border border-blue-500/30 bg-blue-500/15 px-2.5 py-1.5 text-[11px] font-bold text-blue-400 transition hover:bg-blue-500/25"
         >
           Facebook
         </button>
@@ -124,7 +124,7 @@ export function ShareOrderActions({
         <button
           type="button"
           onClick={handleNativeOrDmShare}
-          className="inline-flex items-center gap-1 rounded-lg bg-pink-50 px-2.5 py-1.5 text-[11px] font-bold text-pink-700 transition hover:bg-pink-100"
+          className="inline-flex items-center gap-1 rounded-lg border border-pink-500/30 bg-pink-500/15 px-2.5 py-1.5 text-[11px] font-bold text-pink-400 transition hover:bg-pink-500/25"
           title="Share via Instagram, TikTok, SMS, or copy message"
         >
           <Share2 className="h-3 w-3" />

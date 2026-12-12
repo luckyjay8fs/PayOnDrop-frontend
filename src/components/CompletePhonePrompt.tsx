@@ -69,20 +69,20 @@ export function CompletePhonePrompt({
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-700">
+    <div className="rounded-2xl border border-teal-950/60 bg-[#090D16] p-6">
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#00C853]">
         <ShieldCheck className="h-3.5 w-3.5" />
         One-Time Verification
       </div>
-      <h1 className="mt-1 text-xl font-bold text-slate-900">{title}</h1>
-      <p className="mt-1 text-sm text-slate-600">{subtitle}</p>
+      <h1 className="mt-1 text-xl font-bold text-white">{title}</h1>
+      <p className="mt-1 text-sm text-slate-400">{subtitle}</p>
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label
               htmlFor="complete-first-name"
-              className="block text-sm font-medium text-slate-700"
+              className="block text-sm font-medium text-slate-300"
             >
               First Name
             </label>
@@ -94,13 +94,13 @@ export function CompletePhonePrompt({
               placeholder="Jane"
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
             />
           </div>
           <div>
             <label
               htmlFor="complete-last-name"
-              className="block text-sm font-medium text-slate-700"
+              className="block text-sm font-medium text-slate-300"
             >
               Last Name
             </label>
@@ -112,7 +112,7 @@ export function CompletePhonePrompt({
               placeholder="Kamau"
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
             />
           </div>
         </div>

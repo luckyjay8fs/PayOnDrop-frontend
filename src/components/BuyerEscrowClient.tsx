@@ -32,6 +32,8 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import type { Order, OrderStatus, PaymentMethod } from "@/lib/types";
 import { StatusBadge } from "./StatusBadge";
+import { PayOnDropMark } from "./PayOnDropLogo";
+import { ThemeToggle } from "./ThemeToggle";
 import { CardsIcon, PaymentMethods } from "./PaymentMethods";
 
 const STEPS: { key: OrderStatus; label: string }[] = [
@@ -355,39 +357,41 @@ export function BuyerEscrowClient({
   }
 
   return (
-    <div className="min-h-dvh bg-slate-50 pb-8">
-      <header className="border-b border-slate-200 bg-white">
+    <div className="min-h-screen bg-black text-white pb-10">
+      <header className="sticky top-0 z-20 border-b border-neutral-900 bg-black/95 backdrop-blur">
         <div className="mx-auto flex max-w-md items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-600 text-white">
-              <ShieldCheck className="h-4 w-4" />
-            </span>
+          <div className="flex items-center gap-2.5">
+            <PayOnDropMark className="h-8 w-8" />
             <div>
-              <span className="block text-sm font-bold leading-none text-slate-900">
-                PayOnDrop Escrow
+              <span className="block text-sm font-extrabold leading-none">
+                <span className="text-white">Pay</span>
+                <span className="text-[#00C853]">OnDrop</span>
               </span>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[11px] text-slate-400">
                 Protected Pay-on-Delivery
               </span>
             </div>
           </div>
-          <span className="rounded-lg bg-slate-100 px-2 py-1 font-mono text-xs font-bold text-slate-700">
-            {formatOrderNumber(order.short_code)}
-          </span>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <span className="rounded-lg border border-neutral-800 bg-[#090D16] px-2.5 py-1 font-mono text-xs font-bold text-[#00C853]">
+              {formatOrderNumber(order.short_code)}
+            </span>
+          </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-md space-y-3.5 px-3.5 pt-4">
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <section className="rounded-2xl border border-teal-950/60 bg-[#090D16] p-4">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#00C853]">
                 Escrow Order &middot;{" "}
                 <span className="font-mono">
                   {formatOrderNumber(order.short_code)}
                 </span>
               </p>
-              <h1 className="mt-0.5 text-lg font-bold leading-snug text-slate-900">
+              <h1 className="mt-0.5 text-lg font-bold leading-snug text-white">
                 {order.item_name}
               </h1>
             </div>
@@ -402,12 +406,12 @@ export function BuyerEscrowClient({
                   <div key={step.key} className="text-center">
                     <div
                       className={`h-1.5 rounded-full ${
-                        done ? "bg-emerald-600" : "bg-slate-200"
+                        done ? "bg-[#00C853]" : "bg-neutral-800"
                       }`}
                     />
                     <span
                       className={`mt-1 block text-[10px] font-semibold ${
-                        done ? "text-emerald-800" : "text-slate-400"
+                        done ? "text-[#00C853]" : "text-slate-500"
                       }`}
                     >
                       {step.label}
@@ -419,25 +423,25 @@ export function BuyerEscrowClient({
           )}
 
           {order.order_items && order.order_items.length > 0 ? (
-            <div className="mt-4 space-y-2 rounded-xl border border-slate-200 bg-white p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+            <div className="mt-4 space-y-2 rounded-xl border border-neutral-800 bg-black/70 p-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
                 Items in this Order ({order.order_items.length})
               </p>
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-neutral-800">
                 {order.order_items.map((item, idx) => (
                   <li key={`${item.name}-${idx}`} className="py-2 first:pt-0 last:pb-0">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-slate-900">
+                        <p className="text-xs font-bold text-white">
                           {item.name}
                         </p>
                         {item.description && (
-                          <p className="mt-0.5 text-[11px] text-slate-500">
+                          <p className="mt-0.5 text-[11px] text-slate-400">
                             {item.description}
                           </p>
                         )}
                       </div>
-                      <span className="shrink-0 text-xs font-semibold text-slate-800">
+                      <span className="shrink-0 font-mono text-xs font-semibold text-slate-200">
                         {formatKes(item.price)}
                       </span>
                     </div>
@@ -449,7 +453,7 @@ export function BuyerEscrowClient({
                             href={url}
                             target="_blank"
                             rel="noreferrer"
-                            className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-slate-200"
+                            className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-neutral-800"
                           >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
@@ -470,7 +474,7 @@ export function BuyerEscrowClient({
               (order.item_images && order.item_images.length > 0)) && (
               <div className="mt-3 space-y-2">
                 {order.item_description && (
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-slate-300">
                     {order.item_description}
                   </p>
                 )}
@@ -483,7 +487,7 @@ export function BuyerEscrowClient({
                           href={url}
                           target="_blank"
                           rel="noreferrer"
-                          className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-200"
+                          className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-neutral-800"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
@@ -494,12 +498,12 @@ export function BuyerEscrowClient({
                         </a>
                       ))}
                     </div>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-slate-400">
                       Seller-uploaded photo(s) are locked to this order record.{" "}
                       <Link
                         href="/terms#prohibited"
                         target="_blank"
-                        className="font-semibold text-emerald-700 underline"
+                        className="font-semibold text-[#00C853] underline"
                       >
                         Prohibited Items Policy
                       </Link>
@@ -511,46 +515,46 @@ export function BuyerEscrowClient({
           )}
 
           {/* Price Breakdown */}
-          <div className="mt-4 space-y-2 rounded-xl bg-slate-50 p-3.5 text-sm">
-            <div className="flex justify-between text-slate-600">
+          <div className="mt-4 space-y-2 rounded-xl border border-neutral-800 bg-black/70 p-3.5 text-sm">
+            <div className="flex justify-between text-slate-400">
               <span>Item Price</span>
-              <span className="font-medium text-slate-900">
+              <span className="font-mono font-medium text-white">
                 {formatKes(order.item_price)}
               </span>
             </div>
-            <div className="flex justify-between text-slate-600">
+            <div className="flex justify-between text-slate-400">
               <span>Delivery Fee (Non-refundable)</span>
-              <span className="font-medium text-slate-900">
+              <span className="font-mono font-medium text-white">
                 {formatKes(order.delivery_fee)}
               </span>
             </div>
-            <div className="flex justify-between text-slate-600">
+            <div className="flex justify-between text-slate-400">
               <span>Protection Fee (0.8%)</span>
-              <span className="font-medium text-slate-900">
+              <span className="font-mono font-medium text-white">
                 {formatKes(order.platform_fee)}
               </span>
             </div>
-            <div className="flex justify-between text-slate-600">
+            <div className="flex justify-between text-slate-400">
               <span>Kopo Kopo Gateway Fee</span>
-              <span className="font-medium text-slate-900">
+              <span className="font-mono font-medium text-white">
                 {formatKes(order.gateway_fee)}
               </span>
             </div>
-            <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
+            <div className="flex justify-between border-t border-neutral-800 pt-2 text-base font-bold text-white">
               <span>Total</span>
-              <span className="text-emerald-700">
+              <span className="font-mono text-[#00C853]">
                 {formatKes(buyerTotalKes)}
               </span>
             </div>
-            <p className="pt-1 text-[11px] leading-relaxed text-slate-500">
-              If you reject the item at the doorstep, 100% of your Item Price (
-              {formatKes(order.item_price)}) is refunded instantly. Delivery and
-              protection fees are non-refundable.
+            <p className="pt-1 text-[11px] leading-relaxed text-slate-400">
+              If you reject the order at the doorstep, 100% of your Item Price (
+              {formatKes(order.item_price)}) is refunded to your original
+              payment method. Delivery and protection fees are non-refundable.
             </p>
           </div>
 
           {error && (
-            <div className="mt-3.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+            <div className="mt-3.5 rounded-xl border border-[#FF3B30]/40 bg-[#FF3B30]/10 px-3.5 py-2.5 text-xs font-medium text-[#FF3B30]">
               {error}
             </div>
           )}
@@ -590,7 +594,7 @@ export function BuyerEscrowClient({
               <div>
                 <label
                   htmlFor="buyer_phone"
-                  className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+                  className="block text-xs font-semibold uppercase tracking-wide text-slate-400"
                 >
                   {selectedPaymentMethod === "mpesa"
                     ? "M-Pesa Phone Number"
@@ -613,28 +617,28 @@ export function BuyerEscrowClient({
                     }
                     value={buyerPhone}
                     onChange={(e) => setBuyerPhone(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white py-3 pr-3.5 pl-10 font-mono text-base text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full rounded-xl border border-neutral-800 bg-black py-3 pr-3.5 pl-10 font-mono text-base text-white outline-none focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
                   />
                 </div>
                 {selectedPaymentMethod === "card" && (
-                  <div className="mt-3 space-y-3 rounded-xl border border-slate-300 bg-white p-4 shadow-xs">
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                  <div className="mt-3 space-y-3 rounded-xl border border-neutral-800 bg-black/80 p-4">
+                    <div className="flex items-center justify-between border-b border-neutral-800 pb-2.5">
                       <div className="flex items-center gap-2">
-                        <span className="flex h-4 w-4 items-center justify-center rounded-full border-4 border-emerald-600 bg-white" />
-                        <span className="text-xs font-bold text-slate-900">
+                        <span className="flex h-4 w-4 items-center justify-center rounded-full border-4 border-[#00C853] bg-black" />
+                        <span className="text-xs font-bold text-white">
                           Credit or debit card
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
                         <CardsIcon />
-                        <Lock className="h-4 w-4 text-slate-500" />
+                        <Lock className="h-4 w-4 text-slate-400" />
                       </div>
                     </div>
 
                     <div>
                       <label
                         htmlFor="card_currency"
-                        className="block text-xs font-semibold text-slate-800"
+                        className="block text-xs font-semibold text-slate-300"
                       >
                         Card billing currency
                       </label>
@@ -642,7 +646,7 @@ export function BuyerEscrowClient({
                         id="card_currency"
                         value={cardCurrency}
                         onChange={(e) => setCardCurrency(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+                        className="mt-1 w-full rounded-lg border border-neutral-800 bg-[#090D16] px-3 py-2.5 text-sm font-medium text-white outline-none focus:border-[#00C853]"
                       >
                         {SUPPORTED_CARD_CURRENCIES.map((c) => (
                           <option key={c.code} value={c.code}>
@@ -650,14 +654,14 @@ export function BuyerEscrowClient({
                           </option>
                         ))}
                       </select>
-                      <div className="mt-2 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700 ring-1 ring-slate-200">
+                      <div className="mt-2 flex items-center justify-between rounded-lg border border-neutral-800 bg-[#090D16] px-3 py-2 text-xs text-slate-300">
                         <span>
                           Total in{" "}
-                          <strong className="font-mono text-slate-900">
+                          <strong className="font-mono text-white">
                             {cardQuote.currency}
                           </strong>
                         </span>
-                        <span className="font-mono font-bold text-emerald-700">
+                        <span className="font-mono font-bold text-[#00C853]">
                           {formatCurrencyAmount(
                             cardQuote.amount,
                             cardQuote.currency
@@ -665,7 +669,7 @@ export function BuyerEscrowClient({
                         </span>
                       </div>
                       {cardQuote.currency !== "KES" && (
-                        <p className="mt-1 text-[11px] text-slate-500">
+                        <p className="mt-1 text-[11px] text-slate-400">
                           Locked FX rate: 1 KES = {cardQuote.fxRate}{" "}
                           {cardQuote.currency} · Escrow ledger settles in{" "}
                           {formatKes(activeChargeKes)}; card refunds return in{" "}
@@ -677,7 +681,7 @@ export function BuyerEscrowClient({
                     <div>
                       <label
                         htmlFor="cardholder_name"
-                        className="block text-xs font-semibold text-slate-800"
+                        className="block text-xs font-semibold text-slate-300"
                       >
                         Full name
                       </label>
@@ -689,14 +693,14 @@ export function BuyerEscrowClient({
                         placeholder="Jane Wanjiku Kamau"
                         value={cardholderName}
                         onChange={(e) => setCardholderName(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+                        className="mt-1 w-full rounded-lg border border-neutral-800 bg-[#090D16] px-3 py-2.5 text-sm text-white outline-none focus:border-[#00C853]"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="card_number"
-                        className="block text-xs font-semibold text-slate-800"
+                        className="block text-xs font-semibold text-slate-300"
                       >
                         Card number
                       </label>
@@ -719,7 +723,7 @@ export function BuyerEscrowClient({
                               digits.match(/.{1,4}/g)?.join(" ") ?? "";
                             setCardNumber(grouped);
                           }}
-                          className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-3 pl-9 font-mono text-sm text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+                          className="w-full rounded-lg border border-neutral-800 bg-[#090D16] py-2.5 pr-3 pl-9 font-mono text-sm text-white outline-none focus:border-[#00C853]"
                         />
                       </div>
                     </div>
@@ -777,7 +781,7 @@ export function BuyerEscrowClient({
                                 e.target.value.replace(/\D/g, "").slice(0, 4)
                               )
                             }
-                            className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-9 pl-3 font-mono text-sm text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+                            className="w-full rounded-lg border border-neutral-800 bg-[#090D16] py-2.5 pr-9 pl-3 font-mono text-sm text-white outline-none focus:border-[#00C853]"
                           />
                           <span
                             title="3-digit code on the back of your card (4 digits on Amex)"
@@ -792,7 +796,7 @@ export function BuyerEscrowClient({
                     <div>
                       <label
                         htmlFor="card_email"
-                        className="block text-xs font-semibold text-slate-800"
+                        className="block text-xs font-semibold text-slate-300"
                       >
                         Email (for receipt)
                       </label>
@@ -804,43 +808,45 @@ export function BuyerEscrowClient({
                         placeholder="jane@example.com"
                         value={cardEmail}
                         onChange={(e) => setCardEmail(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+                        className="mt-1 w-full rounded-lg border border-neutral-800 bg-[#090D16] px-3 py-2.5 text-sm text-white outline-none focus:border-[#00C853]"
                       />
                     </div>
                   </div>
                 )}
               </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-60"
-              >
-                {loading ? (
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                ) : (
-                  <Lock className="h-4 w-4" />
-                )}
-                {order.status === "replacement_pending"
-                  ? `Pay Delivery Fee (${
-                      selectedPaymentMethod === "card"
-                        ? formatCurrencyAmount(
+              <div className="sticky bottom-3 z-20 pt-1">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#00C853] px-4 py-3.5 text-base font-extrabold text-black shadow-[0_0_24px_rgba(0,200,83,0.3)] transition hover:bg-[#10B981] active:scale-[0.99] disabled:opacity-60"
+                >
+                  {loading ? (
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                  ) : (
+                    <Lock className="h-4 w-4" />
+                  )}
+                  {order.status === "replacement_pending"
+                    ? `Pay Delivery Fee (${
+                        selectedPaymentMethod === "card"
+                          ? formatCurrencyAmount(
+                              cardQuote.amount,
+                              cardQuote.currency
+                            )
+                          : formatKes(activeChargeKes)
+                      }) & Reactivate`
+                    : selectedPaymentMethod === "mpesa"
+                      ? "Pay Safely with M-Pesa"
+                      : selectedPaymentMethod === "airtel_money"
+                        ? "Pay Safely with Airtel Money"
+                        : `Pay ${formatCurrencyAmount(
                             cardQuote.amount,
                             cardQuote.currency
-                          )
-                        : formatKes(activeChargeKes)
-                    }) & Reactivate`
-                  : selectedPaymentMethod === "mpesa"
-                    ? "Pay Safely with M-Pesa"
-                    : selectedPaymentMethod === "airtel_money"
-                      ? "Pay Safely with Airtel Money"
-                      : `Pay ${formatCurrencyAmount(
-                          cardQuote.amount,
-                          cardQuote.currency
-                        )} with Card`}
-              </button>
+                          )} with Card`}
+                </button>
+              </div>
 
-              <p className="text-center text-[11px] leading-relaxed text-slate-500">
+              <p className="text-center text-[11px] leading-relaxed text-slate-400">
                 Money stays in PayOnDrop escrow until your order is delivered
                 and you share your 4-digit Release PIN.
               </p>
@@ -853,12 +859,12 @@ export function BuyerEscrowClient({
             order.status === "not_received") && (
             <div className="mt-4 space-y-3">
               {(order.status === "paid_held" || order.status === "dispatched") && (
-                <div className="flex items-center justify-between rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs text-sky-900">
+                <div className="flex items-center justify-between rounded-xl border border-[#14B8A6]/40 bg-[#14B8A6]/10 px-3.5 py-2.5 text-xs text-[#14B8A6]">
                   <div className="flex items-center gap-2 font-semibold">
-                    <Clock className="h-4 w-4 text-sky-700" />
+                    <Clock className="h-4 w-4" />
                     <span>48h Delivery Window</span>
                   </div>
-                  <span className="font-mono font-bold text-sky-950">
+                  <span className="font-mono font-bold text-white">
                     {nowMs !== null
                       ? formatCountdown(
                           new Date(
@@ -873,13 +879,13 @@ export function BuyerEscrowClient({
               )}
 
               {order.status === "not_received" && (
-                <div className="rounded-xl border border-orange-200 bg-orange-50 p-3.5 text-xs text-orange-950">
+                <div className="rounded-xl border border-[#FFB300]/40 bg-[#FFB300]/10 p-3.5 text-xs text-[#FFB300]">
                   <div className="flex items-center justify-between gap-2 font-bold">
                     <span className="flex items-center gap-1.5">
-                      <Clock className="h-4 w-4 text-orange-600" />
+                      <Clock className="h-4 w-4" />
                       12h Seller Grace Period
                     </span>
-                    <span className="font-mono text-sm font-extrabold text-orange-800">
+                    <span className="font-mono text-sm font-extrabold text-white">
                       {nowMs !== null
                         ? formatCountdown(
                             order.grace_expires_at
@@ -891,7 +897,7 @@ export function BuyerEscrowClient({
                         : "--h --m --s"}
                     </span>
                   </div>
-                  <p className="mt-1.5 leading-relaxed text-orange-900">
+                  <p className="mt-1.5 leading-relaxed text-amber-200">
                     Auto-release paused. Seller has 12 hours to complete
                     delivery or you will receive an automatic refund of your
                     Item Price + Delivery Fee.
@@ -900,7 +906,7 @@ export function BuyerEscrowClient({
               )}
 
               <div
-                className={`grid gap-1 rounded-xl bg-slate-100 p-1 ${
+                className={`grid gap-1 rounded-xl border border-neutral-800 bg-black p-1 ${
                   order.status === "paid_held" || order.status === "dispatched"
                     ? "grid-cols-3"
                     : "grid-cols-2"
@@ -914,8 +920,8 @@ export function BuyerEscrowClient({
                   }}
                   className={`rounded-lg px-2 py-2 text-[11px] font-bold transition ${
                     actionTab === "delivered"
-                      ? "bg-white text-emerald-800 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-[#00C853] text-black"
+                      : "text-slate-400 hover:text-white"
                   }`}
                 >
                   Delivered (PIN)
@@ -928,11 +934,11 @@ export function BuyerEscrowClient({
                   }}
                   className={`rounded-lg px-2 py-2 text-[11px] font-bold transition ${
                     actionTab === "reject"
-                      ? "bg-white text-rose-700 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-[#FF3B30] text-white"
+                      : "text-slate-400 hover:text-white"
                   }`}
                 >
-                  Reject Order on Delivery
+                  Reject at Doorstep
                 </button>
                 {(order.status === "paid_held" ||
                   order.status === "dispatched") && (
@@ -944,8 +950,8 @@ export function BuyerEscrowClient({
                     }}
                     className={`rounded-lg px-2 py-2 text-[11px] font-bold transition ${
                       actionTab === "not_delivered"
-                        ? "bg-white text-amber-800 shadow-xs"
-                        : "text-amber-900 hover:bg-amber-50"
+                        ? "bg-[#FFB300] text-black"
+                        : "text-[#FFB300] hover:bg-[#FFB300]/10"
                     }`}
                   >
                     Order Not Delivered
@@ -956,7 +962,7 @@ export function BuyerEscrowClient({
               {actionTab === "not_delivered" &&
                 (order.status === "paid_held" ||
                   order.status === "dispatched") && (
-                  <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
+                  <div className="rounded-xl border border-[#FFB300]/40 bg-[#FFB300]/10 p-3 text-xs text-amber-200">
                     <p className="font-semibold">
                       Order {formatOrderNumber(order.short_code)}: Pauses
                       auto-release and notifies the seller with a 12-hour grace
@@ -968,7 +974,7 @@ export function BuyerEscrowClient({
                       <button
                         type="button"
                         onClick={() => setActionTab("delivered")}
-                        className="flex-1 rounded-lg border border-slate-300 bg-white py-2 text-xs font-semibold text-slate-700"
+                        className="flex-1 rounded-lg border border-neutral-800 bg-black py-2 text-xs font-semibold text-slate-300"
                       >
                         Cancel
                       </button>
@@ -976,7 +982,7 @@ export function BuyerEscrowClient({
                         type="button"
                         disabled={loading}
                         onClick={handleNotReceived}
-                        className="flex-1 rounded-lg bg-amber-600 py-2 text-xs font-bold text-white hover:bg-amber-700 disabled:opacity-60"
+                        className="flex-1 rounded-lg bg-[#FFB300] py-2 text-xs font-bold text-black hover:bg-amber-400 disabled:opacity-60"
                       >
                         {loading ? "Reporting..." : "Confirm Order Not Delivered"}
                       </button>
@@ -986,17 +992,17 @@ export function BuyerEscrowClient({
 
               {actionTab === "delivered" && (
                 <div className="space-y-3">
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                  <div className="rounded-xl border border-[#00C853]/40 bg-gradient-to-br from-[#00C853]/15 via-[#090D16] to-[#0D9488]/15 p-4">
                     <div className="flex items-start gap-2.5">
-                      <MessageSquareLock className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
+                      <MessageSquareLock className="mt-0.5 h-5 w-5 shrink-0 text-[#00C853]" />
                       <div>
-                        <p className="text-sm font-bold text-emerald-950">
-                          Payment Held Safely in Escrow
+                        <p className="text-sm font-bold text-white">
+                          4-Digit Release PIN Active
                         </p>
-                        <p className="mt-1 text-xs leading-relaxed text-emerald-900">
-                          Your <strong>one-time 4-digit Release PIN</strong> has
+                        <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                          Your <strong className="text-[#00C853]">one-time 4-digit Release PIN</strong> has
                           been sent via SMS to{" "}
-                          <span className="font-mono font-semibold">
+                          <span className="font-mono font-semibold text-white">
                             {order.buyer_phone ?? "your phone number"}
                           </span>
                           . If the order is delivered in good condition, simply
@@ -1004,8 +1010,8 @@ export function BuyerEscrowClient({
                           completed.
                         </p>
                         {testPin && (
-                          <p className="mt-2 inline-block rounded-lg border border-dashed border-amber-400 bg-amber-50 px-2.5 py-1.5 font-mono text-xs font-bold text-amber-900">
-                            DEV MODE · Simulated SMS Release PIN: {testPin}
+                          <p className="mt-2.5 inline-block rounded-lg border border-[#00C853]/50 bg-black px-3 py-1.5 font-mono text-sm font-extrabold tracking-widest text-[#00C853]">
+                            PIN: {testPin}
                           </p>
                         )}
                       </div>
@@ -1014,18 +1020,18 @@ export function BuyerEscrowClient({
 
                   {(order.status === "dispatched" ||
                     order.status === "not_received") && (
-                    <div className="rounded-xl border border-sky-200 bg-sky-50 p-3.5 text-xs text-sky-900">
-                      <div className="flex items-center gap-2 font-bold">
+                    <div className="rounded-xl border border-[#14B8A6]/40 bg-[#14B8A6]/10 p-3.5 text-xs text-slate-200">
+                      <div className="flex items-center gap-2 font-bold text-[#14B8A6]">
                         <Truck className="h-4 w-4" />
                         Order Dispatched
                       </div>
                       {order.rider_phone && (
                         <p className="mt-1 flex items-center gap-1.5">
-                          <Phone className="h-3.5 w-3.5" />
-                          Delivery Contact:{" "}
+                          <Phone className="h-3.5 w-3.5 text-slate-400" />
+                          Courier / Delivery Contact:{" "}
                           <a
                             href={`tel:+${order.rider_phone}`}
-                            className="font-mono font-bold underline"
+                            className="font-mono font-bold text-white underline"
                           >
                             +{order.rider_phone}
                           </a>
@@ -1035,7 +1041,7 @@ export function BuyerEscrowClient({
                         type="button"
                         disabled={loading}
                         onClick={handleConfirmDelivery}
-                        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-60"
+                        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#00C853] px-4 py-3 text-sm font-extrabold text-black shadow-xs hover:bg-[#10B981] disabled:opacity-60"
                       >
                         {loading ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -1052,20 +1058,20 @@ export function BuyerEscrowClient({
               {actionTab === "reject" && (
                 <form
                   onSubmit={handleRejectAtGate}
-                  className="space-y-3 rounded-xl border border-rose-200 bg-rose-50/70 p-4"
+                  className="space-y-3 rounded-xl border border-[#FF3B30]/40 bg-[#FF3B30]/10 p-4"
                 >
                   <div>
-                    <p className="text-sm font-bold text-rose-950">
-                      Reject Order on Delivery ({formatOrderNumber(order.short_code)})
+                    <p className="text-sm font-bold text-[#FF3B30]">
+                      Reject Order at Doorstep ({formatOrderNumber(order.short_code)})
                     </p>
-                    <p className="mt-1 text-xs leading-relaxed text-rose-800">
+                    <p className="mt-1 text-xs leading-relaxed text-slate-300">
                       Tell us why you are rejecting this order before your refund
                       of{" "}
-                      <span className="font-semibold">
+                      <span className="font-mono font-semibold text-white">
                         {formatKes(order.item_price)}
                       </span>{" "}
                       is processed (delivery fee of{" "}
-                      <span className="font-semibold">
+                      <span className="font-mono font-semibold text-white">
                         {formatKes(order.delivery_fee)}
                       </span>{" "}
                       and 0.8% protection fee are non-refundable).
@@ -1073,14 +1079,14 @@ export function BuyerEscrowClient({
                   </div>
 
                   <div className="space-y-1.5">
-                    <p className="text-xs font-semibold text-rose-900">
+                    <p className="text-xs font-semibold text-slate-200">
                       What would you like to do?
                     </p>
                     <label
                       className={`flex cursor-pointer items-start gap-2 rounded-xl border p-2.5 text-xs transition ${
                         rejectionOption === "refund_only"
-                          ? "border-rose-500 bg-white ring-1 ring-rose-300"
-                          : "border-rose-200 bg-white/60"
+                          ? "border-[#FF3B30] bg-black ring-1 ring-[#FF3B30]/40"
+                          : "border-neutral-800 bg-black/60"
                       }`}
                     >
                       <input
@@ -1088,13 +1094,13 @@ export function BuyerEscrowClient({
                         name="rejection_option"
                         checked={rejectionOption === "refund_only"}
                         onChange={() => setRejectionOption("refund_only")}
-                        className="mt-0.5 accent-rose-600"
+                        className="mt-0.5 accent-[#FF3B30]"
                       />
                       <span>
-                        <strong className="block text-rose-950">
+                        <strong className="block text-white">
                           Reject completely &amp; wait for refund
                         </strong>
-                        <span className="text-[11px] text-slate-600">
+                        <span className="text-[11px] text-slate-400">
                           Return the rejected order; 100% of Item Price (
                           {formatKes(order.item_price)}) is refunded to your
                           original payment method.
@@ -1104,8 +1110,8 @@ export function BuyerEscrowClient({
                     <label
                       className={`flex cursor-pointer items-start gap-2 rounded-xl border p-2.5 text-xs transition ${
                         rejectionOption === "request_replacement"
-                          ? "border-rose-500 bg-white ring-1 ring-rose-300"
-                          : "border-rose-200 bg-white/60"
+                          ? "border-[#FF3B30] bg-black ring-1 ring-[#FF3B30]/40"
+                          : "border-neutral-800 bg-black/60"
                       }`}
                     >
                       <input
@@ -1115,13 +1121,13 @@ export function BuyerEscrowClient({
                         onChange={() =>
                           setRejectionOption("request_replacement")
                         }
-                        className="mt-0.5 accent-rose-600"
+                        className="mt-0.5 accent-[#FF3B30]"
                       />
                       <span>
-                        <strong className="block text-rose-950">
+                        <strong className="block text-white">
                           Return order &amp; request another item
                         </strong>
-                        <span className="text-[11px] text-slate-600">
+                        <span className="text-[11px] text-slate-400">
                           Return the rejected order; seller is notified to send
                           a replacement link (new delivery fee + 0.8% protection
                           fee apply).
@@ -1143,8 +1149,8 @@ export function BuyerEscrowClient({
                         onClick={() => setRejectionReason(preset)}
                         className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
                           rejectionReason === preset
-                            ? "border-rose-600 bg-rose-600 text-white"
-                            : "border-rose-200 bg-white text-rose-800 hover:bg-rose-100"
+                            ? "border-[#FF3B30] bg-[#FF3B30] text-white"
+                            : "border-neutral-800 bg-black text-slate-300 hover:border-neutral-700"
                         }`}
                       >
                         {preset}
@@ -1155,9 +1161,9 @@ export function BuyerEscrowClient({
                   <div>
                     <label
                       htmlFor="rejection_reason"
-                      className="block text-xs font-semibold text-rose-900"
+                      className="block text-xs font-semibold text-slate-200"
                     >
-                      Reason for Rejection <span className="text-rose-600">*</span>
+                      Reason for Rejection <span className="text-[#FF3B30]">*</span>
                     </label>
                     <textarea
                       id="rejection_reason"
@@ -1167,14 +1173,14 @@ export function BuyerEscrowClient({
                       placeholder="Describe the issue with the delivered item..."
                       value={rejectionReason}
                       onChange={(e) => setRejectionReason(e.target.value)}
-                      className="mt-1.5 w-full rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20"
+                      className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3 py-2 text-xs text-white outline-none focus:border-[#FF3B30]"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-rose-700 disabled:opacity-60"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF3B30] px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-rose-600 disabled:opacity-60"
                   >
                     {loading ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -1189,12 +1195,12 @@ export function BuyerEscrowClient({
           )}
 
           {order.status === "completed" && (
-            <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+            <div className="mt-4 rounded-xl border border-[#00C853]/40 bg-[#00C853]/10 p-4 text-sm text-[#00C853]">
               <div className="flex items-center gap-2 font-bold">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                <CheckCircle2 className="h-4 w-4" />
                 Delivery Confirmed
               </div>
-              <p className="mt-1 text-xs text-emerald-800">
+              <p className="mt-1 text-xs text-slate-200">
                 Funds ({formatKes(sellerPayoutKes)}) have been credited
                 to the seller&apos;s PayOnDrop wallet.
               </p>
@@ -1202,14 +1208,14 @@ export function BuyerEscrowClient({
           )}
 
           {order.status === "rejected" && (
-            <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+            <div className="mt-4 rounded-xl border border-[#FF3B30]/40 bg-[#FF3B30]/10 p-4 text-sm text-[#FF3B30]">
               <div className="flex items-center gap-2 font-bold">
-                <AlertOctagon className="h-4 w-4 text-rose-600" />
-                Order Rejected at Gate
+                <AlertOctagon className="h-4 w-4" />
+                Order Rejected on Delivery
               </div>
-              <p className="mt-1 text-xs text-rose-800">
+              <p className="mt-1 text-xs text-slate-200">
                 Order{" "}
-                <strong className="font-mono">
+                <strong className="font-mono text-white">
                   {formatOrderNumber(order.short_code)}
                 </strong>{" "}
                 has been marked as rejected. Your refund of{" "}
@@ -1221,8 +1227,8 @@ export function BuyerEscrowClient({
                 .
               </p>
               {order.rejection_reason && (
-                <p className="mt-2 rounded-lg bg-white/80 px-2.5 py-1.5 text-xs text-rose-900 ring-1 ring-rose-200">
-                  <span className="font-semibold">Reason:</span>{" "}
+                <p className="mt-2 rounded-lg border border-neutral-800 bg-black px-2.5 py-1.5 text-xs text-slate-200">
+                  <span className="font-semibold text-[#FF3B30]">Reason:</span>{" "}
                   {order.rejection_reason}
                 </p>
               )}
@@ -1230,14 +1236,14 @@ export function BuyerEscrowClient({
           )}
 
           {order.status === "refunded" && (
-            <div className="mt-4 rounded-xl border border-purple-200 bg-purple-50 p-4 text-sm text-purple-900">
+            <div className="mt-4 rounded-xl border border-[#14B8A6]/40 bg-[#14B8A6]/10 p-4 text-sm text-[#14B8A6]">
               <div className="flex items-center gap-2 font-bold">
-                <CheckCircle2 className="h-4 w-4 text-purple-600" />
+                <CheckCircle2 className="h-4 w-4" />
                 Escrow Refunded
               </div>
-              <p className="mt-1 text-xs text-purple-800">
+              <p className="mt-1 text-xs text-slate-200">
                 Order{" "}
-                <strong className="font-mono">
+                <strong className="font-mono text-white">
                   {formatOrderNumber(order.short_code)}
                 </strong>{" "}
                 refund: Item Price ({formatKes(order.item_price)}) + Delivery
@@ -1250,18 +1256,18 @@ export function BuyerEscrowClient({
               </p>
             </div>
           )}
-          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[11px] text-slate-600">
+          <div className="mt-4 rounded-xl border border-neutral-800 bg-black/70 px-3 py-2.5 text-[11px] text-slate-400">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span>
                 Order No:{" "}
-                <strong className="font-mono text-slate-900">
+                <strong className="font-mono text-white">
                   {formatOrderNumber(order.short_code)}
                 </strong>
               </span>
               {order.payment_reference && (
                 <span>
                   Ref:{" "}
-                  <strong className="font-mono text-slate-900">
+                  <strong className="font-mono text-white">
                     {order.payment_reference}
                   </strong>{" "}
                   ({(order.payment_method ?? "mpesa").toUpperCase()}
@@ -1289,12 +1295,12 @@ export function BuyerEscrowClient({
           </div>
         </section>
 
-        <p className="pt-2 text-center text-[11px] text-slate-500">
+        <p className="pt-2 text-center text-[11px] text-slate-400">
           Protected by PayOnDrop Escrow ·{" "}
           <Link
             href="/terms"
             target="_blank"
-            className="font-semibold text-emerald-700 hover:underline"
+            className="font-semibold text-[#00C853] hover:underline"
           >
             Terms of Service
           </Link>{" "}
@@ -1302,7 +1308,7 @@ export function BuyerEscrowClient({
           <Link
             href="/privacy"
             target="_blank"
-            className="font-semibold text-emerald-700 hover:underline"
+            className="font-semibold text-[#00C853] hover:underline"
           >
             Privacy Policy
           </Link>

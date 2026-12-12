@@ -4,13 +4,15 @@ import { useState } from "react";
 import {
   AlertOctagon,
   CheckCircle2,
+  Delete,
   KeyRound,
   Loader2,
   Phone,
-  ShieldCheck,
   Truck,
 } from "lucide-react";
+import { PayOnDropMark } from "@/components/PayOnDropLogo";
 import { StatusBadge } from "@/components/StatusBadge";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { formatKes, formatOrderNumber, normalizeKenyanPhone } from "@/lib/escrow";
 import type { Order } from "@/lib/types";
 
@@ -39,6 +41,16 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
 
   const attemptsUsed = order.pin_attempts ?? 0;
   const isLocked = attemptsUsed >= 3;
+
+  function appendDigit(digit: string) {
+    if (isLocked || loading) return;
+    setPin((prev) => (prev.length < 4 ? `${prev}${digit}` : prev));
+  }
+
+  function backspacePin() {
+    if (isLocked || loading) return;
+    setPin((prev) => prev.slice(0, -1));
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -112,36 +124,38 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
   }
 
   return (
-    <div className="min-h-dvh bg-slate-50 pb-10">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div className="min-h-screen bg-black text-white pb-10">
+      <header className="sticky top-0 z-20 border-b border-neutral-900 bg-black/95 backdrop-blur">
         <div className="mx-auto flex max-w-md items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-600 text-white">
-              <ShieldCheck className="h-4 w-4" />
-            </span>
+          <div className="flex items-center gap-2.5">
+            <PayOnDropMark className="h-8 w-8" />
             <div>
-              <span className="block text-sm font-bold leading-none text-slate-900">
-                PayOnDrop Delivery
+              <span className="block text-sm font-extrabold leading-none">
+                <span className="text-white">Pay</span>
+                <span className="text-[#00C853]">OnDrop</span>
               </span>
-              <span className="text-[11px] text-slate-500">
-                Delivery PIN Verification
+              <span className="text-[11px] text-slate-400">
+                Handover PIN Verification
               </span>
             </div>
           </div>
-          <span className="rounded-lg bg-slate-100 px-2 py-1 font-mono text-xs font-bold text-slate-700">
-            {formatOrderNumber(order.short_code)}
-          </span>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <span className="rounded-lg border border-neutral-800 bg-[#090D16] px-2.5 py-1 font-mono text-xs font-bold text-[#00C853]">
+              {formatOrderNumber(order.short_code)}
+            </span>
+          </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-md space-y-4 px-4 pt-5">
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <section className="rounded-2xl border border-teal-950/60 bg-[#090D16] p-4">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">
-                Delivery Order
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#00C853]">
+                Delivery Handover
               </p>
-              <h1 className="mt-0.5 text-lg font-bold leading-snug text-slate-900">
+              <h1 className="mt-0.5 text-lg font-bold leading-snug text-white">
                 {order.item_name}
               </h1>
             </div>
@@ -149,16 +163,16 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
           </div>
 
           {(order.status === "dispatched" || order.status === "not_received") && (
-            <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
+            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               <div>
                 <label
                   htmlFor="rider-phone"
-                  className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+                  className="block text-xs font-semibold uppercase tracking-wide text-slate-400"
                 >
-                  Delivery Contact Phone Number
+                  Courier / Delivery Contact Phone
                 </label>
                 <div className="relative mt-1.5">
-                  <Phone className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Phone className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
                     id="rider-phone"
                     type="tel"
@@ -167,53 +181,115 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
                     placeholder="0712 345 678"
                     value={riderPhone}
                     onChange={(e) => setRiderPhone(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white py-3 pr-3.5 pl-9 text-base text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:bg-slate-100"
+                    className="w-full rounded-xl border border-neutral-800 bg-black py-3 pr-3.5 pl-10 font-mono text-base text-white outline-none focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20 disabled:opacity-50"
                   />
                 </div>
               </div>
 
               <div>
-                <label
-                  htmlFor="release-pin"
-                  className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
-                >
-                  4-Digit Buyer Release PIN
-                </label>
-                <div className="relative mt-1.5">
-                  <KeyRound className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    id="release-pin"
-                    type="text"
-                    inputMode="numeric"
-                    pattern="\d{4}"
-                    maxLength={4}
-                    required
-                    disabled={isLocked || loading}
-                    placeholder="••••"
-                    value={pin}
-                    onChange={(e) =>
-                      setPin(e.target.value.replace(/\D/g, "").slice(0, 4))
-                    }
-                    className="w-full rounded-xl border border-slate-300 bg-white py-3 pr-3.5 pl-9 text-center font-mono text-2xl font-bold tracking-[0.5em] text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:bg-slate-100"
-                  />
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="release-pin"
+                    className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400"
+                  >
+                    <KeyRound className="h-3.5 w-3.5 text-[#00C853]" />
+                    4-Digit Buyer Release PIN
+                  </label>
+                  <span className="text-[11px] font-semibold text-[#FFB300]">
+                    {Math.max(0, 3 - attemptsUsed)} of 3 tries left
+                  </span>
                 </div>
-                <p className="mt-1.5 text-[11px] text-slate-500">
-                  Ask the buyer for their 4-digit SMS Release PIN after they
-                  inspect the item. ({Math.max(0, 3 - attemptsUsed)} of 3
-                  attempts left)
-                </p>
+
+                {/* Sunlight-readable 4-box PIN display */}
+                <div className="mt-2 grid grid-cols-4 gap-2.5">
+                  {[0, 1, 2, 3].map((slot) => {
+                    const char = pin[slot] ?? "";
+                    const isActive = pin.length === slot && !isLocked;
+                    return (
+                      <div
+                        key={slot}
+                        className={`flex h-14 items-center justify-center rounded-xl border-2 bg-black font-mono text-3xl font-extrabold transition ${
+                          char
+                            ? "border-[#00C853] text-[#00C853] shadow-[0_0_16px_rgba(0,200,83,0.2)]"
+                            : isActive
+                              ? "border-[#14B8A6] text-slate-500"
+                              : "border-neutral-800 text-slate-600"
+                        }`}
+                      >
+                        {char || "•"}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Accessible keyboard input fallback */}
+                <input
+                  id="release-pin"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="\d{4}"
+                  maxLength={4}
+                  required
+                  disabled={isLocked || loading}
+                  placeholder="Or type 4-digit PIN"
+                  value={pin}
+                  onChange={(e) =>
+                    setPin(e.target.value.replace(/\D/g, "").slice(0, 4))
+                  }
+                  className="mt-2.5 w-full rounded-xl border border-neutral-800 bg-black py-2.5 text-center font-mono text-sm font-bold tracking-[0.35em] text-white outline-none focus:border-[#00C853] disabled:opacity-50"
+                />
+
+                {/* Large, sunlight-readable on-screen numeric keypad */}
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((digit) => (
+                    <button
+                      key={digit}
+                      type="button"
+                      disabled={isLocked || loading}
+                      onClick={() => appendDigit(digit)}
+                      className="h-12 rounded-xl border border-neutral-800 bg-black font-mono text-xl font-extrabold text-white transition hover:border-[#00C853] hover:text-[#00C853] active:scale-95 disabled:opacity-40"
+                    >
+                      {digit}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    disabled={isLocked || loading || pin.length === 0}
+                    onClick={() => setPin("")}
+                    className="h-12 rounded-xl border border-neutral-800 bg-black text-xs font-bold uppercase tracking-wide text-slate-400 transition hover:text-white active:scale-95 disabled:opacity-40"
+                  >
+                    Clear
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isLocked || loading}
+                    onClick={() => appendDigit("0")}
+                    className="h-12 rounded-xl border border-neutral-800 bg-black font-mono text-xl font-extrabold text-white transition hover:border-[#00C853] hover:text-[#00C853] active:scale-95 disabled:opacity-40"
+                  >
+                    0
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isLocked || loading || pin.length === 0}
+                    onClick={backspacePin}
+                    aria-label="Backspace PIN digit"
+                    className="flex h-12 items-center justify-center rounded-xl border border-neutral-800 bg-black text-slate-300 transition hover:border-[#FF3B30] hover:text-[#FF3B30] active:scale-95 disabled:opacity-40"
+                  >
+                    <Delete className="h-5 w-5" />
+                  </button>
+                </div>
               </div>
 
               {error && (
-                <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                <p className="rounded-xl border border-[#FF3B30]/40 bg-[#FF3B30]/10 px-3 py-2 text-xs font-medium text-[#FF3B30]">
                   {error}
                 </p>
               )}
 
               <button
                 type="submit"
-                disabled={loading || isLocked}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60"
+                disabled={loading || isLocked || pin.length !== 4}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#00C853] px-4 py-3.5 text-base font-extrabold text-black shadow-[0_0_20px_rgba(0,200,83,0.25)] transition hover:bg-[#10B981] disabled:opacity-50"
               >
                 {loading ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
@@ -222,20 +298,20 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
                 )}
                 {isLocked
                   ? "Verification Locked (Max Attempts)"
-                  : "Verify PIN & Complete Delivery"}
+                  : "Verify PIN & Release Funds"}
               </button>
             </form>
           )}
 
           {order.status === "completed" && (
-            <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+            <div className="mt-4 rounded-xl border border-[#00C853]/40 bg-[#00C853]/10 p-4 text-sm text-[#00C853]">
               <div className="flex items-center gap-2 font-bold">
-                <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                <CheckCircle2 className="h-5 w-5" />
                 Delivery Verified &amp; Completed
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-emerald-800">
+              <p className="mt-1 text-xs leading-relaxed text-slate-200">
                 Seller payout of{" "}
-                <span className="font-semibold">
+                <span className="font-mono font-bold text-[#00C853]">
                   {formatKes(
                     Number(order.item_price) + Number(order.delivery_fee)
                   )}
@@ -243,7 +319,7 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
                 has been triggered. Thank you for delivering with PayOnDrop!
               </p>
               {payoutRef && (
-                <p className="mt-2 font-mono text-[11px] text-emerald-700">
+                <p className="mt-2 font-mono text-[11px] text-[#14B8A6]">
                   Payout Ref: {payoutRef}
                 </p>
               )}
@@ -253,12 +329,12 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
           {(order.status === "requested" ||
             order.status === "link_sent" ||
             order.status === "paid_held") && (
-            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+            <div className="mt-4 rounded-xl border border-[#FFB300]/40 bg-[#FFB300]/10 p-4 text-xs text-[#FFB300]">
               <div className="flex items-center gap-2 font-bold">
-                <Truck className="h-4 w-4 text-amber-700" />
+                <Truck className="h-4 w-4" />
                 Order Not Dispatched Yet
               </div>
-              <p className="mt-1 leading-relaxed">
+              <p className="mt-1 leading-relaxed text-slate-300">
                 Ask the seller to mark this order as dispatched in their
                 dashboard before verifying the buyer&apos;s Release PIN.
               </p>
@@ -266,13 +342,13 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
           )}
 
           {order.status === "rejected" && (
-            <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900">
+            <div className="mt-4 rounded-xl border border-[#FF3B30]/40 bg-[#FF3B30]/10 p-4 text-xs text-[#FF3B30]">
               <div className="flex items-center gap-2 font-bold">
-                <AlertOctagon className="h-4 w-4 text-rose-600" />
-                Order Rejected at Gate
+                <AlertOctagon className="h-4 w-4" />
+                Order Rejected on Delivery
               </div>
-              <p className="mt-1 leading-relaxed">
-                The buyer rejected this item. Return the package to the seller.
+              <p className="mt-1 leading-relaxed text-slate-300">
+                The buyer rejected this order. Return the package to the seller.
               </p>
             </div>
           )}

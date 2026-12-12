@@ -100,27 +100,27 @@ export function DispatchRiderModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="dispatch-modal-title"
     >
-      <div className="w-full max-w-md rounded-t-3xl bg-white p-5 shadow-xl sm:rounded-2xl sm:p-6">
+      <div className="w-full max-w-md rounded-t-3xl border border-teal-950/60 bg-[#090D16] p-5 shadow-2xl sm:rounded-2xl sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFB300]/15 text-[#FFB300]">
               <Truck className="h-5 w-5" />
             </span>
             <div>
               <h3
                 id="dispatch-modal-title"
-                className="text-base font-bold text-slate-900"
+                className="text-base font-bold text-white"
               >
                 Dispatch Order
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-400">
                 Order{" "}
-                <span className="font-mono font-semibold text-slate-700">
+                <span className="font-mono font-semibold text-slate-200">
                   {formatOrderNumber(order.short_code)}
                 </span>{" "}
                 &middot;{" "}
@@ -135,23 +135,23 @@ export function DispatchRiderModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-neutral-800 hover:text-white"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="mt-4 space-y-1 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
-          <p className="font-semibold text-slate-900">{order.item_name}</p>
+        <div className="mt-4 space-y-1 rounded-xl border border-neutral-800 bg-black p-3 text-xs text-slate-300">
+          <p className="font-semibold text-white">{order.item_name}</p>
           {order.buyer_phone && (
-            <p className="text-slate-600">
-              Buyer Phone: <span className="font-mono">{order.buyer_phone}</span>
+            <p className="text-slate-400">
+              Buyer Phone: <span className="font-mono text-slate-200">{order.buyer_phone}</span>
             </p>
           )}
           {order.buyer_email && (
-            <p className="text-slate-600">
-              Buyer Email: <span className="font-mono">{order.buyer_email}</span>
+            <p className="text-slate-400">
+              Buyer Email: <span className="font-mono text-slate-200">{order.buyer_email}</span>
             </p>
           )}
         </div>
@@ -160,7 +160,7 @@ export function DispatchRiderModal({
           <div>
             <label
               htmlFor="dispatch_buyer_email"
-              className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+              className="block text-xs font-semibold uppercase tracking-wide text-slate-400"
             >
               Buyer Email (for 48h Dispatch &amp; Grace Alerts)
             </label>
@@ -170,9 +170,9 @@ export function DispatchRiderModal({
               placeholder="buyer@example.com"
               value={buyerEmail}
               onChange={(e) => setBuyerEmail(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
             />
-            <p className="mt-1 text-[11px] text-slate-500">
+            <p className="mt-1 text-[11px] text-slate-400">
               Buyer receives an email + SMS when dispatched with the 48-hour
               delivery timer link.
             </p>
@@ -180,9 +180,9 @@ export function DispatchRiderModal({
           <div>
             <label
               htmlFor="rider_phone"
-              className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+              className="block text-xs font-semibold uppercase tracking-wide text-slate-400"
             >
-              Delivery Contact Phone Number
+              Courier / Delivery Contact Phone
             </label>
             <input
               id="rider_phone"
@@ -193,16 +193,16 @@ export function DispatchRiderModal({
               placeholder="254712345678"
               value={riderPhone}
               onChange={(e) => setRiderPhone(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 font-mono text-sm text-white outline-none transition focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
             />
-            <p className="mt-1 text-[11px] text-slate-500">
-              Format: 2547XXXXXXXX (or 07XXXXXXXX — auto-formatted). The
-              seller&apos;s chosen delivery contact receives the PIN link.
+            <p className="mt-1 text-[11px] text-slate-400">
+              Format: 2547XXXXXXXX (or 07XXXXXXXX — auto-formatted). Your
+              Rider, Courier, Postal, Matatu parcel, or Handover contact receives the PIN link.
             </p>
           </div>
 
           {error && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+            <div className="rounded-xl border border-[#FF3B30]/40 bg-[#FF3B30]/10 px-3.5 py-2.5 text-xs font-medium text-[#FF3B30]">
               {error}
             </div>
           )}
@@ -211,17 +211,17 @@ export function DispatchRiderModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="flex-1 rounded-xl border border-neutral-800 bg-black px-4 py-2.5 text-sm font-semibold text-slate-300 hover:bg-neutral-900"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-60"
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#00C853] px-4 py-2.5 text-sm font-bold text-black shadow-sm hover:bg-[#10B981] disabled:opacity-60"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              Confirm Order Dispatch
+              Confirm Dispatch
             </button>
           </div>
         </form>

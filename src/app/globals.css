@@ -2,13 +2,112 @@
 
 @layer base {
   html {
+    color-scheme: dark;
     -webkit-tap-highlight-color: transparent;
   }
 
+  html.light {
+    color-scheme: light;
+  }
+
   body {
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #000000;
+    color: #ffffff;
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
       "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
+
+  html.light body {
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+}
+
+/* Light-mode surface & text overrides when phone user toggles Light Mode */
+html.light .bg-black {
+  background-color: #f8fafc !important;
+}
+
+html.light .bg-black\/95,
+html.light .bg-black\/90,
+html.light .bg-black\/80,
+html.light .bg-black\/70,
+html.light .bg-black\/60 {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+}
+
+html.light .bg-neutral-900 {
+  background-color: #f1f5f9 !important;
+}
+
+html.light .bg-neutral-800 {
+  background-color: #e2e8f0 !important;
+}
+
+html.light .bg-\[\#090D16\] {
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+html.light .text-white {
+  color: #0f172a !important;
+}
+
+html.light .bg-\[\#FF3B30\].text-white,
+html.light .bg-\[\#FF3B30\] .text-white {
+  color: #ffffff !important;
+}
+
+html.light .text-slate-200,
+html.light .text-slate-300 {
+  color: #334155 !important;
+}
+
+html.light .text-slate-400 {
+  color: #64748b !important;
+}
+
+html.light .border-neutral-900,
+html.light .border-neutral-800,
+html.light .border-teal-950\/60 {
+  border-color: #e2e8f0 !important;
+}
+
+html.light .divide-neutral-800 > :not(:last-child),
+html.light .divide-neutral-800\/80 > :not(:last-child) {
+  border-color: #e2e8f0 !important;
+}
+
+/* Scoped AMOLED dark-mode overrides for Admin Dashboard cards & tables */
+html.dark .amoled-admin .bg-white {
+  background-color: #090d16 !important;
+}
+
+html.dark .amoled-admin .bg-slate-50,
+html.dark .amoled-admin .bg-slate-100 {
+  background-color: #000000 !important;
+}
+
+html.dark .amoled-admin .text-slate-900,
+html.dark .amoled-admin .text-slate-800 {
+  color: #ffffff !important;
+}
+
+html.dark .amoled-admin .text-slate-700,
+html.dark .amoled-admin .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .amoled-admin .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+html.dark .amoled-admin .border-slate-200,
+html.dark .amoled-admin .border-emerald-200,
+html.dark .amoled-admin .ring-slate-200 {
+  border-color: #1e293b !important;
+}
+
+html.dark .amoled-admin .divide-slate-100 > :not(:last-child) {
+  border-color: #1e293b !important;
 }

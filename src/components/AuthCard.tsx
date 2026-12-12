@@ -200,18 +200,18 @@ export function AuthCard({
   const isBusy = loading || oauthLoading !== null;
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-700">
+    <div className="rounded-2xl border border-teal-950/60 bg-[#090D16] p-6">
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#00C853]">
         <Lock className="h-3.5 w-3.5" />
         {portalLabel}
       </div>
-      <h1 className="mt-1 text-xl font-bold text-slate-900">
+      <h1 className="mt-1 text-xl font-bold text-white">
         {mode === "signin" ? signInTitle : signUpTitle}
       </h1>
-      <p className="mt-1 text-sm text-slate-600">{subtitle}</p>
+      <p className="mt-1 text-sm text-slate-400">{subtitle}</p>
 
       {!isConfigured && (
-        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+        <div className="mt-4 rounded-xl border border-[#FFB300]/40 bg-[#FFB300]/10 p-3 text-xs text-[#FFB300]">
           <strong>Setup needed:</strong> Copy{" "}
           <code className="font-mono">.env.example</code> to{" "}
           <code className="font-mono">.env.local</code> and add your Supabase
@@ -219,7 +219,7 @@ export function AuthCard({
         </div>
       )}
 
-      <div className="mt-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+      <div className="mt-5 grid grid-cols-2 rounded-xl border border-neutral-800 bg-black p-1">
         <button
           type="button"
           onClick={() => {
@@ -229,8 +229,8 @@ export function AuthCard({
           }}
           className={`rounded-lg py-2 text-sm font-semibold transition ${
             mode === "signin"
-              ? "bg-white text-slate-900 shadow-xs"
-              : "text-slate-600 hover:text-slate-900"
+              ? "bg-[#00C853] text-black font-bold"
+              : "text-slate-400 hover:text-white"
           }`}
         >
           Sign In
@@ -244,8 +244,8 @@ export function AuthCard({
           }}
           className={`rounded-lg py-2 text-sm font-semibold transition ${
             mode === "signup"
-              ? "bg-white text-slate-900 shadow-xs"
-              : "text-slate-600 hover:text-slate-900"
+              ? "bg-[#00C853] text-black font-bold"
+              : "text-slate-400 hover:text-white"
           }`}
         >
           Sign Up
@@ -258,7 +258,7 @@ export function AuthCard({
           type="button"
           disabled={isBusy}
           onClick={() => handleOAuth("google")}
-          className="flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 disabled:opacity-60"
+          className="flex items-center justify-center gap-2 rounded-xl border border-neutral-800 bg-black px-3 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-neutral-700 hover:text-white disabled:opacity-60"
         >
           {oauthLoading === "google" ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -289,7 +289,7 @@ export function AuthCard({
           type="button"
           disabled={isBusy}
           onClick={() => handleOAuth("facebook")}
-          className="flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 disabled:opacity-60"
+          className="flex items-center justify-center gap-2 rounded-xl border border-neutral-800 bg-black px-3 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-neutral-700 hover:text-white disabled:opacity-60"
         >
           {oauthLoading === "facebook" ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -305,10 +305,10 @@ export function AuthCard({
         </button>
       </div>
 
-      <div className="my-4 flex items-center gap-3 text-[11px] font-medium uppercase tracking-wider text-slate-400">
-        <span className="h-px flex-1 bg-slate-200" />
+      <div className="my-4 flex items-center gap-3 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+        <span className="h-px flex-1 bg-neutral-800" />
         or with email
-        <span className="h-px flex-1 bg-slate-200" />
+        <span className="h-px flex-1 bg-neutral-800" />
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -317,7 +317,7 @@ export function AuthCard({
             <div>
               <label
                 htmlFor="auth-first-name"
-                className="block text-sm font-medium text-slate-700"
+                className="block text-sm font-medium text-slate-300"
               >
                 First Name
               </label>
@@ -329,13 +329,13 @@ export function AuthCard({
                 placeholder="Jane"
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
               />
             </div>
             <div>
               <label
                 htmlFor="auth-last-name"
-                className="block text-sm font-medium text-slate-700"
+                className="block text-sm font-medium text-slate-300"
               >
                 Last Name
               </label>
@@ -347,7 +347,7 @@ export function AuthCard({
                 placeholder="Kamau"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
               />
             </div>
           </div>
@@ -356,7 +356,7 @@ export function AuthCard({
         <div>
           <label
             htmlFor="auth-email"
-            className="block text-sm font-medium text-slate-700"
+            className="block text-sm font-medium text-slate-300"
           >
             Email address
           </label>
@@ -368,7 +368,7 @@ export function AuthCard({
             placeholder={emailPlaceholder}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
           />
         </div>
 
@@ -376,7 +376,7 @@ export function AuthCard({
           <div>
             <label
               htmlFor="auth-phone"
-              className="block text-sm font-medium text-slate-700"
+              className="block text-sm font-medium text-slate-300"
             >
               Phone Number
             </label>
@@ -388,7 +388,7 @@ export function AuthCard({
               placeholder="0712 345 678"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 font-mono text-sm text-white outline-none transition focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
             />
           </div>
         )}
@@ -396,7 +396,7 @@ export function AuthCard({
         <div>
           <label
             htmlFor="auth-password"
-            className="block text-sm font-medium text-slate-700"
+            className="block text-sm font-medium text-slate-300"
           >
             Password
           </label>
@@ -411,7 +411,7 @@ export function AuthCard({
             placeholder="Minimum 6 characters"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+            className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
           />
         </div>
 
@@ -419,7 +419,7 @@ export function AuthCard({
           <div>
             <label
               htmlFor="auth-confirm-password"
-              className="block text-sm font-medium text-slate-700"
+              className="block text-sm font-medium text-slate-300"
             >
               Confirm password
             </label>
@@ -432,19 +432,19 @@ export function AuthCard({
               placeholder="Re-enter your password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
             />
           </div>
         )}
 
         {error && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+          <div className="rounded-xl border border-[#FF3B30]/40 bg-[#FF3B30]/10 px-3.5 py-2.5 text-sm text-[#FF3B30]">
             {error}
           </div>
         )}
 
         {message && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800">
+          <div className="rounded-xl border border-[#00C853]/40 bg-[#00C853]/10 px-3.5 py-2.5 text-sm text-[#00C853]">
             {message}
           </div>
         )}
@@ -452,7 +452,7 @@ export function AuthCard({
         <button
           type="submit"
           disabled={isBusy}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#00C853] px-4 py-3 text-sm font-extrabold text-black shadow-sm transition hover:bg-[#10B981] disabled:opacity-60"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
           {mode === "signin" ? signInButtonLabel : signUpButtonLabel}
@@ -463,7 +463,7 @@ export function AuthCard({
             type="button"
             disabled={isBusy}
             onClick={handleMagicLink}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-neutral-800 bg-black px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-neutral-700 hover:text-white disabled:opacity-60"
           >
             Email me a magic link instead
           </button>

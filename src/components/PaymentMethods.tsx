@@ -151,7 +151,7 @@ export function PaymentMethods({
 }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
         {onSelectMethod ? "Select payment option" : "Payment options"}
       </p>
       <div
@@ -164,18 +164,18 @@ export function PaymentMethods({
             : method.key === "mpesa";
           const baseClass = `flex items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition ${
             isSelected
-              ? "border-emerald-400 bg-white ring-1 ring-emerald-200"
-              : "border-slate-200 bg-white hover:border-slate-300"
+              ? "border-[#00C853] bg-[#090D16] ring-1 ring-[#00C853]/30"
+              : "border-neutral-800 bg-[#090D16] hover:border-teal-900"
           }`;
 
           const inner = (
             <>
               <BrandIcon />
               <span className="min-w-0">
-                <span className="block truncate text-xs font-bold text-slate-900">
+                <span className="block truncate text-xs font-bold text-white">
                   {method.label}
                 </span>
-                <span className="block truncate text-[10px] text-slate-500">
+                <span className="block truncate text-[10px] text-slate-400">
                   {method.hint}
                 </span>
               </span>

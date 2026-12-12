@@ -307,18 +307,18 @@ export function CreateEscrowForm({
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+    <section className="rounded-2xl border border-teal-950/60 bg-[#090D16] p-4 sm:p-5">
       <div id="create-escrow-form" className="flex items-center gap-2">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#00C853]/15 text-[#00C853]">
           <PlusCircle className="h-4 w-4" />
         </span>
         <div>
-          <h2 className="text-base font-bold text-slate-900">
-            Create Escrow Link
+          <h2 className="text-base font-bold text-white">
+            Create Payment Link
           </h2>
-          <p className="text-xs text-slate-500">
-            Generate a pay-on-delivery link to share on any social platform or
-            chat.
+          <p className="text-xs text-slate-400">
+            Generate a pay-on-delivery link to share on WhatsApp, Instagram,
+            or any chat.
           </p>
         </div>
       </div>
@@ -343,7 +343,7 @@ export function CreateEscrowForm({
       )}
 
       {/* Single Item vs Multiple Items Tabs */}
-      <div className="mt-4 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+      <div className="mt-4 grid grid-cols-2 rounded-xl border border-neutral-800 bg-black p-1">
         <button
           type="button"
           onClick={() => {
@@ -352,8 +352,8 @@ export function CreateEscrowForm({
           }}
           className={`rounded-lg py-2 text-xs font-bold transition ${
             entryMode === "single"
-              ? "bg-white text-slate-900 shadow-xs"
-              : "text-slate-600 hover:text-slate-900"
+              ? "bg-[#00C853] text-black"
+              : "text-slate-400 hover:text-white"
           }`}
         >
           Single Item
@@ -366,8 +366,8 @@ export function CreateEscrowForm({
           }}
           className={`rounded-lg py-2 text-xs font-bold transition ${
             entryMode === "multi"
-              ? "bg-white text-slate-900 shadow-xs"
-              : "text-slate-600 hover:text-slate-900"
+              ? "bg-[#00C853] text-black"
+              : "text-slate-400 hover:text-white"
           }`}
         >
           Multiple Items ({draftItems.length})
@@ -380,7 +380,7 @@ export function CreateEscrowForm({
             <div>
               <label
                 htmlFor="item_name"
-                className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+                className="block text-xs font-semibold uppercase tracking-wide text-slate-400"
               >
                 Item Name
               </label>
@@ -392,7 +392,7 @@ export function CreateEscrowForm({
                 placeholder="e.g. Nike Air Force 1 (Size 42)"
                 value={itemName}
                 onChange={(e) => setItemName(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
               />
             </div>
 
@@ -400,7 +400,7 @@ export function CreateEscrowForm({
               <div>
                 <label
                   htmlFor="price_kes"
-                  className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+                  className="block text-xs font-semibold uppercase tracking-wide text-slate-400"
                 >
                   Price (KES)
                 </label>
@@ -412,14 +412,14 @@ export function CreateEscrowForm({
                   placeholder="3500"
                   value={priceInput}
                   onChange={(e) => setPriceInput(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 font-mono text-sm text-white outline-none transition focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="delivery_fee_kes"
-                  className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+                  className="block text-xs font-semibold uppercase tracking-wide text-slate-400"
                 >
                   Delivery Fee (KES)
                 </label>
@@ -431,28 +431,15 @@ export function CreateEscrowForm({
                   placeholder="200"
                   value={deliveryInput}
                   onChange={(e) => setDeliveryInput(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 font-mono text-sm text-white outline-none transition focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
                 />
               </div>
             </div>
 
             <div>
-              <label
-                htmlFor="item_description"
-                className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
-              >
-                Item Description &amp; Visible Photos{" "}
-                <span className="text-rose-600">*</span>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Visible Item Photos <span className="text-[#FF3B30]">*</span>
               </label>
-              <input
-                id="item_description"
-                type="text"
-                maxLength={240}
-                placeholder="Color, size, condition..."
-                value={itemDescription}
-                onChange={(e) => setItemDescription(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-              />
               <div className="mt-2">
                 <ItemPhotoPicker
                   files={imageFiles}
@@ -462,23 +449,44 @@ export function CreateEscrowForm({
                 />
               </div>
             </div>
+
+            <div>
+              <label
+                htmlFor="item_description"
+                className="block text-xs font-semibold uppercase tracking-wide text-slate-400"
+              >
+                Photo &amp; Item Description{" "}
+                <span className="font-normal lowercase text-slate-500">
+                  (optional)
+                </span>
+              </label>
+              <textarea
+                id="item_description"
+                rows={2}
+                maxLength={240}
+                placeholder="Describe what's in the photo(s): color, size, condition, accessories..."
+                value={itemDescription}
+                onChange={(e) => setItemDescription(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
+              />
+            </div>
           </>
         ) : (
           <div className="space-y-3">
             {draftItems.map((item, idx) => (
               <div
                 key={item.id}
-                className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3"
+                className="space-y-2.5 rounded-xl border border-neutral-800 bg-black/70 p-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                  <span className="text-xs font-bold uppercase tracking-wide text-slate-400">
                     Item #{idx + 1}
                   </span>
                   {draftItems.length > 1 && (
                     <button
                       type="button"
                       onClick={() => removeDraftItem(item.id)}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 hover:text-rose-700"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#FF3B30] hover:text-rose-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       Remove
@@ -496,7 +504,7 @@ export function CreateEscrowForm({
                     onChange={(e) =>
                       updateDraftItem(item.id, { name: e.target.value })
                     }
-                    className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 sm:col-span-2"
+                    className="rounded-xl border border-neutral-800 bg-[#090D16] px-3 py-2 text-sm text-white outline-none focus:border-[#00C853] sm:col-span-2"
                   />
                   <input
                     type="number"
@@ -507,22 +515,11 @@ export function CreateEscrowForm({
                     onChange={(e) =>
                       updateDraftItem(item.id, { priceInput: e.target.value })
                     }
-                    className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500"
+                    className="rounded-xl border border-neutral-800 bg-[#090D16] px-3 py-2 font-mono text-sm text-white outline-none focus:border-[#00C853]"
                   />
                 </div>
 
-                <input
-                  type="text"
-                  maxLength={240}
-                  placeholder="Description (color, size, material...)"
-                  value={item.description}
-                  onChange={(e) =>
-                    updateDraftItem(item.id, { description: e.target.value })
-                  }
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-emerald-500"
-                />
-
-                <label className="block text-[11px] font-medium text-slate-600">
+                <label className="block text-[11px] font-medium text-slate-400">
                   Item photo(s){idx === 0 ? " (at least 1 order photo required)" : ""}
                 </label>
                 <ItemPhotoPicker
@@ -532,6 +529,17 @@ export function CreateEscrowForm({
                   }
                   maxFiles={3}
                 />
+
+                <input
+                  type="text"
+                  maxLength={240}
+                  placeholder="Optional: describe the item in the photo(s) (color, size, material...)"
+                  value={item.description}
+                  onChange={(e) =>
+                    updateDraftItem(item.id, { description: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-neutral-800 bg-[#090D16] px-3 py-2 text-xs text-white outline-none focus:border-[#00C853]"
+                />
               </div>
             ))}
 
@@ -540,7 +548,7 @@ export function CreateEscrowForm({
               onClick={() =>
                 setDraftItems((prev) => [...prev, createDraftItem()])
               }
-              className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/50 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50"
+              className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#00C853]/40 bg-[#00C853]/10 py-2 text-xs font-bold text-[#00C853] hover:bg-[#00C853]/20"
             >
               <Plus className="h-3.5 w-3.5" />
               Add Another Item
@@ -549,9 +557,9 @@ export function CreateEscrowForm({
             <div>
               <label
                 htmlFor="multi_delivery_fee"
-                className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+                className="block text-xs font-semibold uppercase tracking-wide text-slate-400"
               >
-                Combined Delivery Fee (KES)
+                Non-Refundable Delivery Fee (KES)
               </label>
               <input
                 id="multi_delivery_fee"
@@ -561,54 +569,54 @@ export function CreateEscrowForm({
                 placeholder="200"
                 value={deliveryInput}
                 onChange={(e) => setDeliveryInput(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 font-mono text-sm text-white outline-none transition focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
               />
             </div>
           </div>
         )}
 
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
-          <div className="flex items-center justify-between text-slate-600">
+        <div className="rounded-xl border border-neutral-800 bg-black/70 p-3.5 text-xs">
+          <div className="flex items-center justify-between text-slate-400">
             <span>
               Items Grand Total{" "}
               {entryMode === "multi" ? `(${draftItems.length} items)` : ""}
             </span>
-            <span className="font-semibold text-slate-900">
+            <span className="font-mono font-semibold text-white">
               {itemsTotalKes > 0 ? formatKes(itemsTotalKes) : "KES 0"}
             </span>
           </div>
-          <div className="mt-1.5 flex items-center justify-between text-slate-600">
+          <div className="mt-1.5 flex items-center justify-between text-slate-400">
             <span>Kopo Kopo Gateway Fee (0.55%, max KES 200)</span>
-            <span className="font-semibold text-slate-900">
+            <span className="font-mono font-semibold text-white">
               {itemsTotalKes > 0 ? formatKes(breakdown.gatewayFeeKes) : "KES 0"}
             </span>
           </div>
-          <div className="mt-1.5 flex items-center justify-between text-slate-600">
+          <div className="mt-1.5 flex items-center justify-between text-slate-400">
             <span>PayOnDrop Protection Fee (0.8% over KES 499)</span>
-            <span className="font-semibold text-slate-900">
+            <span className="font-mono font-semibold text-white">
               {itemsTotalKes > 0 ? formatKes(breakdown.platformFeeKes) : "KES 0"}
             </span>
           </div>
-          <div className="mt-1.5 flex items-center justify-between text-slate-600">
+          <div className="mt-1.5 flex items-center justify-between text-slate-400">
             <span>Total Buyer Pays at Checkout</span>
-            <span className="font-bold text-slate-900">
+            <span className="font-mono font-bold text-white">
               {itemsTotalKes > 0 ? formatKes(breakdown.buyerTotalKes) : "KES 0"}
             </span>
           </div>
-          <div className="mt-1.5 flex items-center justify-between border-t border-slate-200 pt-1.5 text-slate-600">
+          <div className="mt-1.5 flex items-center justify-between border-t border-neutral-800 pt-1.5 text-slate-400">
             <span>Your Wallet Credit on Delivery</span>
-            <span className="font-bold text-emerald-700">
+            <span className="font-mono font-bold text-[#00C853]">
               {itemsTotalKes > 0 ? formatKes(breakdown.sellerPayoutKes) : "KES 0"}
             </span>
           </div>
         </div>
 
-        <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs text-slate-700">
+        <label className="flex items-start gap-2.5 rounded-xl border border-neutral-800 bg-black/70 p-3 text-xs text-slate-300">
           <input
             type="checkbox"
             checked={complianceAttested}
             onChange={(e) => setComplianceAttested(e.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+            className="mt-0.5 h-4 w-4 rounded border-neutral-700 bg-black text-[#00C853] focus:ring-[#00C853]"
           />
           <span>
             I confirm the uploaded photo(s) accurately show the actual item(s)
@@ -616,7 +624,7 @@ export function CreateEscrowForm({
             <Link
               href="/terms#prohibited"
               target="_blank"
-              className="font-semibold text-emerald-700 underline"
+              className="font-semibold text-[#00C853] underline"
             >
               Prohibited Items Policy
             </Link>{" "}
@@ -625,7 +633,7 @@ export function CreateEscrowForm({
         </label>
 
         {error && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+          <div className="rounded-xl border border-[#FF3B30]/40 bg-[#FF3B30]/10 px-3.5 py-2.5 text-xs font-medium text-[#FF3B30]">
             {error}
           </div>
         )}
@@ -633,25 +641,25 @@ export function CreateEscrowForm({
         <button
           type="submit"
           disabled={submitting}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#00C853] px-4 py-3 text-sm font-extrabold text-black shadow-sm transition hover:bg-[#10B981] active:scale-[0.99] disabled:opacity-60"
         >
           {submitting ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <PlusCircle className="h-4 w-4" />
           )}
-          Generate Escrow Link
+          Generate Payment Link
         </button>
       </form>
 
       {createdOrder && (
-        <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5">
+        <div className="mt-4 rounded-xl border border-[#00C853]/40 bg-[#00C853]/10 p-3.5">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-emerald-800">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#00C853]">
                 Escrow Link Ready
               </p>
-              <p className="mt-0.5 text-sm font-semibold text-slate-900">
+              <p className="mt-0.5 text-sm font-semibold text-white">
                 {createdOrder.item_name} &middot;{" "}
                 {formatKes(
                   Number(createdOrder.item_price) +
@@ -660,14 +668,14 @@ export function CreateEscrowForm({
                     Number(createdOrder.platform_fee)
                 )}
               </p>
-              <p className="mt-0.5 font-mono text-xs text-emerald-700">
+              <p className="mt-0.5 font-mono text-xs text-[#14B8A6]">
                 p/{createdOrder.short_code}
               </p>
             </div>
             <Link
               href={`/p/${createdOrder.short_code}`}
               target="_blank"
-              className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-neutral-800 bg-black px-2.5 py-1.5 text-xs font-semibold text-white hover:border-neutral-700"
             >
               Preview
               <ExternalLink className="h-3 w-3" />
@@ -677,7 +685,7 @@ export function CreateEscrowForm({
           <button
             type="button"
             onClick={() => handleCopyLink(createdOrder.short_code)}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-[#00C853] px-3 py-2 text-xs font-bold text-black transition hover:bg-[#10B981]"
           >
             {copied ? (
               <>

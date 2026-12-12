@@ -30,6 +30,7 @@ import { PayOnDropMark } from "./PayOnDropLogo";
 import { AirtelMoneyIcon, CardsIcon, MpesaIcon } from "./PaymentMethods";
 import { ShareOrderActions } from "./ShareOrderActions";
 import { StatusBadge } from "./StatusBadge";
+import { ThemeToggle } from "./ThemeToggle";
 import { WithdrawModal } from "./WithdrawModal";
 
 interface DashboardClientProps {
@@ -51,7 +52,13 @@ const WALLET_TX_LABELS: Record<WalletTransaction["type"], string> = {
   admin_sweep: "Admin Sweep",
 };
 
-type FilterTab = "active" | "dispatched" | "rejected" | "completed" | "all";
+type FilterTab =
+  | "all"
+  | "paid_held"
+  | "dispatched"
+  | "not_received"
+  | "completed"
+  | "rejected";
 
 export function DashboardClient({
   userId,
@@ -69,7 +76,7 @@ export function DashboardClient({
   );
   const [withdrawModalOpen, setWithdrawModalOpen] = useState(false);
   const [withdrawNotice, setWithdrawNotice] = useState<string | null>(null);
-  const [filter, setFilter] = useState<FilterTab>("active");
+  const [filter, setFilter] = useState<FilterTab>("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [dispatchingOrder, setDispatchingOrder] = useState<Order | null>(null);
   const [replacementOrder, setReplacementOrder] = useState<Order | null>(null);
@@ -156,18 +163,14 @@ export function DashboardClient({
   }, [userId]);
 
   const filteredOrders = useMemo(() => {
-    if (filter === "active") {
-      return orders.filter(
-        (o) =>
-          o.status !== "completed" &&
-          o.status !== "rejected" &&
-          o.status !== "refunded"
-      );
+    if (filter === "paid_held") {
+      return orders.filter((o) => o.status === "paid_held");
     }
     if (filter === "dispatched") {
-      return orders.filter(
-        (o) => o.status === "dispatched" || o.status === "not_received"
-      );
+      return orders.filter((o) => o.status === "dispatched");
+    }
+    if (filter === "not_received") {
+      return orders.filter((o) => o.status === "not_received");
     }
     if (filter === "rejected") {
       return orders.filter(
@@ -240,19 +243,20 @@ export function DashboardClient({
   }
 
   return (
-    <div className="min-h-dvh bg-slate-50 pb-12">
-      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur">
+    <div className="min-h-dvh bg-black text-white pb-14">
+      <header className="sticky top-0 z-20 border-b border-neutral-900 bg-black/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
           <Link href="/" className="flex items-center gap-2">
             <PayOnDropMark className="h-9 w-9" />
             <div>
-              <span className="block text-sm font-bold leading-none text-slate-900">
-                PayOnDrop
+              <span className="block text-sm font-extrabold leading-none">
+                <span className="text-white">Pay</span>
+                <span className="text-[#00C853]">OnDrop</span>
               </span>
-              <span className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500">
+              <span className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-400">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    realtimeLive ? "bg-emerald-500" : "bg-slate-300"
+                    realtimeLive ? "bg-[#00C853]" : "bg-slate-600"
                   }`}
                 />
                 {realtimeLive ? "Live updates" : "Connecting..."}
@@ -261,13 +265,14 @@ export function DashboardClient({
           </Link>
 
           <div className="flex items-center gap-2">
-            <span className="hidden max-w-[160px] truncate text-xs text-slate-500 sm:inline">
+            <span className="hidden max-w-[160px] truncate text-xs text-slate-400 sm:inline">
               {userEmail}
             </span>
+            <ThemeToggle />
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-neutral-800 bg-[#090D16] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-neutral-700 hover:text-white"
             >
               <LogOut className="h-3.5 w-3.5" />
               Sign out
@@ -277,73 +282,88 @@ export function DashboardClient({
       </header>
 
       <main className="mx-auto max-w-3xl space-y-5 px-4 pt-5">
-        {/* Available Wallet Balance */}
-        <section className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-white p-5 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-emerald-700">
-                <Wallet className="h-4 w-4" />
-                <span>Available Wallet Balance</span>
+        {/* Available Wallet Balance Hero Card (Emerald -> Teal gradient border) */}
+        <section className="rounded-2xl bg-gradient-to-br from-[#00C853] to-[#0D9488] p-[1px] shadow-[0_0_28px_rgba(0,200,83,0.12)]">
+          <div className="rounded-[15px] bg-[#090D16] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#00C853]">
+                  <Wallet className="h-4 w-4" />
+                  <span>Available Wallet Balance</span>
+                </div>
+                <p className="mt-1.5 font-mono text-3xl font-extrabold tracking-tight text-white">
+                  {formatKes(walletBalance)}
+                </p>
+                <p className="mt-1 text-xs text-slate-400">
+                  Includes completed payouts, delivery fees, and buyer refunds.
+                  Minimum withdrawal KES 100 (KES 50 Kopo Kopo fee).
+                </p>
               </div>
-              <p className="mt-1.5 text-3xl font-extrabold tracking-tight text-slate-900">
-                {formatKes(walletBalance)}
-              </p>
-              <p className="mt-1 text-xs text-slate-500">
-                Includes completed payouts, delivery fees, and buyer refunds.
-                Minimum withdrawal KES 100 (KES 50 Kopo Kopo fee).
-              </p>
+
+              <div className="flex w-full gap-2 sm:w-auto">
+                <button
+                  type="button"
+                  disabled={walletBalance < 100}
+                  onClick={() => setWithdrawModalOpen(true)}
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#00C853] px-4 py-2.5 text-sm font-bold text-black shadow-xs transition hover:bg-[#10B981] disabled:cursor-not-allowed disabled:bg-neutral-800 disabled:text-slate-500 sm:flex-initial"
+                >
+                  <ArrowUpRight className="h-4 w-4" />
+                  Withdraw
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    document
+                      .getElementById("create-escrow-form")
+                      ?.scrollIntoView({ behavior: "smooth" })
+                  }
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-teal-800/70 bg-black px-3.5 py-2.5 text-sm font-bold text-[#14B8A6] transition hover:border-[#00C853] hover:text-[#00C853] sm:flex-initial"
+                >
+                  + Create Link
+                </button>
+              </div>
             </div>
 
-            <button
-              type="button"
-              disabled={walletBalance < 100}
-              onClick={() => setWithdrawModalOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
-            >
-              <ArrowUpRight className="h-4 w-4" />
-              Withdraw Funds
-            </button>
-          </div>
+            {withdrawNotice && (
+              <div className="mt-3 rounded-xl border border-[#00C853]/30 bg-[#00C853]/10 px-3 py-2 text-xs font-medium text-[#00C853]">
+                {withdrawNotice}
+              </div>
+            )}
 
-          {withdrawNotice && (
-            <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
-              {withdrawNotice}
-            </div>
-          )}
-
-          <div className="mt-4 border-t border-emerald-100 pt-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                {walletFlags.isRefundOnly
-                  ? "Refund withdrawal method (original payment mode)"
-                  : "Withdrawal options"}
-              </span>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-800">
-                  <MpesaIcon />
-                  <span>M-Pesa</span>
+            <div className="mt-4 border-t border-neutral-800/80 pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  {walletFlags.isRefundOnly
+                    ? "Refund withdrawal method (original payment mode)"
+                    : "Withdrawal options"}
                 </span>
-                {!walletFlags.isRefundOnly && (
-                  <>
-                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-800">
-                      <AirtelMoneyIcon />
-                      <span>Airtel Money</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-800">
-                      <CardsIcon />
-                      <span>Card / Bank</span>
-                    </span>
-                  </>
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-800 bg-black px-2 py-1 text-[11px] font-semibold text-slate-200">
+                    <MpesaIcon />
+                    <span>M-Pesa</span>
+                  </span>
+                  {!walletFlags.isRefundOnly && (
+                    <>
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-800 bg-black px-2 py-1 text-[11px] font-semibold text-slate-200">
+                        <AirtelMoneyIcon />
+                        <span>Airtel Money</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-800 bg-black px-2 py-1 text-[11px] font-semibold text-slate-200">
+                        <CardsIcon />
+                        <span>Card / Bank</span>
+                      </span>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
           </div>
         </section>
 
         {/* Recent Wallet Transactions */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <section className="rounded-2xl border border-neutral-900 bg-[#090D16] p-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-slate-900">
+            <h2 className="text-sm font-bold text-white">
               Recent Wallet Transactions
             </h2>
             <span className="text-[11px] text-slate-400">
@@ -352,12 +372,12 @@ export function DashboardClient({
           </div>
 
           {walletTransactions.length === 0 ? (
-            <p className="mt-3 text-xs text-slate-500">
+            <p className="mt-3 text-xs text-slate-400">
               No wallet transactions yet. Completed payouts and refunds will
               appear here.
             </p>
           ) : (
-            <div className="mt-3 divide-y divide-slate-100">
+            <div className="mt-3 divide-y divide-neutral-800/80">
               {walletTransactions.map((tx) => {
                 const isDebit = tx.type === "withdrawal";
                 return (
@@ -369,8 +389,8 @@ export function DashboardClient({
                       <span
                         className={`flex h-7 w-7 items-center justify-center rounded-full ${
                           isDebit
-                            ? "bg-rose-50 text-rose-600"
-                            : "bg-emerald-50 text-emerald-700"
+                            ? "bg-[#FF3B30]/15 text-[#FF3B30]"
+                            : "bg-[#00C853]/15 text-[#00C853]"
                         }`}
                       >
                         {isDebit ? (
@@ -380,7 +400,7 @@ export function DashboardClient({
                         )}
                       </span>
                       <div>
-                        <p className="font-semibold text-slate-800">
+                        <p className="font-semibold text-slate-200">
                           {WALLET_TX_LABELS[tx.type] ?? tx.type}
                         </p>
                         <p className="text-[11px] text-slate-400">
@@ -390,8 +410,8 @@ export function DashboardClient({
                       </div>
                     </div>
                     <span
-                      className={`font-bold ${
-                        isDebit ? "text-rose-600" : "text-emerald-700"
+                      className={`font-mono font-bold ${
+                        isDebit ? "text-[#FF3B30]" : "text-[#00C853]"
                       }`}
                     >
                       {isDebit ? "-" : "+"}
@@ -406,19 +426,19 @@ export function DashboardClient({
 
         {/* Quick Stats */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+          <div className="rounded-2xl border border-neutral-900 bg-[#090D16] p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
               In Escrow / Transit
             </p>
-            <p className="mt-1 text-xl font-extrabold text-slate-900">
+            <p className="mt-1 font-mono text-xl font-extrabold text-white">
               {formatKes(stats.heldTotal)}
             </p>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+          <div className="rounded-2xl border border-neutral-900 bg-[#090D16] p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
               Active Orders
             </p>
-            <p className="mt-1 text-xl font-extrabold text-emerald-700">
+            <p className="mt-1 font-mono text-xl font-extrabold text-[#00C853]">
               {stats.activeCount}
             </p>
           </div>
@@ -434,42 +454,43 @@ export function DashboardClient({
 
         {/* Orders List */}
         <section className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-slate-900">Your Orders</h2>
-            <div className="flex flex-wrap rounded-xl bg-slate-200/70 p-1 text-xs font-semibold">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="text-base font-bold text-white">Your Orders</h2>
+            <div className="flex flex-wrap gap-1 rounded-xl border border-neutral-900 bg-[#090D16] p-1 text-[11px] font-semibold">
               {(
                 [
-                  "active",
-                  "dispatched",
-                  "rejected",
-                  "completed",
-                  "all",
-                ] as FilterTab[]
+                  { id: "all", label: "All" },
+                  { id: "paid_held", label: "Paid Held" },
+                  { id: "dispatched", label: "Dispatched" },
+                  { id: "not_received", label: "Not Received" },
+                  { id: "completed", label: "Completed" },
+                  { id: "rejected", label: "Rejected" },
+                ] as { id: FilterTab; label: string }[]
               ).map((tab) => (
                 <button
-                  key={tab}
+                  key={tab.id}
                   type="button"
-                  onClick={() => setFilter(tab)}
-                  className={`rounded-lg px-2.5 py-1 capitalize transition ${
-                    filter === tab
-                      ? "bg-white text-slate-900 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                  onClick={() => setFilter(tab.id)}
+                  className={`rounded-lg px-2.5 py-1 transition ${
+                    filter === tab.id
+                      ? "bg-[#00C853] text-black font-bold"
+                      : "text-slate-400 hover:text-white"
                   }`}
                 >
-                  {tab}
+                  {tab.label}
                 </button>
               ))}
             </div>
           </div>
 
           {filteredOrders.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-              <Package className="mx-auto h-8 w-8 text-slate-300" />
-              <p className="mt-2 text-sm font-semibold text-slate-700">
-                No {filter === "all" ? "" : filter} orders yet
+            <div className="rounded-2xl border border-dashed border-neutral-800 bg-[#090D16] p-8 text-center">
+              <Package className="mx-auto h-8 w-8 text-slate-600" />
+              <p className="mt-2 text-sm font-semibold text-slate-200">
+                No {filter === "all" ? "" : filter.replace(/_/g, " ")} orders yet
               </p>
-              <p className="mt-1 text-xs text-slate-500">
-                Create an escrow link above and paste it into your buyer&apos;s
+              <p className="mt-1 text-xs text-slate-400">
+                Create a payment link above and paste it into your buyer&apos;s
                 DM.
               </p>
             </div>
@@ -478,19 +499,19 @@ export function DashboardClient({
               {filteredOrders.map((order) => (
                 <article
                   key={order.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
+                  className="rounded-2xl border border-teal-950/60 bg-[#090D16] p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-slate-800">
+                        <span className="rounded-md border border-neutral-800 bg-black px-2 py-0.5 font-mono text-xs font-bold text-white">
                           {formatOrderNumber(order.short_code)}
                         </span>
-                        <span className="font-mono text-xs font-semibold text-emerald-700">
+                        <span className="font-mono text-xs font-semibold text-[#00C853]">
                           p/{order.short_code}
                         </span>
-                        <span className="text-xs text-slate-400">&middot;</span>
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-slate-600">&middot;</span>
+                        <span className="text-xs text-slate-400">
                           {new Date(order.created_at).toLocaleDateString(
                             "en-KE",
                             {
@@ -502,7 +523,7 @@ export function DashboardClient({
                           )}
                         </span>
                       </div>
-                      <h3 className="mt-1 text-sm font-bold text-slate-900">
+                      <h3 className="mt-1 text-sm font-bold text-white">
                         {order.item_name}
                       </h3>
                     </div>
@@ -510,28 +531,28 @@ export function DashboardClient({
                     <StatusBadge status={order.status as OrderStatus} />
                   </div>
 
-                  <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-2.5 text-xs">
+                  <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-neutral-900 bg-black/70 p-2.5 text-xs">
                     <div>
-                      <span className="block text-[10px] text-slate-500">
+                      <span className="block text-[10px] text-slate-400">
                         Item Price
                       </span>
-                      <span className="font-bold text-slate-900">
+                      <span className="font-mono font-bold text-white">
                         {formatKes(order.item_price)}
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[10px] text-slate-500">
+                      <span className="block text-[10px] text-slate-400">
                         Delivery Fee
                       </span>
-                      <span className="font-semibold text-slate-800">
+                      <span className="font-mono font-semibold text-slate-200">
                         {formatKes(order.delivery_fee)}
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[10px] text-slate-500">
+                      <span className="block text-[10px] text-slate-400">
                         Your Payout
                       </span>
-                      <span className="font-bold text-emerald-700">
+                      <span className="font-mono font-bold text-[#00C853]">
                         {formatKes(
                           Math.max(
                             0,
@@ -542,26 +563,26 @@ export function DashboardClient({
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[10px] text-slate-500">
+                      <span className="block text-[10px] text-slate-400">
                         0.8% Protection
                       </span>
-                      <span className="font-medium text-slate-700">
+                      <span className="font-mono font-medium text-slate-300">
                         {formatKes(order.platform_fee)}
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[10px] text-slate-500">
+                      <span className="block text-[10px] text-slate-400">
                         Gateway Fee
                       </span>
-                      <span className="font-medium text-slate-700">
+                      <span className="font-mono font-medium text-slate-300">
                         {formatKes(order.gateway_fee)}
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[10px] text-slate-500">
+                      <span className="block text-[10px] text-slate-400">
                         Buyer Total
                       </span>
-                      <span className="font-bold text-slate-900">
+                      <span className="font-mono font-bold text-white">
                         {formatKes(
                           Number(order.item_price) +
                             Number(order.delivery_fee) +
@@ -574,12 +595,12 @@ export function DashboardClient({
 
                   {/* Live Timers & Outcome Tracking */}
                   {order.status === "dispatched" && (
-                    <div className="mt-2.5 flex items-center justify-between rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
+                    <div className="mt-2.5 flex items-center justify-between rounded-xl border border-[#14B8A6]/35 bg-[#14B8A6]/10 px-3 py-2 text-xs text-[#14B8A6]">
                       <span className="flex items-center gap-1.5 font-semibold">
-                        <Clock className="h-3.5 w-3.5 text-sky-700" />
+                        <Clock className="h-3.5 w-3.5" />
                         48h Delivery Window
                       </span>
-                      <span className="font-mono font-bold text-sky-950">
+                      <span className="font-mono font-bold text-white">
                         {nowMs !== null
                           ? formatCountdown(
                               new Date(
@@ -594,12 +615,12 @@ export function DashboardClient({
                   )}
 
                   {order.status === "not_received" && (
-                    <div className="mt-2.5 flex items-center justify-between rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-xs text-orange-950">
+                    <div className="mt-2.5 flex items-center justify-between rounded-xl border border-[#FFB300]/40 bg-[#FFB300]/10 px-3 py-2 text-xs text-[#FFB300]">
                       <span className="flex items-center gap-1.5 font-bold">
-                        <Clock className="h-3.5 w-3.5 text-orange-600" />
+                        <Clock className="h-3.5 w-3.5" />
                         12h Grace Period (Order Not Delivered)
                       </span>
-                      <span className="font-mono font-extrabold text-orange-800">
+                      <span className="font-mono font-extrabold text-white">
                         {nowMs !== null
                           ? formatCountdown(
                               order.grace_expires_at
@@ -615,19 +636,19 @@ export function DashboardClient({
 
                   {(order.status === "rejected" ||
                     order.status === "replacement_pending") && (
-                    <div className="mt-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-900">
+                    <div className="mt-2.5 rounded-xl border border-[#FF3B30]/40 bg-[#FF3B30]/10 px-3 py-2 text-xs text-[#FF3B30]">
                       <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
                         <span>
                           {order.status === "replacement_pending"
                             ? "Replacement Requested"
                             : "Rejected on Delivery"}
                         </span>
-                        <span className="text-[11px] font-normal text-rose-700">
+                        <span className="text-[11px] font-normal text-rose-300">
                           {formatTimestamp(order.updated_at)}
                         </span>
                       </div>
                       {order.rejection_reason && (
-                        <p className="mt-1 text-[11px] text-rose-800">
+                        <p className="mt-1 text-[11px] text-rose-200">
                           Reason: {order.rejection_reason}
                         </p>
                       )}
@@ -635,22 +656,22 @@ export function DashboardClient({
                   )}
 
                   {order.status === "completed" && order.completed_at && (
-                    <div className="mt-2.5 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+                    <div className="mt-2.5 flex items-center justify-between rounded-xl border border-[#00C853]/35 bg-[#00C853]/10 px-3 py-2 text-xs text-[#00C853]">
                       <span className="font-semibold">
                         Delivered &amp; Released
                       </span>
-                      <span className="font-mono text-[11px] text-emerald-800">
+                      <span className="font-mono text-[11px]">
                         {formatTimestamp(order.completed_at)}
                       </span>
                     </div>
                   )}
 
                   {order.status === "refunded" && (
-                    <div className="mt-2.5 flex items-center justify-between rounded-xl border border-purple-200 bg-purple-50 px-3 py-2 text-xs text-purple-900">
+                    <div className="mt-2.5 flex items-center justify-between rounded-xl border border-teal-800/60 bg-teal-950/40 px-3 py-2 text-xs text-teal-300">
                       <span className="font-semibold">
                         Auto-Refunded to Buyer
                       </span>
-                      <span className="font-mono text-[11px] text-purple-800">
+                      <span className="font-mono text-[11px]">
                         {formatTimestamp(order.updated_at)}
                       </span>
                     </div>
@@ -660,11 +681,11 @@ export function DashboardClient({
                     order.buyer_email ||
                     order.rider_phone ||
                     order.payment_reference) && (
-                    <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+                    <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
                       {order.buyer_phone && (
                         <span>
                           Buyer:{" "}
-                          <strong className="font-mono text-slate-800">
+                          <strong className="font-mono text-slate-200">
                             {order.buyer_phone}
                           </strong>
                         </span>
@@ -672,15 +693,15 @@ export function DashboardClient({
                       {order.buyer_email && (
                         <span>
                           Email:{" "}
-                          <strong className="font-mono text-slate-800">
+                          <strong className="font-mono text-slate-200">
                             {order.buyer_email}
                           </strong>
                         </span>
                       )}
                       {order.rider_phone && (
                         <span>
-                          Delivery Contact:{" "}
-                          <strong className="font-mono text-slate-800">
+                          Courier / Delivery Contact:{" "}
+                          <strong className="font-mono text-slate-200">
                             {order.rider_phone}
                           </strong>
                         </span>
@@ -688,7 +709,7 @@ export function DashboardClient({
                       {order.payment_reference && (
                         <span>
                           Payment Ref:{" "}
-                          <strong className="font-mono text-slate-800">
+                          <strong className="font-mono text-slate-200">
                             {order.payment_reference}
                           </strong>{" "}
                           ({(order.payment_method ?? "mpesa").toUpperCase()})
@@ -701,11 +722,11 @@ export function DashboardClient({
                     <button
                       type="button"
                       onClick={() => handleCopy(order)}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-neutral-800 bg-black px-3 py-2 text-xs font-semibold text-slate-200 hover:border-neutral-700 hover:text-white"
                     >
                       {copiedId === order.id ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-emerald-600" />
+                          <Check className="h-3.5 w-3.5 text-[#00C853]" />
                           Copied!
                         </>
                       ) : (
@@ -719,7 +740,7 @@ export function DashboardClient({
                     <Link
                       href={`/p/${order.short_code}`}
                       target="_blank"
-                      className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="inline-flex items-center justify-center gap-1 rounded-xl border border-neutral-800 bg-black px-3 py-2 text-xs font-semibold text-slate-200 hover:border-neutral-700 hover:text-white"
                     >
                       Open
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -729,7 +750,7 @@ export function DashboardClient({
                       <button
                         type="button"
                         onClick={() => setDispatchingOrder(order)}
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-3 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-600"
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#FFB300] px-3 py-2 text-xs font-bold text-black shadow-xs hover:bg-amber-400"
                       >
                         <Truck className="h-3.5 w-3.5" />
                         Dispatch Order
@@ -745,7 +766,7 @@ export function DashboardClient({
                             .getElementById("create-escrow-form")
                             ?.scrollIntoView({ behavior: "smooth" });
                         }}
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white shadow-xs hover:bg-slate-800"
+                        className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#14B8A6] px-3 py-2 text-xs font-bold text-black shadow-xs hover:bg-teal-400"
                       >
                         Create Replacement Link
                       </button>
@@ -755,7 +776,7 @@ export function DashboardClient({
                   {(order.status === "link_sent" ||
                     order.status === "requested" ||
                     order.status === "replacement_pending") && (
-                    <div className="mt-2 border-t border-slate-100">
+                    <div className="mt-2 border-t border-neutral-800/80">
                       <ShareOrderActions order={order} compact />
                     </div>
                   )}

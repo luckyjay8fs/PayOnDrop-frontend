@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { PayOnDropWordmark } from "@/components/PayOnDropLogo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { LEGAL_META, type LegalSection } from "@/lib/legal";
 
 interface LegalDocumentLayoutProps {
@@ -19,46 +20,49 @@ export function LegalDocumentLayout({
   children,
 }: LegalDocumentLayoutProps) {
   return (
-    <div className="min-h-dvh flex flex-col bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
+    <div className="min-h-dvh flex flex-col bg-black text-white">
+      <header className="border-b border-neutral-900 bg-black/95">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3.5">
           <Link href="/" className="flex items-center gap-2">
             <PayOnDropWordmark size="sm" />
           </Link>
 
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Home
-          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link
+              href="/"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-neutral-800 bg-[#090D16] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-neutral-700 hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Home
+            </Link>
+          </div>
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#00C853]">
               {LEGAL_META.domain} · {LEGAL_META.jurisdiction} · Updated{" "}
               {LEGAL_META.lastUpdated}
             </p>
-            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
               {title}
             </h1>
-            <p className="mt-1.5 text-sm text-slate-600">{subtitle}</p>
+            <p className="mt-1.5 text-sm text-slate-400">{subtitle}</p>
           </div>
 
           <nav
             aria-label="Legal documents navigation"
-            className="flex rounded-xl bg-slate-200/70 p-1 text-xs font-semibold"
+            className="flex rounded-xl border border-neutral-800 bg-[#090D16] p-1 text-xs font-semibold"
           >
             <Link
               href="/legal"
               className={`rounded-lg px-3 py-1.5 transition ${
                 activeTab === "legal"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-[#00C853] text-black font-bold"
+                  : "text-slate-400 hover:text-white"
               }`}
             >
               Trust Center
@@ -67,8 +71,8 @@ export function LegalDocumentLayout({
               href="/terms"
               className={`rounded-lg px-3 py-1.5 transition ${
                 activeTab === "terms"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-[#00C853] text-black font-bold"
+                  : "text-slate-400 hover:text-white"
               }`}
             >
               Terms of Service
@@ -77,8 +81,8 @@ export function LegalDocumentLayout({
               href="/privacy"
               className={`rounded-lg px-3 py-1.5 transition ${
                 activeTab === "privacy"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-[#00C853] text-black font-bold"
+                  : "text-slate-400 hover:text-white"
               }`}
             >
               Privacy Policy
@@ -91,22 +95,22 @@ export function LegalDocumentLayout({
             <section
               key={section.id}
               id={section.id}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+              className="rounded-2xl border border-teal-950/60 bg-[#090D16] p-5"
             >
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-white">
                 {section.title}
               </h2>
-              <div className="mt-2 space-y-2 text-sm leading-relaxed text-slate-600">
+              <div className="mt-2 space-y-2 text-sm leading-relaxed text-slate-300">
                 {section.paragraphs.map((p, idx) => (
                   <p key={idx}>{p}</p>
                 ))}
               </div>
               {section.bullets && section.bullets.length > 0 && (
-                <ul className="mt-3 space-y-2 border-t border-slate-100 pt-3 text-sm text-slate-700">
+                <ul className="mt-3 space-y-2 border-t border-neutral-800 pt-3 text-sm text-slate-300">
                   {section.bullets.map((b, idx) => (
                     <li key={idx} className="leading-relaxed">
                       {b.label && (
-                        <strong className="font-semibold text-slate-900">
+                        <strong className="font-semibold text-[#00C853]">
                           {b.label}:{" "}
                         </strong>
                       )}
@@ -122,19 +126,19 @@ export function LegalDocumentLayout({
         </div>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
+      <footer className="border-t border-neutral-900 bg-black py-5 text-center text-xs text-slate-400">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-4 px-4">
           <span>
             &copy; {new Date().getFullYear()} {LEGAL_META.brand} (
             {LEGAL_META.domain})
           </span>
-          <Link href="/legal" className="hover:text-slate-800 hover:underline">
+          <Link href="/legal" className="hover:text-white hover:underline">
             Legal &amp; Trust
           </Link>
-          <Link href="/terms" className="hover:text-slate-800 hover:underline">
+          <Link href="/terms" className="hover:text-white hover:underline">
             Terms of Service
           </Link>
-          <Link href="/privacy" className="hover:text-slate-800 hover:underline">
+          <Link href="/privacy" className="hover:text-white hover:underline">
             Privacy Policy
           </Link>
         </div>

@@ -8,6 +8,10 @@ export const metadata: Metadata = {
   title: "PayOnDrop — Pay-on-Delivery Escrow for Social Sellers & Businesses",
   description:
     "Create instant escrow links for orders from any social platform — Instagram, WhatsApp, TikTok, Facebook, X and more. Funds are held safely until delivery is confirmed.",
+  icons: {
+    icon: "/logo.png",
+    apple: "/logo.png",
+  },
   openGraph: {
     title: "PayOnDrop — Secure Pay-on-Delivery Escrow",
     description:
@@ -27,7 +31,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#059669",
+  themeColor: "#000000",
 };
 
 export default function RootLayout({
@@ -36,8 +40,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="min-h-dvh bg-slate-50 text-slate-900 antialiased">
+    <html lang="en" className="dark">
+      <body className="min-h-dvh bg-black text-white antialiased selection:bg-[#00C853]/30 selection:text-white">
         {children}
       </body>
     </html>

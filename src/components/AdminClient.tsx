@@ -19,6 +19,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { formatCurrencyAmount } from "@/lib/currency";
 import {
   formatCountdown,
@@ -182,34 +183,37 @@ export function AdminClient({
   }
 
   return (
-    <div className="min-h-dvh bg-slate-50 pb-12">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div className="min-h-screen bg-black text-white pb-12 amoled-admin">
+      <header className="sticky top-0 z-20 border-b border-neutral-900 bg-black/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-teal-950/60 bg-[#090D16] text-[#00C853]">
               <ShieldAlert className="h-5 w-5" />
             </span>
             <div>
-              <span className="block text-sm font-bold leading-none text-slate-900">
+              <span className="block text-sm font-bold leading-none text-white">
                 PayOnDrop Revenue &amp; Reconciliation
               </span>
-              <span className="text-[11px] text-slate-500">{adminEmail}</span>
+              <span className="text-[11px] text-slate-400">{adminEmail}</span>
             </div>
           </div>
 
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Dashboard
-          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link
+              href="/dashboard"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-neutral-800 bg-[#090D16] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-neutral-700 hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Dashboard
+            </Link>
+          </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-5xl space-y-5 px-4 pt-5">
         {!hasServiceRoleKey && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
+          <div className="rounded-xl border border-[#FFB300]/40 bg-[#FFB300]/10 px-4 py-2.5 text-xs text-[#FFB300]">
             <strong>Heads up:</strong> Set{" "}
             <code className="font-mono">SUPABASE_SERVICE_ROLE_KEY</code> in{" "}
             <code className="font-mono">frontend/.env.local</code> and{" "}
@@ -219,23 +223,23 @@ export function AdminClient({
         )}
 
         {/* Expected Kopo Kopo Balance Banner */}
-        <section className="rounded-2xl bg-slate-900 p-5 text-white shadow-sm">
+        <section className="rounded-2xl border border-[#00C853]/40 bg-[#090D16] p-5 text-white shadow-[0_0_24px_rgba(0,200,83,0.1)]">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#00C853]">
                 <Landmark className="h-4 w-4" />
                 Expected Kopo Kopo Till Balance
               </div>
-              <p className="mt-1 text-3xl font-extrabold tracking-tight">
+              <p className="mt-1 font-mono text-3xl font-extrabold tracking-tight text-white">
                 {formatKes(expectedKopoKopoBalance)}
               </p>
-              <p className="mt-1 text-xs text-slate-300">
+              <p className="mt-1 text-xs text-slate-400">
                 Net Profit ({formatKes(revenueBalance)}) + Locked Escrow (
                 {formatKes(lockedEscrowKes)}) + User Wallets (
                 {formatKes(totalUserWalletBalance)})
               </p>
             </div>
-            <span className="inline-flex w-fit items-center rounded-xl bg-white/10 px-3 py-1.5 text-xs font-medium text-slate-200">
+            <span className="inline-flex w-fit items-center rounded-xl border border-neutral-800 bg-black px-3 py-1.5 text-xs font-medium text-slate-300">
               Reconciliation Total
             </span>
           </div>
