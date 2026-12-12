@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
+import { HelpCircle } from "lucide-react";
 import { AuthCard } from "@/components/AuthCard";
 import { PayOnDropWordmark } from "@/components/PayOnDropLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -29,6 +30,16 @@ export default function LoginPage() {
         <Suspense fallback={<AuthCard />}>
           <LoginContent />
         </Suspense>
+
+        <div className="mt-4">
+          <Link
+            href="/how-it-works"
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-teal-950/60 bg-[#090D16] px-4 py-2.5 text-xs font-bold text-[#14B8A6] transition hover:border-[#00C853] hover:text-[#00C853]"
+          >
+            <HelpCircle className="h-4 w-4" />
+            How PayOnDrop Works (Transaction Flow)
+          </Link>
+        </div>
 
         <p className="mt-4 text-center text-xs text-slate-400">
           By continuing, you agree to PayOnDrop&apos;s{" "}

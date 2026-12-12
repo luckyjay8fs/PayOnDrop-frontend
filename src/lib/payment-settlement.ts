@@ -12,7 +12,7 @@ function hashPin(pin: string): string {
 export interface SettlePaidOrderResult {
   order: Order;
   releasePin: string;
-  buyerSms: SmsResult;
+  buyerSms: SmsResult | null;
   sellerSms: SmsResult | null;
 }
 
@@ -44,7 +44,7 @@ export async function settlePaidOrderAndNotify(params: {
     buyerEmail: explicitBuyerEmail,
   } = params;
 
-  const releasePin = crypto.randomInt(1000, 10000).toString();
+  const releasePin = crypto.randomInt(10000, 100000).toString();
   const pinHash = hashPin(releasePin);
 
   const { data: updatedOrder, error: updateError } = await serviceClient
@@ -71,11 +71,6 @@ export async function settlePaidOrderAndNotify(params: {
   }
 
   const finalOrder = updatedOrder as Order;
-
-  const buyerSms = await sendServerSms(
-    buyerPhone,
-    `PayOnDrop: Funds held safely for ${finalOrder.item_name} (Order #${finalOrder.short_code}). Share Release PIN ${releasePin} ONLY after receiving and inspecting your order.`
-  );
 
   const { data: sellerProfile } = await serviceClient
     .from("profiles")
@@ -119,10 +114,27 @@ export async function settlePaidOrderAndNotify(params: {
   }
 
   if (resolvedBuyerEmail) {
+    const appUrl = (
+      process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://payondrop.com"
+    ).replace(/\/$/, "");
+    const orderUrl = `${appUrl}/p/${finalOrder.short_code}`;
     await sendServerEmail({
       to: resolvedBuyerEmail,
-      subject: `Release PIN & Escrow Receipt — Order ${orderNo}`,
-      text: `PayOnDrop: Funds for Order ${orderNo} (${finalOrder.item_name}) are held safely in escrow. Your 4-digit Release PIN is ${releasePin}. Share this PIN ONLY after receiving and inspecting your order.`,
+      subject: `5-Digit Release PIN & Order Details — ${orderNo}`,
+      text: [
+        `PayOnDrop: Funds for Order ${orderNo} (${finalOrder.item_name}) are held safely in escrow.`,
+        ``,
+        `Order Number: ${orderNo}`,
+        `Item: ${finalOrder.item_name}`,
+        `Item Price: KES ${Number(finalOrder.item_price)}`,
+        `Delivery Fee: KES ${Number(finalOrder.delivery_fee)}`,
+        `Your 5-Digit Release PIN: ${releasePin}`,
+        ``,
+        `Delivery Timer: Once the seller confirms dispatch, your 48-hour delivery timer will start automatically on your order page.`,
+        `Order Link: ${orderUrl}`,
+        ``,
+        `Share your 5-digit Release PIN ONLY after receiving and inspecting your order.`,
+      ].join("\n"),
     });
   }
 
@@ -131,10 +143,11 @@ export async function settlePaidOrderAndNotify(params: {
       order_id: finalOrder.id,
       event_type: "pin_sent",
       metadata: {
+        channel: "email",
+        buyer_email: resolvedBuyerEmail,
         buyer_phone: buyerPhone,
         payment_method: paymentMethod,
         payment_reference: paymentReference,
-        sms: buyerSms,
       },
     },
     {
@@ -152,7 +165,7 @@ export async function settlePaidOrderAndNotify(params: {
   return {
     order: finalOrder,
     releasePin,
-    buyerSms,
+    buyerSms: null,
     sellerSms,
   };
 }

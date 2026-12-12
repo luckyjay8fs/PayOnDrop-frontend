@@ -10,6 +10,7 @@ import {
   HelpCircle,
   Loader2,
   Lock,
+  Mail,
   MessageSquareLock,
   Phone,
   ShieldCheck,
@@ -59,14 +60,18 @@ const STEP_INDEX: Record<OrderStatus, number> = {
 export function BuyerEscrowClient({
   initialOrder,
   defaultBuyerPhone = "",
+  defaultBuyerEmail = "",
+  isSignedIn = false,
 }: {
   initialOrder: Order;
   defaultBuyerPhone?: string;
+  defaultBuyerEmail?: string;
+  isSignedIn?: boolean;
 }) {
   const [order, setOrder] = useState<Order>(initialOrder);
   const [buyerPhone, setBuyerPhone] = useState(defaultBuyerPhone);
+  const [buyerEmail, setBuyerEmail] = useState(defaultBuyerEmail);
   const [cardholderName, setCardholderName] = useState("");
-  const [cardEmail, setCardEmail] = useState("");
   const [cardNumber, setCardNumber] = useState("");
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvc, setCardCvc] = useState("");
@@ -150,14 +155,17 @@ export function BuyerEscrowClient({
       return;
     }
 
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyerEmail.trim())) {
+      setError(
+        "Enter a valid email address to receive your 5-digit Release PIN and order updates."
+      );
+      return;
+    }
+
     const cardDigits = cardNumber.replace(/\D/g, "");
     if (selectedPaymentMethod === "card") {
       if (cardholderName.trim().length < 2) {
         setError("Enter the cardholder's full name.");
-        return;
-      }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cardEmail.trim())) {
-        setError("Enter a valid email address for card receipt & verification.");
         return;
       }
       if (cardDigits.length < 13 || cardDigits.length > 19) {
@@ -200,11 +208,11 @@ export function BuyerEscrowClient({
         body: JSON.stringify({
           short_code: order.short_code,
           buyer_phone: normalized,
+          buyer_email: buyerEmail.trim(),
           payment_method: selectedPaymentMethod,
           ...(selectedPaymentMethod === "card"
             ? {
                 cardholder_name: cardholderName.trim(),
-                buyer_email: cardEmail.trim(),
                 card_last4: cardDigits.slice(-4),
                 payment_currency: cardCurrency,
               }
@@ -372,7 +380,15 @@ export function BuyerEscrowClient({
               </span>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            {!isSignedIn && (
+              <Link
+                href={`/login?next=/p/${order.short_code}`}
+                className="inline-flex min-h-[36px] items-center rounded-full border border-neutral-800 bg-[#090D16] px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition hover:border-[#00C853] hover:text-white"
+              >
+                Sign in
+              </Link>
+            )}
             <ThemeToggle />
             <span className="rounded-lg border border-neutral-800 bg-[#090D16] px-2.5 py-1 font-mono text-xs font-bold text-[#00C853]">
               {formatOrderNumber(order.short_code)}
@@ -577,7 +593,7 @@ export function BuyerEscrowClient({
                       calculateKopoKopoCollectionFee(Number(order.delivery_fee))
                     )}{" "}
                     gateway fee) to reactivate this order and generate a fresh
-                    4-digit Release PIN.
+                    5-digit Release PIN.
                   </p>
                   {order.rejection_reason && (
                     <p className="mt-1.5 text-[11px] text-amber-800">
@@ -593,6 +609,34 @@ export function BuyerEscrowClient({
               />
               <div>
                 <label
+                  htmlFor="buyer_email"
+                  className="block text-xs font-semibold uppercase tracking-wide text-slate-400"
+                >
+                  Email Address (for 5-Digit Release PIN &amp; Timer Alerts)
+                </label>
+                <div className="relative mt-1.5">
+                  <Mail className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 text-slate-400" />
+                  <input
+                    id="buyer_email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    placeholder="johndoe@gmail.com"
+                    value={buyerEmail}
+                    onChange={(e) => setBuyerEmail(e.target.value)}
+                    className="w-full rounded-xl border border-neutral-800 bg-black py-3 pr-3.5 pl-10 text-sm text-white outline-none focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
+                  />
+                </div>
+                {!isSignedIn && (
+                  <p className="mt-1 text-[11px] text-slate-400">
+                    Guest checkout enabled for your privacy — no account
+                    required.
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
                   htmlFor="buyer_phone"
                   className="block text-xs font-semibold uppercase tracking-wide text-slate-400"
                 >
@@ -600,7 +644,7 @@ export function BuyerEscrowClient({
                     ? "M-Pesa Phone Number"
                     : selectedPaymentMethod === "airtel_money"
                       ? "Airtel Money Phone Number"
-                      : "SMS Phone Number (for 4-Digit Release PIN)"}
+                      : "Contact Phone Number (for Order Updates)"}
                 </label>
                 <div className="relative mt-1.5">
                   <Smartphone className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 text-slate-400" />
@@ -793,24 +837,6 @@ export function BuyerEscrowClient({
                       </div>
                     </div>
 
-                    <div>
-                      <label
-                        htmlFor="card_email"
-                        className="block text-xs font-semibold text-slate-300"
-                      >
-                        Email (for receipt)
-                      </label>
-                      <input
-                        id="card_email"
-                        type="email"
-                        autoComplete="email"
-                        required
-                        placeholder="jane@example.com"
-                        value={cardEmail}
-                        onChange={(e) => setCardEmail(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-neutral-800 bg-[#090D16] px-3 py-2.5 text-sm text-white outline-none focus:border-[#00C853]"
-                      />
-                    </div>
                   </div>
                 )}
               </div>
@@ -848,7 +874,7 @@ export function BuyerEscrowClient({
 
               <p className="text-center text-[11px] leading-relaxed text-slate-400">
                 Money stays in PayOnDrop escrow until your order is delivered
-                and you share your 4-digit Release PIN.
+                and you share your 5-digit Release PIN.
               </p>
             </form>
           )}
@@ -992,22 +1018,32 @@ export function BuyerEscrowClient({
 
               {actionTab === "delivered" && (
                 <div className="space-y-3">
-                  <div className="rounded-xl border border-[#00C853]/40 bg-gradient-to-br from-[#00C853]/15 via-[#090D16] to-[#0D9488]/15 p-4">
+                  <div className="amoled-pin-card rounded-xl border border-[#00C853]/40 bg-gradient-to-br from-[#00C853]/15 via-[#090D16] to-[#0D9488]/15 p-4">
                     <div className="flex items-start gap-2.5">
                       <MessageSquareLock className="mt-0.5 h-5 w-5 shrink-0 text-[#00C853]" />
                       <div>
                         <p className="text-sm font-bold text-white">
-                          4-Digit Release PIN Active
+                          5-Digit Release PIN Active
                         </p>
                         <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                          Your <strong className="text-[#00C853]">one-time 4-digit Release PIN</strong> has
-                          been sent via SMS to{" "}
+                          Your{" "}
+                          <strong className="text-[#00C853]">
+                            one-time 5-digit Release PIN
+                          </strong>{" "}
+                          and order details for{" "}
+                          <strong className="font-mono text-white">
+                            {formatOrderNumber(order.short_code)}
+                          </strong>{" "}
+                          have been sent to your email{" "}
                           <span className="font-mono font-semibold text-white">
-                            {order.buyer_phone ?? "your phone number"}
+                            {order.buyer_email ||
+                              buyerEmail ||
+                              defaultBuyerEmail ||
+                              "on file"}
                           </span>
-                          . If the order is delivered in good condition, simply
-                          share this PIN upon delivery to mark the order as
-                          completed.
+                          . Once the seller confirms dispatch, your 48-hour
+                          delivery timer starts automatically. Share this PIN
+                          only after receiving and inspecting your order.
                         </p>
                         {testPin && (
                           <p className="mt-2.5 inline-block rounded-lg border border-[#00C853]/50 bg-black px-3 py-1.5 font-mono text-sm font-extrabold tracking-widest text-[#00C853]">

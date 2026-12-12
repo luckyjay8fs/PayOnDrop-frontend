@@ -509,6 +509,11 @@ export function AdminClient({
                               <span className="block text-[10px] text-slate-500">
                                 {order.buyer_phone ? `+${order.buyer_phone}` : "No phone"}
                                 {order.buyer_email ? ` · ${order.buyer_email}` : ""}
+                                {!order.buyer_id && order.buyer_phone && (
+                                  <span className="ml-1 rounded bg-slate-100 px-1 py-0.5 font-semibold text-slate-600">
+                                    Guest
+                                  </span>
+                                )}
                               </span>
                               {order.rider_phone && (
                                 <span className="block text-[10px] text-slate-400">

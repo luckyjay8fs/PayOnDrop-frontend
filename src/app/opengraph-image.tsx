@@ -105,7 +105,7 @@ export default function OpenGraphImage() {
         >
           <span>payondrop.com</span>
           <span style={{ color: "#34D399" }}>•</span>
-          <span style={{ color: "#A7F3D0" }}>Verified 4-Digit Release PIN</span>
+          <span style={{ color: "#A7F3D0" }}>Verified 5-Digit Release PIN</span>
         </div>
       </div>
     ),

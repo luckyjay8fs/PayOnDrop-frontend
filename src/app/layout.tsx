@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "PayOnDrop — Secure Pay-on-Delivery Escrow",
     description:
-      "Protected pay-on-delivery escrow links for social commerce. Inspect your order first before sharing your 4-digit Release PIN.",
+      "Protected pay-on-delivery escrow links for social commerce. Inspect your order first before sharing your 5-digit Release PIN.",
     siteName: "PayOnDrop",
     type: "website",
   },

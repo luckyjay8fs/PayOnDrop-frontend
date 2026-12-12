@@ -27,6 +27,10 @@ export const TERMS_SECTIONS: LegalSection[] = [
         label: "Zero Dispute Mediation & Seller's Choice of Delivery",
         text: "PayOnDrop is strictly a technology provider. We are not a party to the sale, do not own or inspect any merchandise, do not manage or control how the seller delivers the order (courier, parcel, rider, or pickup — delivery method is solely the seller's choice), and do not mediate post-delivery disputes.",
       },
+      {
+        label: "Seller Accounts & Optional Guest Buyer Checkout",
+        text: "Sellers must sign in to a registered PayOnDrop account to generate escrow links, monitor orders, and withdraw earnings. Buyers may optionally sign in or check out as guests for privacy using their email address (for their 5-digit Release PIN and order tracking link) and phone number.",
+      },
     ],
   },
   {
@@ -56,22 +60,22 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     id: "pin-confirmation",
-    title: "1.3 Payment Confirmation, Seller Notification & 4-Digit Release PIN",
+    title: "1.3 Payment Confirmation, Seller Notification & 5-Digit Release PIN",
     paragraphs: [
       "When the buyer completes checkout, funds are held securely in PayOnDrop's Kopo Kopo escrow account until delivery is verified.",
     ],
     bullets: [
       {
         label: "Seller Dispatch Notification",
-        text: "PayOnDrop immediately sends an automated SMS notification and dashboard update confirming that funds are secured in escrow so the seller can dispatch the order using their chosen delivery method. The seller does not receive withdrawable cash until delivery is confirmed.",
+        text: "PayOnDrop immediately sends an automated email and dashboard notification (plus SMS where configured) confirming that funds are secured in escrow so the seller can dispatch the order using their chosen Courier / Delivery Method. The seller does not receive withdrawable cash until delivery is confirmed.",
       },
       {
-        label: "Inspect Before Sharing PIN",
-        text: "A unique 4-digit Release PIN is sent to the buyer via SMS. The buyer must physically inspect the delivered order before sharing the 4-digit PIN to confirm order delivery.",
+        label: "Inspect Before Sharing 5-Digit PIN",
+        text: "A unique one-time 5-digit Release PIN is sent to the buyer's email address (whether signed in or checking out as a guest) at zero SMS cost worldwide. The buyer must physically inspect the delivered order before sharing the 5-digit PIN to confirm order delivery.",
       },
       {
         label: "Finality of PIN Verification",
-        text: "Sharing or entering the 4-digit PIN confirms full satisfaction with the item. Once verified, Item Price + Delivery Fee are immediately and irreversibly credited to the seller's in-app wallet. No post-PIN refunds or disputes are supported.",
+        text: "Sharing or entering the 5-digit PIN confirms full satisfaction with the item. Once verified, Item Price + Delivery Fee are immediately and irreversibly credited to the seller's in-app wallet. No post-PIN refunds or disputes are supported.",
       },
     ],
   },
@@ -79,7 +83,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
     id: "rejection",
     title: "1.4 Rejection on Delivery, Returns & Replacement Orders",
     paragraphs: [
-      'If the buyer is not satisfied with the order upon inspection at delivery (and before sharing the 4-digit PIN), the buyer must tap "Reject Order on Delivery" on their order link, select a return/replacement preference, and submit a brief rejection reason (minimum 3 characters).',
+      'If the buyer is not satisfied with the order upon inspection at delivery (and before sharing the 5-digit PIN), the buyer must tap "Reject Order on Delivery" on their order link, select a return/replacement preference, and submit a brief rejection reason (minimum 3 characters).',
       "Upon rejection, the seller is notified immediately via SMS and dashboard update, and the rejected order must be returned to the seller or designated delivery contact.",
     ],
     bullets: [
@@ -89,7 +93,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
       },
       {
         label: "Option B — Request a Replacement Item (Same Order Number)",
-        text: "If the buyer opts to receive another or replacement item instead of an immediate refund, 100% of the Item Price remains held safely in escrow under the same Order Number (POD-...) while the first Delivery Fee is credited to the seller. The buyer pays a new Delivery Fee (plus gateway processing fee) on the same order link to reactivate delivery and generate a fresh 4-digit Release PIN.",
+        text: "If the buyer opts to receive another or replacement item instead of an immediate refund, 100% of the Item Price remains held safely in escrow under the same Order Number (POD-...) while the first Delivery Fee is credited to the seller. The buyer pays a new Delivery Fee (plus gateway processing fee) on the same order link to reactivate delivery and generate a fresh 5-digit Release PIN.",
       },
       {
         label: "Non-Refundable Fees",
@@ -106,11 +110,11 @@ export const TERMS_SECTIONS: LegalSection[] = [
     bullets: [
       {
         label: "48-Hour Delivery Window",
-        text: 'Once a seller marks an order as dispatched, the buyer has 48 hours to inspect the order and either share the 4-digit Release PIN, tap "Reject Order on Delivery," or tap "Order Not Delivered."',
+        text: 'Once a seller marks an order as dispatched, the buyer has 48 hours to inspect the order and either share the 5-digit Release PIN, tap "Reject Order on Delivery," or tap "Order Not Delivered."',
       },
       {
         label: "PIN Validity & 3-Attempt Lockout",
-        text: "Your 4-digit Release PIN is a one-time code valid only while the order is active (paid_held, dispatched, or not_received within the grace period). PIN verification locks after 3 failed attempts to prevent brute-force guessing, and the PIN is permanently wiped once the order is completed, rejected, or refunded.",
+        text: "Your 5-digit Release PIN is a one-time code valid only while the order is active (paid_held, dispatched, or not_received within the grace period). PIN verification locks after 3 failed attempts to prevent brute-force guessing, and the PIN is permanently wiped once the order is completed, rejected, or refunded.",
       },
       {
         label: "Reporting Non-Delivery",
@@ -229,8 +233,8 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
         text: "Initiating checkout payments, processing seller withdrawals, and routing buyer refunds strictly back to the original payment method via Kopo Kopo.",
       },
       {
-        label: "Transactional Alerts",
-        text: "Sending automated SMS notifications (payment confirmations to sellers, 4-digit Release PINs to buyers, and delivery verification links for dispatched orders) via Africa's Talking.",
+        label: "Transactional Alerts & 5-Digit Release PINs",
+        text: "Sending automated email notifications (5-digit Release PINs to the buyer's signed-in email, 48-hour delivery and 12-hour grace timer alerts, and seller escrow confirmations) and optional SMS alerts for local delivery coordination.",
       },
       {
         label: "Audit Trail & Safety Compliance",
@@ -251,11 +255,11 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       },
       {
         label: "PIN Encryption",
-        text: "Your 4-digit Release PIN is stored exclusively as a cryptographic SHA-256 hash and is permanently wiped from the database once the order is completed, rejected, or refunded.",
+        text: "Your 5-digit Release PIN is stored exclusively as a cryptographic SHA-256 hash and is permanently wiped from the database once the order is completed, rejected, or refunded.",
       },
       {
         label: "Core Infrastructure Partners",
-        text: "Data is shared only with Supabase (database & auth), Kopo Kopo (payment processing & payouts), and Africa's Talking (SMS delivery) strictly as needed to complete your transaction.",
+        text: "Data is shared only with Supabase (database & auth), Kopo Kopo (payment processing & payouts), and our transactional email / SMS providers strictly as needed to complete your transaction.",
       },
     ],
   },
@@ -278,14 +282,14 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
 export const HOW_IT_WORKS_STEPS = [
   {
     step: "Step 1: Pay Safely via Checkout Link",
-    body: "The seller sends you a PayOnDrop checkout link showing the item photo, item price, and delivery fee. You pay via M-Pesa, Airtel Money, or Card. Your money is held safely in escrow — the seller gets an instant SMS confirming payment is secured so they can dispatch your order, but cannot withdraw the cash yet.",
+    body: "The seller sends you a PayOnDrop checkout link showing the item photo, item price, and delivery fee. You pay via M-Pesa, Airtel Money, or Card. Your money is held safely in escrow — the seller gets an instant notification confirming payment is secured so they can dispatch your order, but cannot withdraw the cash yet.",
   },
   {
     step: "Step 2: Receive & Inspect Your Order",
-    body: "The seller dispatches your order using their chosen delivery method, and you receive a secret 4-digit Release PIN via SMS. When your order arrives, open the package and inspect the item thoroughly while keeping your PIN private.",
+    body: "The seller dispatches your order using their chosen Courier / Delivery Method, and you receive a secret 5-digit Release PIN in your signed-in email (plus a 48-hour delivery timer). When your order arrives, open the package and inspect the item thoroughly while keeping your PIN private.",
   },
   {
     step: "Step 3: Release, Reject, or Report Non-Delivery",
-    body: "Happy with the order? Share your 4-digit PIN upon delivery to release funds to the seller. Not what you ordered? Keep your PIN secret, tap 'Reject Order on Delivery', return the order, and choose either an automatic refund of the Item Price or a replacement order (new delivery fee + 0.8% protection fee apply). Order never arrived? Tap 'Order Not Delivered' before the 48-hour window ends for a 12-hour seller grace period and automatic full refund if still undelivered.",
+    body: "Happy with the order? Share your 5-digit PIN upon delivery to release funds to the seller. Not what you ordered? Keep your PIN secret, tap 'Reject Order on Delivery', return the order, and choose either an automatic refund of the Item Price or a replacement order (new delivery fee + 0.8% protection fee apply). Order never arrived? Tap 'Order Not Delivered' before the 48-hour window ends for a 12-hour seller grace period and automatic full refund if still undelivered.",
   },
 ] as const;

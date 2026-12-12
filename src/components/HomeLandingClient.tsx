@@ -7,10 +7,8 @@ import {
   Calculator,
   CheckCircle2,
   Lock,
-  ShieldCheck,
-  Smartphone,
-  Truck,
 } from "lucide-react";
+import { HowItWorksFlow } from "@/components/HowItWorksFlow";
 import { PayOnDropLogo } from "@/components/PayOnDropLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import {
@@ -115,7 +113,7 @@ export function HomeLandingClient() {
             Lock buyer funds in escrow before dispatch. Works with any{" "}
             <strong className="text-slate-200">Courier / Delivery Method</strong>{" "}
             — Rider, Courier, Postal, Matatu parcel, or In-Person Handover.
-            Release funds only when the buyer shares their 4-digit PIN.
+            Release funds only when the buyer shares their 5-digit PIN.
           </p>
 
           {/* Payment Method Badges */}
@@ -133,6 +131,11 @@ export function HomeLandingClient() {
               <span>Visa / Mastercard (3DS)</span>
             </div>
           </div>
+        </section>
+
+        {/* Interactive How PayOnDrop Works Visual Flow */}
+        <section className="mx-auto max-w-md px-4 pb-8">
+          <HowItWorksFlow />
         </section>
 
         {/* Live Interactive Fee Calculator Card */}
@@ -214,58 +217,16 @@ export function HomeLandingClient() {
           </div>
         </section>
 
-        {/* 3-Step Visual Flow */}
-        <section className="mx-auto max-w-3xl px-4 pb-10">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-[#14B8A6]">
-            How PayOnDrop Works
-          </h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-teal-950/60 bg-[#090D16] p-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#00C853]/15 text-[#00C853]">
-                <Smartphone className="h-4 w-4" />
-              </div>
-              <p className="mt-3 text-sm font-bold text-white">
-                1. Create Link
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                Snap a quick item photo, set price &amp; delivery fee, and share
-                your link on WhatsApp, Instagram, or TikTok.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-teal-950/60 bg-[#090D16] p-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#14B8A6]/15 text-[#14B8A6]">
-                <ShieldCheck className="h-4 w-4" />
-              </div>
-              <p className="mt-3 text-sm font-bold text-white">
-                2. Escrow Held
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                Buyer pays via M-Pesa, Airtel Money, or Card. Funds lock safely
-                while you dispatch via your Courier / Delivery Method.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-teal-950/60 bg-[#090D16] p-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#00C853]/15 text-[#00C853]">
-                <Truck className="h-4 w-4" />
-              </div>
-              <p className="mt-3 text-sm font-bold text-white">
-                3. 4-Digit PIN Release
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                Buyer inspects at handover and shares their 4-digit PIN to
-                release funds—or rejects for an instant refund.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-900 bg-[#090D16] px-4 py-3 text-xs text-slate-400">
+        <section className="mx-auto max-w-md px-4 pb-10">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-900 bg-[#090D16] px-4 py-3 text-xs text-slate-400">
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="h-3.5 w-3.5 text-[#00C853]" />
               48h Delivery Window + 12h Grace Net
             </span>
-            <div className="flex items-center gap-4 font-semibold">
+            <div className="flex items-center gap-3.5 font-semibold">
+              <Link href="/how-it-works" className="hover:text-white">
+                How It Works
+              </Link>
               <Link href="/terms" className="hover:text-white">
                 Terms
               </Link>

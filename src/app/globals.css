@@ -44,12 +44,24 @@ html.light .bg-neutral-800 {
   background-color: #e2e8f0 !important;
 }
 
-html.light .bg-\[\#090D16\] {
+html.light .bg-\[\#090D16\],
+html.light .bg-\[\#0D1622\] {
   background-color: #ffffff !important;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 
-html.light .text-white {
+html.light .bg-\[\#0D1622\]\/60 {
+  background-color: #f1f5f9 !important;
+}
+
+html.light .amoled-pin-card {
+  background-image: none !important;
+  background-color: #ecfdf5 !important;
+}
+
+html.light .text-white,
+html.light .hover\:text-white:hover,
+html.light .focus\:text-white:focus {
   color: #0f172a !important;
 }
 
@@ -65,6 +77,15 @@ html.light .text-slate-300 {
 
 html.light .text-slate-400 {
   color: #64748b !important;
+}
+
+html.light .text-amber-200 {
+  color: #92400e !important;
+}
+
+html.light .text-rose-200,
+html.light .text-rose-300 {
+  color: #9f1239 !important;
 }
 
 html.light .border-neutral-900,

@@ -44,7 +44,7 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
 
   function appendDigit(digit: string) {
     if (isLocked || loading) return;
-    setPin((prev) => (prev.length < 4 ? `${prev}${digit}` : prev));
+    setPin((prev) => (prev.length < 5 ? `${prev}${digit}` : prev));
   }
 
   function backspacePin() {
@@ -65,8 +65,8 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
     }
 
     const cleanPin = pin.trim();
-    if (!/^\d{4}$/.test(cleanPin)) {
-      setError("Enter the 4-digit Release PIN from the buyer.");
+    if (!/^\d{5}$/.test(cleanPin)) {
+      setError("Enter the 5-digit Release PIN from the buyer.");
       return;
     }
 
@@ -193,22 +193,22 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
                     className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400"
                   >
                     <KeyRound className="h-3.5 w-3.5 text-[#00C853]" />
-                    4-Digit Buyer Release PIN
+                    5-Digit Buyer Release PIN
                   </label>
                   <span className="text-[11px] font-semibold text-[#FFB300]">
                     {Math.max(0, 3 - attemptsUsed)} of 3 tries left
                   </span>
                 </div>
 
-                {/* Sunlight-readable 4-box PIN display */}
-                <div className="mt-2 grid grid-cols-4 gap-2.5">
-                  {[0, 1, 2, 3].map((slot) => {
+                {/* Sunlight-readable 5-box PIN display */}
+                <div className="mt-2 grid grid-cols-5 gap-2">
+                  {[0, 1, 2, 3, 4].map((slot) => {
                     const char = pin[slot] ?? "";
                     const isActive = pin.length === slot && !isLocked;
                     return (
                       <div
                         key={slot}
-                        className={`flex h-14 items-center justify-center rounded-xl border-2 bg-black font-mono text-3xl font-extrabold transition ${
+                        className={`flex h-14 items-center justify-center rounded-xl border-2 bg-black font-mono text-2xl font-extrabold transition ${
                           char
                             ? "border-[#00C853] text-[#00C853] shadow-[0_0_16px_rgba(0,200,83,0.2)]"
                             : isActive
@@ -227,14 +227,14 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
                   id="release-pin"
                   type="text"
                   inputMode="numeric"
-                  pattern="\d{4}"
-                  maxLength={4}
+                  pattern="\d{5}"
+                  maxLength={5}
                   required
                   disabled={isLocked || loading}
-                  placeholder="Or type 4-digit PIN"
+                  placeholder="Or type 5-digit PIN"
                   value={pin}
                   onChange={(e) =>
-                    setPin(e.target.value.replace(/\D/g, "").slice(0, 4))
+                    setPin(e.target.value.replace(/\D/g, "").slice(0, 5))
                   }
                   className="mt-2.5 w-full rounded-xl border border-neutral-800 bg-black py-2.5 text-center font-mono text-sm font-bold tracking-[0.35em] text-white outline-none focus:border-[#00C853] disabled:opacity-50"
                 />
@@ -288,7 +288,7 @@ export function RiderVerifyClient({ initialOrder }: RiderVerifyClientProps) {
 
               <button
                 type="submit"
-                disabled={loading || isLocked || pin.length !== 4}
+                disabled={loading || isLocked || pin.length !== 5}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#00C853] px-4 py-3.5 text-base font-extrabold text-black shadow-[0_0_20px_rgba(0,200,83,0.25)] transition hover:bg-[#10B981] disabled:opacity-50"
               >
                 {loading ? (
