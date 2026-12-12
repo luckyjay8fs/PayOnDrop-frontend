@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
+import { convertKesToCurrency } from "@/lib/currency";
 import { formatOrderNumber, normalizeKenyanPhone } from "@/lib/escrow";
 import { settlePaidOrderAndNotify } from "@/lib/payment-settlement";
 import { createServiceRoleClient } from "@/lib/supabase/server";
@@ -11,6 +12,7 @@ interface StkPushBody {
   short_code?: unknown;
   buyer_phone?: unknown;
   payment_method?: unknown;
+  payment_currency?: unknown;
   cardholder_name?: unknown;
   buyer_email?: unknown;
 }
@@ -105,6 +107,15 @@ export async function POST(request: Request) {
       Number(typedOrder.delivery_fee) +
       Number(typedOrder.gateway_fee) +
       Number(typedOrder.platform_fee);
+    const quote =
+      paymentMethod === "card"
+        ? convertKesToCurrency(
+            checkoutTotalKes,
+            typeof body.payment_currency === "string"
+              ? body.payment_currency
+              : "KES"
+          )
+        : { currency: "KES", amount: checkoutTotalKes, fxRate: 1 };
 
     const kopoBaseUrl =
       process.env.KOPOKOPO_BASE_URL?.trim() || "https://sandbox.kopokopo.com";
@@ -183,6 +194,9 @@ export async function POST(request: Request) {
           buyer_phone: normalizedPhone,
           payment_method: paymentMethod,
           payment_reference: paymentReference,
+          payment_currency: quote.currency,
+          payment_amount: quote.amount,
+          fx_rate: quote.fxRate,
           kopo_kopo_ref: paymentReference,
         })
         .eq("id", typedOrder.id);
@@ -203,6 +217,9 @@ export async function POST(request: Request) {
       buyerPhone: normalizedPhone,
       paymentMethod,
       paymentReference,
+      paymentCurrency: quote.currency,
+      paymentAmount: quote.amount,
+      fxRate: quote.fxRate,
       buyerEmail,
     });
 

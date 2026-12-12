@@ -24,6 +24,11 @@ import {
   formatTimestamp,
   normalizeKenyanPhone,
 } from "@/lib/escrow";
+import {
+  SUPPORTED_CARD_CURRENCIES,
+  convertKesToCurrency,
+  formatCurrencyAmount,
+} from "@/lib/currency";
 import { createClient } from "@/lib/supabase/client";
 import type { Order, OrderStatus, PaymentMethod } from "@/lib/types";
 import { StatusBadge } from "./StatusBadge";
@@ -63,6 +68,7 @@ export function BuyerEscrowClient({
   const [cardNumber, setCardNumber] = useState("");
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvc, setCardCvc] = useState("");
+  const [cardCurrency, setCardCurrency] = useState("KES");
   const [loading, setLoading] = useState(false);
   const [actionTab, setActionTab] = useState<
     "delivered" | "reject" | "not_delivered"
@@ -123,6 +129,12 @@ export function BuyerEscrowClient({
     0,
     Number(order.item_price) + Number(order.delivery_fee)
   );
+  const activeChargeKes =
+    order.status === "replacement_pending"
+      ? Number(order.delivery_fee) +
+        calculateKopoKopoCollectionFee(Number(order.delivery_fee))
+      : buyerTotalKes;
+  const cardQuote = convertKesToCurrency(activeChargeKes, cardCurrency);
 
   async function handlePay(e: React.FormEvent) {
     e.preventDefault();
@@ -192,6 +204,7 @@ export function BuyerEscrowClient({
                 cardholder_name: cardholderName.trim(),
                 buyer_email: cardEmail.trim(),
                 card_last4: cardDigits.slice(-4),
+                payment_currency: cardCurrency,
               }
             : {}),
         }),
@@ -462,24 +475,36 @@ export function BuyerEscrowClient({
                   </p>
                 )}
                 {order.item_images && order.item_images.length > 0 && (
-                  <div className="flex gap-2 overflow-x-auto">
-                    {order.item_images.map((url, idx) => (
-                      <a
-                        key={`${url}-${idx}`}
-                        href={url}
+                  <>
+                    <div className="flex gap-2 overflow-x-auto">
+                      {order.item_images.map((url, idx) => (
+                        <a
+                          key={`${url}-${idx}`}
+                          href={url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-200"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={url}
+                            alt={order.item_name}
+                            className="h-full w-full object-cover"
+                          />
+                        </a>
+                      ))}
+                    </div>
+                    <p className="text-[11px] text-slate-500">
+                      Seller-uploaded photo(s) are locked to this order record.{" "}
+                      <Link
+                        href="/terms#prohibited"
                         target="_blank"
-                        rel="noreferrer"
-                        className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-200"
+                        className="font-semibold text-emerald-700 underline"
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={url}
-                          alt={order.item_name}
-                          className="h-full w-full object-cover"
-                        />
-                      </a>
-                    ))}
-                  </div>
+                        Prohibited Items Policy
+                      </Link>
+                    </p>
+                  </>
                 )}
               </div>
             )
@@ -604,6 +629,49 @@ export function BuyerEscrowClient({
                         <CardsIcon />
                         <Lock className="h-4 w-4 text-slate-500" />
                       </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="card_currency"
+                        className="block text-xs font-semibold text-slate-800"
+                      >
+                        Card billing currency
+                      </label>
+                      <select
+                        id="card_currency"
+                        value={cardCurrency}
+                        onChange={(e) => setCardCurrency(e.target.value)}
+                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
+                      >
+                        {SUPPORTED_CARD_CURRENCIES.map((c) => (
+                          <option key={c.code} value={c.code}>
+                            {c.code} — {c.label} ({c.symbol})
+                          </option>
+                        ))}
+                      </select>
+                      <div className="mt-2 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700 ring-1 ring-slate-200">
+                        <span>
+                          Total in{" "}
+                          <strong className="font-mono text-slate-900">
+                            {cardQuote.currency}
+                          </strong>
+                        </span>
+                        <span className="font-mono font-bold text-emerald-700">
+                          {formatCurrencyAmount(
+                            cardQuote.amount,
+                            cardQuote.currency
+                          )}
+                        </span>
+                      </div>
+                      {cardQuote.currency !== "KES" && (
+                        <p className="mt-1 text-[11px] text-slate-500">
+                          Locked FX rate: 1 KES = {cardQuote.fxRate}{" "}
+                          {cardQuote.currency} · Escrow ledger settles in{" "}
+                          {formatKes(activeChargeKes)}; card refunds return in{" "}
+                          {cardQuote.currency}.
+                        </p>
+                      )}
                     </div>
 
                     <div>
@@ -754,17 +822,22 @@ export function BuyerEscrowClient({
                   <Lock className="h-4 w-4" />
                 )}
                 {order.status === "replacement_pending"
-                  ? `Pay Delivery Fee (${formatKes(
-                      Number(order.delivery_fee) +
-                        calculateKopoKopoCollectionFee(
-                          Number(order.delivery_fee)
-                        )
-                    )}) & Reactivate`
+                  ? `Pay Delivery Fee (${
+                      selectedPaymentMethod === "card"
+                        ? formatCurrencyAmount(
+                            cardQuote.amount,
+                            cardQuote.currency
+                          )
+                        : formatKes(activeChargeKes)
+                    }) & Reactivate`
                   : selectedPaymentMethod === "mpesa"
                     ? "Pay Safely with M-Pesa"
                     : selectedPaymentMethod === "airtel_money"
                       ? "Pay Safely with Airtel Money"
-                      : "Pay Safely with Card"}
+                      : `Pay ${formatCurrencyAmount(
+                          cardQuote.amount,
+                          cardQuote.currency
+                        )} with Card`}
               </button>
 
               <p className="text-center text-[11px] leading-relaxed text-slate-500">
@@ -1191,7 +1264,16 @@ export function BuyerEscrowClient({
                   <strong className="font-mono text-slate-900">
                     {order.payment_reference}
                   </strong>{" "}
-                  ({(order.payment_method ?? "mpesa").toUpperCase()})
+                  ({(order.payment_method ?? "mpesa").toUpperCase()}
+                  {order.payment_currency &&
+                  order.payment_currency !== "KES" &&
+                  order.payment_amount != null
+                    ? ` · ${formatCurrencyAmount(
+                        Number(order.payment_amount),
+                        order.payment_currency
+                      )}`
+                    : ""}
+                  )
                 </span>
               )}
             </div>

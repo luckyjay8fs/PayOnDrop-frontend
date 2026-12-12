@@ -27,6 +27,9 @@ export async function settlePaidOrderAndNotify(params: {
   buyerPhone: string;
   paymentMethod: PaymentMethod;
   paymentReference: string;
+  paymentCurrency?: string;
+  paymentAmount?: number | null;
+  fxRate?: number;
   buyerEmail?: string | null;
 }): Promise<SettlePaidOrderResult | null> {
   const {
@@ -35,6 +38,9 @@ export async function settlePaidOrderAndNotify(params: {
     buyerPhone,
     paymentMethod,
     paymentReference,
+    paymentCurrency,
+    paymentAmount,
+    fxRate,
     buyerEmail: explicitBuyerEmail,
   } = params;
 
@@ -51,6 +57,9 @@ export async function settlePaidOrderAndNotify(params: {
       kopo_kopo_ref: paymentReference,
       payment_method: paymentMethod,
       payment_reference: paymentReference,
+      payment_currency: paymentCurrency ?? "KES",
+      payment_amount: paymentAmount ?? null,
+      fx_rate: fxRate ?? 1,
     })
     .eq("id", order.id)
     .in("status", ["requested", "link_sent"])

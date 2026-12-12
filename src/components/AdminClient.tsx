@@ -19,6 +19,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
+import { formatCurrencyAmount } from "@/lib/currency";
 import {
   formatCountdown,
   formatKes,
@@ -473,21 +474,54 @@ export function AdminClient({
                           )}
                         </td>
                         <td className="py-2.5 pr-3">
-                          <span className="block font-semibold text-slate-900">
-                            {order.item_name}
-                          </span>
-                          <span className="block text-[10px] text-slate-500">
-                            {order.buyer_phone ? `+${order.buyer_phone}` : "No phone"}
-                            {order.buyer_email ? ` · ${order.buyer_email}` : ""}
-                          </span>
-                          {order.rider_phone && (
-                            <span className="block text-[10px] text-slate-400">
-                              Delivery: +{order.rider_phone}
-                            </span>
-                          )}
+                          <div className="flex items-start gap-2.5">
+                            {order.item_images && order.item_images.length > 0 ? (
+                              <a
+                                href={order.item_images[0]}
+                                target="_blank"
+                                rel="noreferrer"
+                                title={`${order.item_images.length} photo(s)`}
+                                className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-50"
+                              >
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={order.item_images[0]}
+                                  alt={order.item_name}
+                                  className="h-full w-full object-cover"
+                                />
+                              </a>
+                            ) : (
+                              <span
+                                title="No photo attached"
+                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 text-amber-600"
+                              >
+                                <ImageOff className="h-4 w-4" />
+                              </span>
+                            )}
+                            <div>
+                              <span className="block font-semibold text-slate-900">
+                                {order.item_name}
+                              </span>
+                              <span className="block text-[10px] text-slate-500">
+                                {order.buyer_phone ? `+${order.buyer_phone}` : "No phone"}
+                                {order.buyer_email ? ` · ${order.buyer_email}` : ""}
+                              </span>
+                              {order.rider_phone && (
+                                <span className="block text-[10px] text-slate-400">
+                                  Delivery: +{order.rider_phone}
+                                </span>
+                              )}
+                            </div>
+                          </div>
                         </td>
                         <td className="py-2.5 pr-3 text-[11px] font-semibold uppercase text-slate-600">
                           {order.payment_method ?? "mpesa"}
+                          {order.payment_currency &&
+                            order.payment_currency !== "KES" && (
+                              <span className="ml-1 rounded bg-slate-100 px-1 py-0.5 font-mono text-[10px] text-slate-700">
+                                {order.payment_currency}
+                              </span>
+                            )}
                         </td>
                         <td className="py-2.5 pr-3 text-[11px] text-slate-700">
                           <span className="block font-bold text-slate-900">
@@ -498,6 +532,17 @@ export function AdminClient({
                             0.8%: {formatKes(order.platform_fee)} · GW:{" "}
                             {formatKes(order.gateway_fee)}
                           </span>
+                          {order.payment_currency &&
+                            order.payment_currency !== "KES" &&
+                            order.payment_amount != null && (
+                              <span className="block text-[10px] font-medium text-indigo-700">
+                                Charged:{" "}
+                                {formatCurrencyAmount(
+                                  Number(order.payment_amount),
+                                  order.payment_currency
+                                )}
+                              </span>
+                            )}
                         </td>
                         <td className="py-2.5 pr-3 font-mono text-[11px]">
                           {order.status === "dispatched" ? (

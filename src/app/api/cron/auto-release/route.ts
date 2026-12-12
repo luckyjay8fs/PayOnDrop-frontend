@@ -250,11 +250,18 @@ export async function GET(request: Request) {
       !process.env.KOPOKOPO_CLIENT_SECRET?.trim();
 
     let refundGatewayRef: string | null = null;
+    const refundCurrency = order.payment_currency ?? "KES";
+    const refundFxRate = Number(order.fx_rate ?? 1) || 1;
+    const refundPaymentAmount =
+      refundCurrency === "KES"
+        ? refundAmount
+        : Number((refundAmount * refundFxRate).toFixed(2));
+
     if (refundAmount > 0) {
       if (useMock) {
         refundGatewayRef = `K2REFUNDMOCK-${order.short_code.toUpperCase()}`;
         console.log(
-          `[MOCK REFUND] Refunded KES ${refundAmount} to original ${paymentMethod}`
+          `[MOCK REFUND] Refunded ${refundCurrency} ${refundPaymentAmount} (KES ${refundAmount}) to original ${paymentMethod}`
         );
       } else {
         const kopoBaseUrl =
@@ -356,6 +363,9 @@ export async function GET(request: Request) {
           payment_reference: paymentReference,
           buyer_phone: order.buyer_phone,
           refund_amount: refundAmount,
+          refund_currency: refundCurrency,
+          refund_payment_amount: refundPaymentAmount,
+          fx_rate: refundFxRate,
           refund_gateway_ref: refundGatewayRef,
         },
       },

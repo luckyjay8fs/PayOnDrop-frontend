@@ -65,6 +65,7 @@ export function CreateEscrowForm({
   ]);
 
   const [deliveryInput, setDeliveryInput] = useState("200");
+  const [complianceAttested, setComplianceAttested] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
@@ -168,6 +169,14 @@ export function CreateEscrowForm({
         setError("Price must be greater than KES 0.");
         return;
       }
+      const hasExistingPrefillPhotos =
+        Boolean(prefillOrder?.item_images && prefillOrder.item_images.length > 0);
+      if (imageFiles.length === 0 && !hasExistingPrefillPhotos) {
+        setError(
+          "Please upload at least 1 clear photo of the item before creating an escrow link."
+        );
+        return;
+      }
     } else {
       for (let i = 0; i < draftItems.length; i += 1) {
         const d = draftItems[i];
@@ -180,6 +189,19 @@ export function CreateEscrowForm({
           return;
         }
       }
+      if (!draftItems.some((d) => d.files.length > 0)) {
+        setError(
+          "Please upload at least 1 clear photo of the item(s) before creating an escrow link."
+        );
+        return;
+      }
+    }
+
+    if (!complianceAttested) {
+      setError(
+        "Please confirm that the item(s) are accurately pictured and comply with PayOnDrop's Prohibited Items policy."
+      );
+      return;
     }
 
     setSubmitting(true);
@@ -200,11 +222,16 @@ export function CreateEscrowForm({
       let requestBody: Record<string, unknown>;
 
       if (entryMode === "single") {
-        const uploadedUrls = await uploadImages(
-          supabase,
-          session.user.id,
-          imageFiles
-        );
+        const uploadedUrls =
+          imageFiles.length > 0
+            ? await uploadImages(supabase, session.user.id, imageFiles)
+            : (prefillOrder?.item_images ?? []);
+        if (uploadedUrls.length === 0) {
+          setError(
+            "Photo upload failed or no visible item photo was attached. Please try uploading again."
+          );
+          return;
+        }
         requestBody = {
           item_name: itemName.trim(),
           item_description: itemDescription.trim() || undefined,
@@ -212,6 +239,7 @@ export function CreateEscrowForm({
           item_price: Math.round(itemsTotalKes),
           delivery_fee: Math.round(deliveryFeeKes),
           fee_payer: "buyer",
+          compliance_attested: true,
         };
       } else {
         const items: OrderItem[] = [];
@@ -224,10 +252,17 @@ export function CreateEscrowForm({
             images: urls,
           });
         }
+        if (!items.some((it) => (it.images?.length ?? 0) > 0)) {
+          setError(
+            "Photo upload failed or no visible item photo was attached. Please try uploading again."
+          );
+          return;
+        }
         requestBody = {
           items,
           delivery_fee: Math.round(deliveryFeeKes),
           fee_payer: "buyer",
+          compliance_attested: true,
         };
       }
 
@@ -259,6 +294,7 @@ export function CreateEscrowForm({
       setPriceInput("");
       setDraftItems([createDraftItem(), createDraftItem()]);
       setDeliveryInput("200");
+      setComplianceAttested(false);
       onClearPrefill?.();
     } catch (err) {
       setError(
@@ -404,7 +440,8 @@ export function CreateEscrowForm({
                 htmlFor="item_description"
                 className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
               >
-                Item Description &amp; Photos (Optional)
+                Item Description &amp; Visible Photos{" "}
+                <span className="text-rose-600">*</span>
               </label>
               <input
                 id="item_description"
@@ -424,6 +461,10 @@ export function CreateEscrowForm({
                 }
                 className="mt-2 block w-full text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200"
               />
+              <p className="mt-1 text-[11px] text-slate-500">
+                Upload at least 1 clear photo of the actual item (max 4).
+                Required for buyer inspection and prohibited-items compliance.
+              </p>
             </div>
           </>
         ) : (
@@ -485,6 +526,9 @@ export function CreateEscrowForm({
                   className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-emerald-500"
                 />
 
+                <label className="block text-[11px] font-medium text-slate-600">
+                  Item photo(s){idx === 0 ? " (at least 1 order photo required)" : ""}
+                </label>
                 <input
                   type="file"
                   accept="image/*"
@@ -566,6 +610,27 @@ export function CreateEscrowForm({
             </span>
           </div>
         </div>
+
+        <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs text-slate-700">
+          <input
+            type="checkbox"
+            checked={complianceAttested}
+            onChange={(e) => setComplianceAttested(e.target.checked)}
+            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+          />
+          <span>
+            I confirm the uploaded photo(s) accurately show the actual item(s)
+            and comply with PayOnDrop&apos;s{" "}
+            <Link
+              href="/terms#prohibited"
+              target="_blank"
+              className="font-semibold text-emerald-700 underline"
+            >
+              Prohibited Items Policy
+            </Link>{" "}
+            (no illegal, counterfeit, stolen, or dangerous goods).
+          </span>
+        </label>
 
         {error && (
           <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">

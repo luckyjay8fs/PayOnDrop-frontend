@@ -145,9 +145,23 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     id: "prohibited",
-    title: "1.7 Prohibited Items & Acceptable Use",
+    title: "1.7 Prohibited Items, Mandatory Item Photos & Acceptable Use",
     paragraphs: [
-      "You may not use PayOnDrop to sell, purchase, or deliver illegal goods, weapons, narcotics, counterfeit merchandise, stolen property, or regulated financial instruments. PayOnDrop reserves the right to suspend accounts or block links linked to suspected fraud or prohibited items.",
+      "You may not use PayOnDrop to sell, purchase, or deliver illegal goods, weapons, narcotics, counterfeit merchandise, stolen property, or regulated financial instruments. PayOnDrop reserves the right to suspend accounts, deactivate links, or hold funds pending review for suspected fraud or prohibited items.",
+    ],
+    bullets: [
+      {
+        label: "Mandatory Visible Item Photos",
+        text: "Before generating any PayOnDrop escrow link, sellers must upload at least one clear, accurate, and unedited photograph of the actual item(s) being sold and attest that the listing complies with this Prohibited Items Policy.",
+      },
+      {
+        label: "Visual Audit & Misrepresentation",
+        text: "Uploaded item photos are permanently attached to the order audit record for buyer pre-payment inspection, doorstep verification, and PayOnDrop Admin compliance spot-checks. Using fake, stock, or misleading images to conceal prohibited items results in immediate link deactivation and account suspension.",
+      },
+      {
+        label: "Lawful Cooperation",
+        text: "PayOnDrop may review order photos and audit logs to resolve disputes or comply with lawful regulatory and law-enforcement requests where illegal activity is suspected.",
+      },
     ],
   },
   {
@@ -171,6 +185,14 @@ export const TERMS_SECTIONS: LegalSection[] = [
       "Every transaction is permanently tracked by a unique PayOnDrop Order Number (POD-...) and payment gateway reference, with synchronized 48-hour delivery and 12-hour grace timers plus immutable timestamps visible across the Buyer page, Seller dashboard, and PayOnDrop Admin records for transparent complaint and refund verification.",
     ],
   },
+  {
+    id: "multi-currency",
+    title: "1.11 Multi-Currency Card Payments & FX Refunds",
+    paragraphs: [
+      "International Buyers paying by credit or debit card may select any supported billing currency (including KES, USD, EUR, GBP, CAD, AUD, AED, ZAR, UGX, TZS, and NGN). PayOnDrop displays the converted total and locked exchange rate at checkout while maintaining the underlying escrow ledger in Kenyan Shillings (KES).",
+      "If a multi-currency card order is rejected on delivery or auto-refunded after the 12-hour grace period, the eligible refund is returned in the Buyer's original card billing currency using the order's recorded exchange rate (or card-issuer conversion where applicable). Card-issuer foreign transaction fees, if any, are governed by the Buyer's issuing bank.",
+    ],
+  },
 ];
 
 export const PRIVACY_SECTIONS: LegalSection[] = [
@@ -191,7 +213,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       },
       {
         label: "Order & Audit Data",
-        text: "Item descriptions, item photos uploaded by sellers, pricing, payment references, rejection reasons, and timestamped order events.",
+        text: "Item descriptions, mandatory item photos uploaded by sellers, compliance attestations, pricing, payment references, rejection reasons, and timestamped order events.",
       },
     ],
   },
@@ -211,8 +233,8 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
         text: "Sending automated SMS notifications (payment confirmations to sellers, 4-digit Release PINs to buyers, and delivery verification links for dispatched orders) via Africa's Talking.",
       },
       {
-        label: "Audit Trail",
-        text: "Maintaining an immutable log of order events to enforce the 48-hour delivery window, 12-hour grace period, and doorstep rejection rules.",
+        label: "Audit Trail & Safety Compliance",
+        text: "Maintaining an immutable log of order events and seller-uploaded item photos to enforce the 48-hour delivery window, 12-hour grace period, doorstep rejection rules, and prohibited-items compliance.",
       },
     ],
   },
