@@ -5,8 +5,8 @@ import { AlertTriangle } from "lucide-react";
 import { BuyerEscrowClient } from "@/components/BuyerEscrowClient";
 import { formatKes, formatOrderNumber } from "@/lib/escrow";
 import { getSupabaseEnv } from "@/lib/supabase/config";
-import { createClient } from "@/lib/supabase/server";
-import type { Order } from "@/lib/types";
+import { createClient, createServiceRoleClient } from "@/lib/supabase/server";
+import type { Order, SellerBusinessSummary } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -133,12 +133,44 @@ export default async function BuyerEscrowPage({
       ? authData.user.user_metadata.phone
       : "";
 
+  let sellerBusiness: SellerBusinessSummary | undefined;
+  try {
+    const serviceClient = createServiceRoleClient();
+    const { data: bizRow } = await serviceClient
+      .from("profiles")
+      .select(
+        "business_name, business_category, business_description, business_gallery"
+      )
+      .eq("id", typedOrder.seller_id)
+      .maybeSingle();
+
+    if (bizRow) {
+      const typedBiz = bizRow as {
+        business_name?: string | null;
+        business_category?: string | null;
+        business_description?: string | null;
+        business_gallery?: string[] | null;
+      };
+      sellerBusiness = {
+        business_name: typedBiz.business_name ?? null,
+        business_category: typedBiz.business_category ?? null,
+        business_description: typedBiz.business_description ?? null,
+        business_gallery: Array.isArray(typedBiz.business_gallery)
+          ? typedBiz.business_gallery
+          : [],
+      };
+    }
+  } catch {
+    // Non-blocking if service role key is unavailable
+  }
+
   return (
     <BuyerEscrowClient
       initialOrder={typedOrder}
       defaultBuyerPhone={savedPhone}
       defaultBuyerEmail={authData.user?.email ?? ""}
       isSignedIn={Boolean(authData.user)}
+      sellerBusiness={sellerBusiness}
     />
   );
 }

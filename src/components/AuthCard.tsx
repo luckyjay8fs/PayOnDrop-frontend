@@ -19,14 +19,14 @@ interface AuthCardProps {
 }
 
 export function AuthCard({
-  portalLabel = "Seller Portal",
-  signInTitle = "Sign in to your dashboard",
-  signUpTitle = "Create seller account",
-  subtitle = "Manage escrow links, track payments, and dispatch orders.",
+  portalLabel = "PayOnDrop Account",
+  signInTitle = "Sign in to PayOnDrop",
+  signUpTitle = "Create PayOnDrop account",
+  subtitle = "For individuals, businesses & organizations — create payment links or track purchases with any personal or company email.",
   signInButtonLabel = "Sign In to Dashboard",
-  signUpButtonLabel = "Create Seller Account",
+  signUpButtonLabel = "Create Account",
   nextPath = "/dashboard",
-  emailPlaceholder = "shop@payondrop.com",
+  emailPlaceholder = "you@company.com or name@gmail.com",
 }: AuthCardProps) {
   const router = useRouter();
   const { isConfigured } = getSupabaseEnv();
@@ -34,6 +34,7 @@ export function AuthCard({
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [businessName, setBusinessName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
@@ -171,6 +172,9 @@ export function AuthCard({
               full_name: fullName,
               first_name: firstName.trim(),
               last_name: lastName.trim(),
+              ...(businessName.trim()
+                ? { business_name: businessName.trim() }
+                : {}),
               phone: normalizedPhone,
             },
           },
@@ -313,40 +317,62 @@ export function AuthCard({
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {mode === "signup" && (
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label
-                htmlFor="auth-first-name"
-                className="block text-sm font-medium text-slate-300"
-              >
-                First Name
-              </label>
-              <input
-                id="auth-first-name"
-                type="text"
-                required
-                autoComplete="given-name"
-                placeholder="Jane"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
-              />
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label
+                  htmlFor="auth-first-name"
+                  className="block text-sm font-medium text-slate-300"
+                >
+                  First Name
+                </label>
+                <input
+                  id="auth-first-name"
+                  type="text"
+                  required
+                  autoComplete="given-name"
+                  placeholder="Jane"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="auth-last-name"
+                  className="block text-sm font-medium text-slate-300"
+                >
+                  Last Name
+                </label>
+                <input
+                  id="auth-last-name"
+                  type="text"
+                  required
+                  autoComplete="family-name"
+                  placeholder="Kamau"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
+                />
+              </div>
             </div>
             <div>
               <label
-                htmlFor="auth-last-name"
+                htmlFor="auth-business-name"
                 className="block text-sm font-medium text-slate-300"
               >
-                Last Name
+                Business / Organization Name{" "}
+                <span className="text-xs font-normal text-slate-400">
+                  (optional)
+                </span>
               </label>
               <input
-                id="auth-last-name"
+                id="auth-business-name"
                 type="text"
-                required
-                autoComplete="family-name"
-                placeholder="Kamau"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
+                autoComplete="organization"
+                placeholder="e.g. Acme Supplies Ltd or Personal"
+                value={businessName}
+                onChange={(e) => setBusinessName(e.target.value)}
                 className="mt-1.5 w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-[#00C853] focus:ring-2 focus:ring-[#00C853]/20"
               />
             </div>

@@ -13,8 +13,11 @@ import {
 import Link from "next/link";
 import {
   calculateEscrowBreakdown,
+  DELIVERY_WINDOW_PRESETS,
+  formatDeliveryDuration,
   formatKes,
   formatOrderNumber,
+  getGracePeriodHours,
 } from "@/lib/escrow";
 import { createClient } from "@/lib/supabase/client";
 import type { Order, OrderItem } from "@/lib/types";
@@ -66,6 +69,7 @@ export function CreateEscrowForm({
   ]);
 
   const [deliveryInput, setDeliveryInput] = useState("200");
+  const [deliveryWindowHours, setDeliveryWindowHours] = useState<number>(48);
   const [complianceAttested, setComplianceAttested] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -239,6 +243,7 @@ export function CreateEscrowForm({
           item_images: uploadedUrls,
           item_price: Math.round(itemsTotalKes),
           delivery_fee: Math.round(deliveryFeeKes),
+          delivery_window_hours: deliveryWindowHours,
           fee_payer: "buyer",
           compliance_attested: true,
         };
@@ -262,6 +267,7 @@ export function CreateEscrowForm({
         requestBody = {
           items,
           delivery_fee: Math.round(deliveryFeeKes),
+          delivery_window_hours: deliveryWindowHours,
           fee_payer: "buyer",
           compliance_attested: true,
         };
@@ -295,6 +301,7 @@ export function CreateEscrowForm({
       setPriceInput("");
       setDraftItems([createDraftItem(), createDraftItem()]);
       setDeliveryInput("200");
+      setDeliveryWindowHours(48);
       setComplianceAttested(false);
       onClearPrefill?.();
     } catch (err) {
@@ -574,6 +581,38 @@ export function CreateEscrowForm({
             </div>
           </div>
         )}
+
+        <div>
+          <label
+            htmlFor="delivery-window-hours"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400"
+          >
+            Estimated Delivery Window (2h min – 2 weeks max)
+          </label>
+          <select
+            id="delivery-window-hours"
+            value={deliveryWindowHours}
+            onChange={(e) => setDeliveryWindowHours(Number(e.target.value))}
+            className="w-full min-h-[48px] rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-[#00C853]"
+          >
+            {DELIVERY_WINDOW_PRESETS.map((preset) => (
+              <option key={preset.hours} value={preset.hours}>
+                {preset.label}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1.5 text-[11px] text-slate-400">
+            Timer starts when you mark the order as dispatched (
+            <strong className="text-slate-200">
+              {formatDeliveryDuration(deliveryWindowHours)}
+            </strong>
+            ). If reported undelivered, a{" "}
+            <strong className="text-slate-200">
+              {getGracePeriodHours(deliveryWindowHours)}-hour grace period
+            </strong>{" "}
+            applies.
+          </p>
+        </div>
 
         <div className="rounded-xl border border-neutral-800 bg-black/70 p-3.5 text-xs">
           <div className="flex items-center justify-between text-slate-400">

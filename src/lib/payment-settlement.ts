@@ -74,13 +74,23 @@ export async function settlePaidOrderAndNotify(params: {
 
   const { data: sellerProfile } = await serviceClient
     .from("profiles")
-    .select("mpesa_phone")
+    .select("mpesa_phone, business_name, business_category")
     .eq("id", finalOrder.seller_id)
     .maybeSingle();
 
-  const sellerPhone =
-    (sellerProfile as { mpesa_phone?: string | null } | null)?.mpesa_phone ??
-    null;
+  const typedSellerProfile = sellerProfile as {
+    mpesa_phone?: string | null;
+    business_name?: string | null;
+    business_category?: string | null;
+  } | null;
+  const sellerPhone = typedSellerProfile?.mpesa_phone ?? null;
+  const sellerBusinessLine = typedSellerProfile?.business_name
+    ? `Seller / Business: ${typedSellerProfile.business_name}${
+        typedSellerProfile.business_category
+          ? ` (${typedSellerProfile.business_category})`
+          : ""
+      }`
+    : null;
 
   let sellerSms: SmsResult | null = null;
   if (sellerPhone) {
@@ -125,6 +135,7 @@ export async function settlePaidOrderAndNotify(params: {
         `PayOnDrop: Funds for Order ${orderNo} (${finalOrder.item_name}) are held safely in escrow.`,
         ``,
         `Order Number: ${orderNo}`,
+        ...(sellerBusinessLine ? [sellerBusinessLine] : []),
         `Item: ${finalOrder.item_name}`,
         `Item Price: KES ${Number(finalOrder.item_price)}`,
         `Delivery Fee: KES ${Number(finalOrder.delivery_fee)}`,

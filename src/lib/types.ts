@@ -14,10 +14,21 @@ export type OrderStatus =
   | "refunded"
   | "expired";
 
+export interface SellerBusinessSummary {
+  business_name?: string | null;
+  business_category?: string | null;
+  business_description?: string | null;
+  business_gallery?: string[];
+}
+
 export interface Profile {
   id: string;
   full_name: string | null;
   shop_name: string | null;
+  business_name?: string | null;
+  business_category?: string | null;
+  business_description?: string | null;
+  business_gallery?: string[];
   mpesa_phone: string | null;
   wallet_balance: number;
   role: "user" | "admin";
@@ -58,6 +69,8 @@ export interface Order {
   payment_amount?: number | null;
   fx_rate?: number | null;
   rejection_reason?: string | null;
+  delivery_window_hours?: number | null;
+  grace_period_hours?: number | null;
   grace_expires_at?: string | null;
   dispatched_at?: string | null;
   completed_at?: string | null;

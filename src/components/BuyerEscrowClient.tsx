@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertOctagon,
+  Building2,
   CheckCircle2,
   Clock,
   CreditCard,
@@ -19,10 +20,13 @@ import {
 } from "lucide-react";
 import {
   calculateKopoKopoCollectionFee,
+  clampDeliveryWindowHours,
   formatCountdown,
+  formatDeliveryDuration,
   formatKes,
   formatOrderNumber,
   formatTimestamp,
+  getGracePeriodHours,
   normalizeKenyanPhone,
 } from "@/lib/escrow";
 import {
@@ -31,7 +35,12 @@ import {
   formatCurrencyAmount,
 } from "@/lib/currency";
 import { createClient } from "@/lib/supabase/client";
-import type { Order, OrderStatus, PaymentMethod } from "@/lib/types";
+import type {
+  Order,
+  OrderStatus,
+  PaymentMethod,
+  SellerBusinessSummary,
+} from "@/lib/types";
 import { StatusBadge } from "./StatusBadge";
 import { PayOnDropMark } from "./PayOnDropLogo";
 import { ThemeToggle } from "./ThemeToggle";
@@ -62,11 +71,13 @@ export function BuyerEscrowClient({
   defaultBuyerPhone = "",
   defaultBuyerEmail = "",
   isSignedIn = false,
+  sellerBusiness,
 }: {
   initialOrder: Order;
   defaultBuyerPhone?: string;
   defaultBuyerEmail?: string;
   isSignedIn?: boolean;
+  sellerBusiness?: SellerBusinessSummary;
 }) {
   const [order, setOrder] = useState<Order>(initialOrder);
   const [buyerPhone, setBuyerPhone] = useState(defaultBuyerPhone);
@@ -530,6 +541,56 @@ export function BuyerEscrowClient({
             )
           )}
 
+          {/* Optional Seller Business / Storefront Showcase */}
+          {(sellerBusiness?.business_name ||
+            sellerBusiness?.business_category ||
+            sellerBusiness?.business_description ||
+            (sellerBusiness?.business_gallery?.length ?? 0) > 0) && (
+            <div className="mt-4 rounded-xl border border-teal-950/60 bg-black/70 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-white">
+                  <Building2 className="h-3.5 w-3.5 text-[#14B8A6]" />
+                  <span>
+                    {sellerBusiness?.business_name || "Verified Seller"}
+                  </span>
+                </div>
+                {sellerBusiness?.business_category && (
+                  <span className="rounded-full bg-[#14B8A6]/15 px-2 py-0.5 text-[10px] font-semibold text-[#14B8A6]">
+                    {sellerBusiness.business_category}
+                  </span>
+                )}
+              </div>
+              {sellerBusiness?.business_description && (
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+                  {sellerBusiness.business_description}
+                </p>
+              )}
+              {sellerBusiness?.business_gallery &&
+                sellerBusiness.business_gallery.length > 0 && (
+                  <div className="mt-2 flex gap-2 overflow-x-auto">
+                    {sellerBusiness.business_gallery.map((url, idx) => (
+                      <a
+                        key={`${url}-${idx}`}
+                        href={url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-neutral-800"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={url}
+                          alt={
+                            sellerBusiness.business_name ?? "Business showcase"
+                          }
+                          className="h-full w-full object-cover"
+                        />
+                      </a>
+                    ))}
+                  </div>
+                )}
+            </div>
+          )}
+
           {/* Price Breakdown */}
           <div className="mt-4 space-y-2 rounded-xl border border-neutral-800 bg-black/70 p-3.5 text-sm">
             <div className="flex justify-between text-slate-400">
@@ -888,7 +949,10 @@ export function BuyerEscrowClient({
                 <div className="flex items-center justify-between rounded-xl border border-[#14B8A6]/40 bg-[#14B8A6]/10 px-3.5 py-2.5 text-xs text-[#14B8A6]">
                   <div className="flex items-center gap-2 font-semibold">
                     <Clock className="h-4 w-4" />
-                    <span>48h Delivery Window</span>
+                    <span>
+                      {formatDeliveryDuration(order.delivery_window_hours)}{" "}
+                      Delivery Window
+                    </span>
                   </div>
                   <span className="font-mono font-bold text-white">
                     {nowMs !== null
@@ -896,7 +960,12 @@ export function BuyerEscrowClient({
                           new Date(
                             order.dispatched_at ?? order.updated_at
                           ).getTime() +
-                            48 * 60 * 60 * 1000,
+                            clampDeliveryWindowHours(
+                              order.delivery_window_hours
+                            ) *
+                              60 *
+                              60 *
+                              1000,
                           nowMs
                         )
                       : "--h --m --s"}
@@ -909,7 +978,8 @@ export function BuyerEscrowClient({
                   <div className="flex items-center justify-between gap-2 font-bold">
                     <span className="flex items-center gap-1.5">
                       <Clock className="h-4 w-4" />
-                      12h Seller Grace Period
+                      {getGracePeriodHours(order.delivery_window_hours)}h Seller
+                      Grace Period
                     </span>
                     <span className="font-mono text-sm font-extrabold text-white">
                       {nowMs !== null
@@ -917,16 +987,22 @@ export function BuyerEscrowClient({
                             order.grace_expires_at
                               ? new Date(order.grace_expires_at).getTime()
                               : new Date(order.updated_at).getTime() +
-                                  12 * 60 * 60 * 1000,
+                                  getGracePeriodHours(
+                                    order.delivery_window_hours
+                                  ) *
+                                    60 *
+                                    60 *
+                                    1000,
                             nowMs
                           )
                         : "--h --m --s"}
                     </span>
                   </div>
                   <p className="mt-1.5 leading-relaxed text-amber-200">
-                    Auto-release paused. Seller has 12 hours to complete
-                    delivery or you will receive an automatic refund of your
-                    Item Price + Delivery Fee.
+                    Auto-release paused. Seller has{" "}
+                    {getGracePeriodHours(order.delivery_window_hours)} hours to
+                    complete delivery or you will receive an automatic refund of
+                    your Item Price + Delivery Fee.
                   </p>
                 </div>
               )}
@@ -991,10 +1067,11 @@ export function BuyerEscrowClient({
                   <div className="rounded-xl border border-[#FFB300]/40 bg-[#FFB300]/10 p-3 text-xs text-amber-200">
                     <p className="font-semibold">
                       Order {formatOrderNumber(order.short_code)}: Pauses
-                      auto-release and notifies the seller with a 12-hour grace
-                      period to complete order delivery. If still undelivered,
-                      your Item Price + Delivery Fee will be refunded (0.8%
-                      Protection Fee is non-refundable).
+                      auto-release and notifies the seller with a{" "}
+                      {getGracePeriodHours(order.delivery_window_hours)}-hour
+                      grace period to complete order delivery. If still
+                      undelivered, your Item Price + Delivery Fee will be
+                      refunded (0.8% Protection Fee is non-refundable).
                     </p>
                     <div className="mt-2.5 flex gap-2">
                       <button
@@ -1041,7 +1118,8 @@ export function BuyerEscrowClient({
                               defaultBuyerEmail ||
                               "on file"}
                           </span>
-                          . Once the seller confirms dispatch, your 48-hour
+                          . Once the seller confirms dispatch, your{" "}
+                          {formatDeliveryDuration(order.delivery_window_hours)}{" "}
                           delivery timer starts automatically. Share this PIN
                           only after receiving and inspecting your order.
                         </p>

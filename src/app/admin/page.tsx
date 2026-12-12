@@ -2,7 +2,12 @@ import { redirect } from "next/navigation";
 import { AdminClient } from "@/components/AdminClient";
 import { getSupabaseEnv } from "@/lib/supabase/config";
 import { createClient, createServiceRoleClient } from "@/lib/supabase/server";
-import type { Order, OrderEvent, WalletTransaction } from "@/lib/types";
+import type {
+  Order,
+  OrderEvent,
+  SellerBusinessSummary,
+  WalletTransaction,
+} from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +66,9 @@ export default async function AdminPage() {
         .select("platform_revenue_balance")
         .eq("id", 1)
         .maybeSingle(),
-      serviceClient.from("profiles").select("wallet_balance"),
+      serviceClient
+        .from("profiles")
+        .select("id, wallet_balance, business_name, business_category"),
     ]);
 
   const orders = (ordersRes.data as Order[]) ?? [];
@@ -81,9 +88,26 @@ export default async function AdminPage() {
       (sum, o) => sum + Number(o.item_price) + Number(o.delivery_fee),
       0
     );
-  const totalUserWalletBalance = (
-    (profilesRes.data as Array<{ wallet_balance: number }> | null) ?? []
-  ).reduce((sum, p) => sum + Number(p.wallet_balance || 0), 0);
+  const profileRows =
+    (profilesRes.data as Array<{
+      id: string;
+      wallet_balance: number;
+      business_name?: string | null;
+      business_category?: string | null;
+    }> | null) ?? [];
+  const totalUserWalletBalance = profileRows.reduce(
+    (sum, p) => sum + Number(p.wallet_balance || 0),
+    0
+  );
+  const sellerBusinessMap: Record<string, SellerBusinessSummary> = {};
+  for (const p of profileRows) {
+    if (p.business_name || p.business_category) {
+      sellerBusinessMap[p.id] = {
+        business_name: p.business_name ?? null,
+        business_category: p.business_category ?? null,
+      };
+    }
+  }
 
   return (
     <AdminClient
@@ -91,6 +115,7 @@ export default async function AdminPage() {
       initialEvents={(eventsRes.data as OrderEvent[]) ?? []}
       initialFeeLedger={(walletTxRes.data as WalletTransaction[]) ?? []}
       initialPayoutLedger={(payoutTxRes.data as WalletTransaction[]) ?? []}
+      sellerBusinessMap={sellerBusinessMap}
       platformRevenueBalance={platformBalance}
       lockedEscrowKes={lockedEscrowKes}
       totalUserWalletBalance={totalUserWalletBalance}

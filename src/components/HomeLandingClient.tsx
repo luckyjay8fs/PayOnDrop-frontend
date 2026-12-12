@@ -99,13 +99,13 @@ export function HomeLandingClient() {
         <section className="mx-auto max-w-3xl px-4 pt-7 pb-6 sm:pt-10">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-teal-900/60 bg-[#090D16] px-3 py-1 text-[11px] font-semibold text-[#14B8A6]">
             <Lock className="h-3 w-3 text-[#00C853]" />
-            Instagram · WhatsApp · TikTok · Facebook · X
+            Individuals · Businesses · Social Sellers
           </div>
 
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
             Safe Pay-on-Delivery Links for{" "}
             <span className="bg-gradient-to-r from-[#00C853] to-[#14B8A6] bg-clip-text text-transparent">
-              Social Sellers Worldwide.
+              Sellers &amp; Businesses Worldwide.
             </span>
           </h1>
 
@@ -221,7 +221,7 @@ export function HomeLandingClient() {
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-900 bg-[#090D16] px-4 py-3 text-xs text-slate-400">
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="h-3.5 w-3.5 text-[#00C853]" />
-              48h Delivery Window + 12h Grace Net
+              24/7 Live Escrow · 24h Cycle Windows (2h–2w) + Grace Net
             </span>
             <div className="flex items-center gap-3.5 font-semibold">
               <Link href="/how-it-works" className="hover:text-white">

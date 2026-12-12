@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
-import { formatOrderNumber } from "@/lib/escrow";
+import { clampDeliveryWindowHours, formatOrderNumber } from "@/lib/escrow";
 import { resolveRegisteredUserEmail, sendServerEmail } from "@/lib/email";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import type { Order } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
-
-const FORTY_EIGHT_HOURS_MS = 48 * 60 * 60 * 1000;
 
 async function creditProfileWallet(
   serviceClient: ReturnType<typeof createServiceRoleClient>,
@@ -86,20 +84,17 @@ export async function GET(request: Request) {
   const serviceClient = createServiceRoleClient();
   const now = new Date();
   const nowIso = now.toISOString();
-  const releaseCutoffIso = new Date(
-    now.getTime() - FORTY_EIGHT_HOURS_MS
-  ).toISOString();
 
   let releasedCount = 0;
   let refundedCount = 0;
 
-  // Case A: 48-Hour Auto-Release to Seller
-  const { data: staleDispatched, error: dispatchedQueryError } =
+  // Case A: Dynamic Delivery Window Auto-Release to Seller (2h min – 2 weeks max)
+  const { data: dispatchedOrders, error: dispatchedQueryError } =
     await serviceClient
       .from("orders")
       .select("*")
       .eq("status", "dispatched")
-      .lt("dispatched_at", releaseCutoffIso);
+      .not("dispatched_at", "is", null);
 
   if (dispatchedQueryError) {
     return NextResponse.json(
@@ -108,7 +103,17 @@ export async function GET(request: Request) {
     );
   }
 
-  for (const order of (staleDispatched as Order[] | null) ?? []) {
+  const staleDispatched = ((dispatchedOrders as Order[] | null) ?? []).filter(
+    (order) => {
+      const dispatchedMs = new Date(
+        order.dispatched_at ?? order.updated_at
+      ).getTime();
+      const windowHours = clampDeliveryWindowHours(order.delivery_window_hours);
+      return dispatchedMs + windowHours * 60 * 60 * 1000 < now.getTime();
+    }
+  );
+
+  for (const order of staleDispatched) {
     const { data: claimedOrder, error: claimError } = await serviceClient
       .from("orders")
       .update({

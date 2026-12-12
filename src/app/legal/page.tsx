@@ -32,9 +32,9 @@ export default function LegalHubPage() {
             Terms &amp; Conditions of Service
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-slate-600">
-            Covers non-custodial escrow via Kopo Kopo, fee breakdown, 4-digit
-            Release PIN finality, doorstep rejections, 48h/12h safety net, and
-            seller withdrawals.
+            Covers non-custodial escrow via Kopo Kopo, fee breakdown, 5-digit
+            Release PIN finality, doorstep rejections, 24/7 rolling delivery
+            &amp; tiered grace net, and seller withdrawals.
           </p>
         </Link>
 
@@ -69,7 +69,7 @@ export default function LegalHubPage() {
         <div className="mt-3 grid gap-3 text-xs sm:grid-cols-3">
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5">
             <p className="font-bold text-emerald-900">
-              PIN Verified or 48h Auto-Release
+              PIN Verified or Window Auto-Release
             </p>
             <p className="mt-1 text-slate-700">
               Seller wallet receives 100% of Item Price + Delivery Fee
@@ -85,7 +85,7 @@ export default function LegalHubPage() {
           </div>
           <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3.5">
             <p className="font-bold text-amber-900">
-              Order Not Delivered (12h Grace Expired)
+              Order Not Delivered (Grace Expired)
             </p>
             <p className="mt-1 text-slate-700">
               Buyer receives 100% of Item Price + Delivery Fee automatically to

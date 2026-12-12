@@ -6,7 +6,7 @@ import { DashboardClient } from "@/components/DashboardClient";
 import { ensureSellerProfile } from "@/lib/sellers";
 import { getSupabaseEnv } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import type { Order, WalletTransaction } from "@/lib/types";
+import type { Order, SellerBusinessSummary, WalletTransaction } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +15,8 @@ export default async function DashboardPage() {
 
   if (!isConfigured) {
     return (
-      <div className="min-h-dvh flex items-center justify-center bg-slate-50 px-4">
-        <div className="w-full max-w-md rounded-2xl border border-amber-200 bg-white p-6 shadow-sm">
+      <div className="min-h-screen flex items-center justify-center bg-black px-4 text-white">
+        <div className="w-full max-w-md rounded-2xl border border-[#FFB300]/40 bg-[#090D16] p-6">
           <div className="flex items-center gap-2 text-amber-700">
             <AlertTriangle className="h-5 w-5" />
             <h1 className="text-base font-bold">Supabase Not Configured</h1>
@@ -66,11 +66,11 @@ export default async function DashboardPage() {
 
   if (!savedPhone) {
     return (
-      <div className="min-h-dvh flex flex-col justify-center bg-slate-50 px-4 py-8">
+      <div className="min-h-screen flex flex-col justify-center bg-black px-4 py-8 text-white">
         <div className="mx-auto w-full max-w-md">
           <Link
             href="/"
-            className="mb-6 flex items-center justify-center gap-2 text-slate-900"
+            className="mb-6 flex items-center justify-center gap-2 text-white"
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
               <ShieldCheck className="h-5 w-5" />
@@ -85,15 +85,26 @@ export default async function DashboardPage() {
 
   await ensureSellerProfile(supabase, user);
 
-  const [ordersRes, profileRes, walletTxRes] = await Promise.all([
+  const buyerFilterExpr = user.email
+    ? `buyer_id.eq.${user.id},buyer_email.eq.${user.email}`
+    : `buyer_id.eq.${user.id}`;
+
+  const [ordersRes, buyerOrdersRes, profileRes, walletTxRes] = await Promise.all([
     supabase
       .from("orders")
       .select("*")
       .eq("seller_id", user.id)
       .order("created_at", { ascending: false }),
     supabase
+      .from("orders")
+      .select("*")
+      .or(buyerFilterExpr)
+      .order("created_at", { ascending: false }),
+    supabase
       .from("profiles")
-      .select("wallet_balance, mpesa_phone")
+      .select(
+        "wallet_balance, mpesa_phone, business_name, business_category, business_description, business_gallery"
+      )
       .eq("id", user.id)
       .maybeSingle(),
     supabase
@@ -108,13 +119,28 @@ export default async function DashboardPage() {
   const profileRow = profileRes.data as {
     wallet_balance?: number | string | null;
     mpesa_phone?: string | null;
+    business_name?: string | null;
+    business_category?: string | null;
+    business_description?: string | null;
+    business_gallery?: string[] | null;
   } | null;
+
+  const initialBusiness: SellerBusinessSummary = {
+    business_name: profileRow?.business_name ?? null,
+    business_category: profileRow?.business_category ?? null,
+    business_description: profileRow?.business_description ?? null,
+    business_gallery: Array.isArray(profileRow?.business_gallery)
+      ? profileRow.business_gallery
+      : [],
+  };
 
   return (
     <DashboardClient
       userId={user.id}
-      userEmail={user.email ?? "Seller"}
+      userEmail={user.email ?? "Account"}
       initialOrders={(ordersRes.data as Order[]) ?? []}
+      initialBuyerOrders={(buyerOrdersRes.data as Order[]) ?? []}
+      initialBusiness={initialBusiness}
       initialWalletBalance={Number(profileRow?.wallet_balance ?? 0)}
       defaultMpesaPhone={profileRow?.mpesa_phone ?? savedPhone}
       initialWalletTransactions={(walletTxRes.data as WalletTransaction[]) ?? []}

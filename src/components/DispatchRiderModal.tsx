@@ -162,7 +162,7 @@ export function DispatchRiderModal({
               htmlFor="dispatch_buyer_email"
               className="block text-xs font-semibold uppercase tracking-wide text-slate-400"
             >
-              Buyer Email (for 48h Dispatch &amp; Grace Alerts)
+              Buyer Email (for Dispatch &amp; Grace Alerts)
             </label>
             <input
               id="dispatch_buyer_email"

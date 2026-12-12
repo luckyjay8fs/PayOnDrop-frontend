@@ -19,19 +19,24 @@ import {
   Wallet,
 } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
+import { PayOnDropMark } from "@/components/PayOnDropLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { formatCurrencyAmount } from "@/lib/currency";
 import {
+  clampDeliveryWindowHours,
   formatCountdown,
+  formatDeliveryDuration,
   formatKes,
   formatOrderNumber,
   formatTimestamp,
+  getGracePeriodHours,
 } from "@/lib/escrow";
 import { createClient } from "@/lib/supabase/client";
 import type {
   Order,
   OrderEvent,
   OrderStatus,
+  SellerBusinessSummary,
   WalletTransaction,
 } from "@/lib/types";
 
@@ -40,6 +45,7 @@ interface AdminClientProps {
   initialEvents: OrderEvent[];
   initialFeeLedger: WalletTransaction[];
   initialPayoutLedger: WalletTransaction[];
+  sellerBusinessMap?: Record<string, SellerBusinessSummary>;
   platformRevenueBalance: number;
   lockedEscrowKes: number;
   totalUserWalletBalance: number;
@@ -54,6 +60,7 @@ export function AdminClient({
   initialEvents,
   initialFeeLedger,
   initialPayoutLedger,
+  sellerBusinessMap = {},
   platformRevenueBalance,
   lockedEscrowKes,
   totalUserWalletBalance,
@@ -185,20 +192,20 @@ export function AdminClient({
   return (
     <div className="min-h-screen bg-black text-white pb-12 amoled-admin">
       <header className="sticky top-0 z-20 border-b border-neutral-900 bg-black/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-teal-950/60 bg-[#090D16] text-[#00C853]">
-              <ShieldAlert className="h-5 w-5" />
-            </span>
-            <div>
-              <span className="block text-sm font-bold leading-none text-white">
-                PayOnDrop Revenue &amp; Reconciliation
+        <div className="mx-auto flex max-w-md items-center justify-between gap-2 px-4 py-3 md:max-w-4xl">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <PayOnDropMark className="h-8 w-8 shrink-0" />
+            <div className="min-w-0">
+              <span className="block truncate text-sm font-bold leading-none text-white">
+                Admin Reconciliation
               </span>
-              <span className="text-[11px] text-slate-400">{adminEmail}</span>
+              <span className="block truncate text-[11px] text-slate-400">
+                {adminEmail}
+              </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             <ThemeToggle />
             <Link
               href="/dashboard"
@@ -211,7 +218,7 @@ export function AdminClient({
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-5 px-4 pt-5">
+      <main className="mx-auto max-w-md space-y-4 px-4 pt-4 md:max-w-4xl">
         {!hasServiceRoleKey && (
           <div className="rounded-xl border border-[#FFB300]/40 bg-[#FFB300]/10 px-4 py-2.5 text-xs text-[#FFB300]">
             <strong>Heads up:</strong> Set{" "}
@@ -322,30 +329,30 @@ export function AdminClient({
           </div>
         )}
 
-        <div className="flex gap-2 border-b border-slate-200 pb-3">
+        <div className="grid grid-cols-2 gap-2 border-b border-slate-200 pb-3">
           <button
             type="button"
             onClick={() => setTab("ledger")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+            className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition sm:text-sm ${
               tab === "ledger"
-                ? "bg-slate-900 text-white shadow-xs"
+                ? "bg-[#00C853] text-black shadow-xs"
                 : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
             }`}
           >
-            <Wallet className="h-4 w-4" />
-            Platform Fee Ledger
+            <Wallet className="h-4 w-4 shrink-0" />
+            <span className="truncate">Fee Ledger</span>
           </button>
           <button
             type="button"
             onClick={() => setTab("disputes")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+            className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition sm:text-sm ${
               tab === "disputes"
-                ? "bg-slate-900 text-white shadow-xs"
+                ? "bg-[#00C853] text-black shadow-xs"
                 : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
             }`}
           >
-            <AlertTriangle className="h-4 w-4" />
-            Not Delivered &amp; Rejected ({flaggedOrders.length})
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span className="truncate">Disputes ({flaggedOrders.length})</span>
           </button>
         </div>
 
@@ -441,9 +448,9 @@ export function AdminClient({
                     key={st}
                     type="button"
                     onClick={() => setOrderStatusFilter(st)}
-                    className={`rounded-lg px-2.5 py-1 capitalize transition ${
+                    className={`min-h-[34px] rounded-lg px-2.5 py-1 capitalize transition ${
                       orderStatusFilter === st
-                        ? "bg-slate-900 text-white"
+                        ? "bg-[#00C853] text-black font-bold"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                     }`}
                   >
@@ -506,12 +513,26 @@ export function AdminClient({
                               <span className="block font-semibold text-slate-900">
                                 {order.item_name}
                               </span>
+                              {sellerBusinessMap[order.seller_id]?.business_name && (
+                                <span className="block text-[10px] font-semibold text-teal-600">
+                                  {sellerBusinessMap[order.seller_id].business_name}
+                                  {sellerBusinessMap[order.seller_id].business_category
+                                    ? ` · ${sellerBusinessMap[order.seller_id].business_category}`
+                                    : ""}
+                                </span>
+                              )}
                               <span className="block text-[10px] text-slate-500">
                                 {order.buyer_phone ? `+${order.buyer_phone}` : "No phone"}
                                 {order.buyer_email ? ` · ${order.buyer_email}` : ""}
-                                {!order.buyer_id && order.buyer_phone && (
-                                  <span className="ml-1 rounded bg-slate-100 px-1 py-0.5 font-semibold text-slate-600">
-                                    Guest
+                                {(order.buyer_phone || order.buyer_email) && (
+                                  <span
+                                    className={`ml-1 rounded px-1 py-0.5 font-semibold ${
+                                      order.buyer_id
+                                        ? "bg-emerald-50 text-emerald-700"
+                                        : "bg-slate-100 text-slate-600"
+                                    }`}
+                                  >
+                                    {order.buyer_id ? "Registered" : "Guest"}
                                   </span>
                                 )}
                               </span>
@@ -556,26 +577,40 @@ export function AdminClient({
                         <td className="py-2.5 pr-3 font-mono text-[11px]">
                           {order.status === "dispatched" ? (
                             <span className="font-bold text-sky-700">
-                              48h:{" "}
+                              {formatDeliveryDuration(
+                                order.delivery_window_hours
+                              )}
+                              :{" "}
                               {nowMs !== null
                                 ? formatCountdown(
                                     new Date(
                                       order.dispatched_at ?? order.updated_at
                                     ).getTime() +
-                                      48 * 60 * 60 * 1000,
+                                      clampDeliveryWindowHours(
+                                        order.delivery_window_hours
+                                      ) *
+                                        60 *
+                                        60 *
+                                        1000,
                                     nowMs
                                   )
                                 : "--h --m --s"}
                             </span>
                           ) : order.status === "not_received" ? (
                             <span className="font-bold text-orange-700">
-                              12h:{" "}
+                              {getGracePeriodHours(order.delivery_window_hours)}
+                              h:{" "}
                               {nowMs !== null
                                 ? formatCountdown(
                                     order.grace_expires_at
                                       ? new Date(order.grace_expires_at).getTime()
                                       : new Date(order.updated_at).getTime() +
-                                          12 * 60 * 60 * 1000,
+                                          getGracePeriodHours(
+                                            order.delivery_window_hours
+                                          ) *
+                                            60 *
+                                            60 *
+                                            1000,
                                     nowMs
                                   )
                                 : "--h --m --s"}
@@ -670,7 +705,7 @@ export function AdminClient({
                   <code className="font-mono">delivery_fee</code> to the seller.
                   Orders reported as not delivered auto-refund{" "}
                   <code className="font-mono">item_price + delivery_fee</code>{" "}
-                  after the 12-hour grace period.
+                  after the tiered grace period (2h, 6h, 12h, or 24h).
                 </p>
               </div>
             ) : (
@@ -726,7 +761,8 @@ export function AdminClient({
                         {order.grace_expires_at &&
                           order.status === "not_received" && (
                             <p className="mt-1 text-xs font-semibold text-amber-700">
-                              12h Grace Expires:{" "}
+                              {getGracePeriodHours(order.delivery_window_hours)}h
+                              Grace Expires:{" "}
                               {formatTimestamp(order.grace_expires_at)}
                             </p>
                           )}

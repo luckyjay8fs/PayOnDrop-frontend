@@ -289,7 +289,7 @@ export function HowItWorksFlow() {
             3. Order Dispatched &amp; Secret PIN
           </p>
           <span className="rounded-full border border-[#0D9488]/60 bg-black px-2 py-0.5 font-mono text-[10px] font-bold text-[#14B8A6]">
-            48h Timer
+            2h–2w Timer
           </span>
         </div>
 
@@ -337,7 +337,7 @@ export function HowItWorksFlow() {
         </div>
 
         <p className="mt-2.5 text-center text-xs text-[#94A3B8]">
-          Courier / Delivery Method · Buyer gets private email PIN + 48h window
+          Courier / Delivery Method · Buyer gets private email PIN + 2h–2w window
         </p>
       </div>
 
@@ -456,7 +456,9 @@ export function HowItWorksFlow() {
               refunded to Buyer; Delivery Fee to Seller.
             </li>
             <li>
-              <strong className="text-white">Not Received (48h+12h):</strong>{" "}
+              <strong className="text-white">
+                Not Received (+2h–24h grace):
+              </strong>{" "}
               100% Item + Delivery Fee refunded.
             </li>
           </ul>

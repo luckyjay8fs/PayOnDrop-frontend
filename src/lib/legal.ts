@@ -28,8 +28,12 @@ export const TERMS_SECTIONS: LegalSection[] = [
         text: "PayOnDrop is strictly a technology provider. We are not a party to the sale, do not own or inspect any merchandise, do not manage or control how the seller delivers the order (courier, parcel, rider, or pickup — delivery method is solely the seller's choice), and do not mediate post-delivery disputes.",
       },
       {
-        label: "Seller Accounts & Optional Guest Buyer Checkout",
-        text: "Sellers must sign in to a registered PayOnDrop account to generate escrow links, monitor orders, and withdraw earnings. Buyers may optionally sign in or check out as guests for privacy using their email address (for their 5-digit Release PIN and order tracking link) and phone number.",
+        label: "Universal Accounts & Optional Guest Buyer Checkout",
+        text: "Anyone — individuals, businesses, or organizations using any personal or company email — may create a PayOnDrop account to sell, manage local or international deliveries, and track purchases across separate Selling and Buying dashboards. Buyers may also check out as guests for privacy using their email address (for their 5-digit Release PIN and order link) and phone number.",
+      },
+      {
+        label: "Optional Business / Storefront Showcase",
+        text: "Businesses (such as hotels, restaurants, or retail shops) may optionally add a Business Name, Nature of Business, service description, and menu/catalog thumbnails to display on their payment links and buyer emails. PayOnDrop does not independently verify, endorse, or guarantee merchant business claims or hospitality/retail services.",
       },
     ],
   },
@@ -109,20 +113,20 @@ export const TERMS_SECTIONS: LegalSection[] = [
     ],
     bullets: [
       {
-        label: "48-Hour Delivery Window",
-        text: 'Once a seller marks an order as dispatched, the buyer has 48 hours to inspect the order and either share the 5-digit Release PIN, tap "Reject Order on Delivery," or tap "Order Not Delivered."',
+        label: "24/7 Rolling Delivery Window (2h – 2 Weeks)",
+        text: 'PayOnDrop operates 24 hours a day, 7 days a week across all timezones. When creating an escrow link, the seller selects an estimated delivery window between 2 hours (minimum) and 2 weeks / 336 hours (maximum) (e.g. 2 hours, 6 hours, 24-hour cycle / 1 day, 48 hours, 3 days, 1 week, or 2 weeks). Once the seller marks the order as dispatched, the live countdown runs continuously in 24-hour cycles (including nights, weekends, and holidays), and the buyer has that full window to inspect the order and either share the 5-digit Release PIN, tap "Reject Order on Delivery," or tap "Order Not Delivered."',
       },
       {
         label: "PIN Validity & 3-Attempt Lockout",
         text: "Your 5-digit Release PIN is a one-time code valid only while the order is active (paid_held, dispatched, or not_received within the grace period). PIN verification locks after 3 failed attempts to prevent brute-force guessing, and the PIN is permanently wiped once the order is completed, rejected, or refunded.",
       },
       {
-        label: "Reporting Non-Delivery",
-        text: 'If the order has not arrived, the buyer must tap "Order Not Delivered" before the 48-hour window expires. This pauses automatic payout and gives the seller a final 12-hour grace period to complete order delivery. If no valid PIN is entered before the 12-hour grace period expires, PayOnDrop automatically refunds 100% of Item Price + Delivery Fee back to the buyer\'s original payment method (Processing and Buyer Protection fees remain non-refundable).',
+        label: "Reporting Non-Delivery & Tiered Grace Period",
+        text: 'If the order has not arrived, the buyer must tap "Order Not Delivered" before the seller-selected delivery window expires. This pauses automatic payout and grants the seller a tiered final grace period to complete delivery: 2 hours for 2–6 hour express orders, 6 hours for 7–23 hour orders, 12 hours for 24-hour to 1-week orders, and 24 hours for orders over 1 week up to 2 weeks. If no valid PIN is entered before the grace period expires, PayOnDrop automatically refunds 100% of Item Price + Delivery Fee back to the buyer\'s original payment method (Processing and Buyer Protection fees remain non-refundable).',
       },
       {
         label: "Auto-Release on Silence",
-        text: 'Only if the full 48-hour delivery window passes without the buyer entering the PIN, rejecting the order, or tapping "Order Not Delivered" will the system assume successful delivery and release held funds to the seller\'s in-app wallet.',
+        text: 'Only if the full seller-selected delivery window passes without the buyer entering the PIN, rejecting the order, or tapping "Order Not Delivered" will the system assume successful delivery and release held funds to the seller\'s in-app wallet.',
       },
     ],
   },
@@ -156,7 +160,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
     bullets: [
       {
         label: "Mandatory Visible Item Photos",
-        text: "Before generating any PayOnDrop escrow link, sellers must upload at least one clear, accurate, and unedited photograph of the actual item(s) being sold and attest that the listing complies with this Prohibited Items Policy.",
+        text: "Before generating any PayOnDrop escrow link, sellers must upload at least one clear, accurate, and unedited photograph of the actual item(s) being sold and attest that the listing complies with this Prohibited Items Policy. Any optional Business Showcase or menu/catalog thumbnails must also comply with this policy.",
       },
       {
         label: "Visual Audit & Misrepresentation",
@@ -212,8 +216,8 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
         text: "Phone numbers (2547... / 2541...) for buyers, sellers, and designated delivery contacts, plus seller payout details (M-Pesa, Airtel Money, or Card/Bank destination).",
       },
       {
-        label: "Seller Profile Data",
-        text: "Shop names and email addresses for account authentication.",
+        label: "Seller & Optional Business Profile Data",
+        text: "Names, email addresses, and optional Business / Storefront Showcase details (business name, nature of business, service note, and menu/catalog thumbnails) provided by sellers.",
       },
       {
         label: "Order & Audit Data",
@@ -286,10 +290,10 @@ export const HOW_IT_WORKS_STEPS = [
   },
   {
     step: "Step 2: Receive & Inspect Your Order",
-    body: "The seller dispatches your order using their chosen Courier / Delivery Method, and you receive a secret 5-digit Release PIN in your signed-in email (plus a 48-hour delivery timer). When your order arrives, open the package and inspect the item thoroughly while keeping your PIN private.",
+    body: "The seller dispatches your order using their chosen Courier / Delivery Method, and you receive a secret 5-digit Release PIN in your signed-in email plus the live delivery countdown (2 hours minimum up to 2 weeks maximum, set by the seller). When your order arrives, open the package and inspect the item thoroughly while keeping your PIN private.",
   },
   {
     step: "Step 3: Release, Reject, or Report Non-Delivery",
-    body: "Happy with the order? Share your 5-digit PIN upon delivery to release funds to the seller. Not what you ordered? Keep your PIN secret, tap 'Reject Order on Delivery', return the order, and choose either an automatic refund of the Item Price or a replacement order (new delivery fee + 0.8% protection fee apply). Order never arrived? Tap 'Order Not Delivered' before the 48-hour window ends for a 12-hour seller grace period and automatic full refund if still undelivered.",
+    body: "Happy with the order? Share your 5-digit PIN upon delivery to release funds to the seller. Not what you ordered? Keep your PIN secret, tap 'Reject Order on Delivery', return the order, and choose either an automatic refund of the Item Price or a replacement order (new delivery fee + 0.8% protection fee apply). Order never arrived? Tap 'Order Not Delivered' before the delivery window ends for a final seller grace period (2h, 6h, 12h, or 24h based on the delivery window) and automatic full refund if still undelivered.",
   },
 ] as const;

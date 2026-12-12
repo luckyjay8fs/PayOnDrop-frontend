@@ -156,3 +156,42 @@ export const ORDER_STATUS_META: Record<
     dotClass: "bg-slate-500",
   },
 };
+
+export const MIN_DELIVERY_WINDOW_HOURS = 2;
+export const MAX_DELIVERY_WINDOW_HOURS = 336; // 2 weeks
+export const DEFAULT_DELIVERY_WINDOW_HOURS = 48;
+
+export const DELIVERY_WINDOW_PRESETS: Array<{ hours: number; label: string }> = [
+  { hours: 2, label: "2 Hours (Express Min)" },
+  { hours: 6, label: "6 Hours (Same Day)" },
+  { hours: 24, label: "1 Day (24 Hours)" },
+  { hours: 48, label: "2 Days (48 Hours)" },
+  { hours: 72, label: "3 Days (72 Hours)" },
+  { hours: 168, label: "1 Week (7 Days)" },
+  { hours: 336, label: "2 Weeks (14 Days Max)" },
+];
+
+export function clampDeliveryWindowHours(hours: number | null | undefined): number {
+  const num = Math.round(Number(hours ?? DEFAULT_DELIVERY_WINDOW_HOURS));
+  if (!Number.isFinite(num)) return DEFAULT_DELIVERY_WINDOW_HOURS;
+  return Math.min(MAX_DELIVERY_WINDOW_HOURS, Math.max(MIN_DELIVERY_WINDOW_HOURS, num));
+}
+
+export function getGracePeriodHours(deliveryWindowHours: number | null | undefined): number {
+  const h = clampDeliveryWindowHours(deliveryWindowHours);
+  if (h <= 6) return 2;
+  if (h < 24) return 6;
+  if (h <= 168) return 12;
+  return 24;
+}
+
+export function formatDeliveryDuration(hours: number | null | undefined): string {
+  const h = clampDeliveryWindowHours(hours);
+  if (h === 168) return "1 Week";
+  if (h === 336) return "2 Weeks";
+  if (h % 24 === 0 && h >= 24) {
+    const days = h / 24;
+    return `${days} ${days === 1 ? "Day" : "Days"}`;
+  }
+  return `${h} Hours`;
+}

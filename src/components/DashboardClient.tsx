@@ -13,17 +13,28 @@ import {
   LogOut,
   Package,
   ShieldCheck,
+  ShoppingBag,
+  Store,
   Truck,
   Wallet,
 } from "lucide-react";
 import {
+  clampDeliveryWindowHours,
   formatCountdown,
+  formatDeliveryDuration,
   formatKes,
   formatOrderNumber,
   formatTimestamp,
+  getGracePeriodHours,
 } from "@/lib/escrow";
 import { createClient } from "@/lib/supabase/client";
-import type { Order, OrderStatus, WalletTransaction } from "@/lib/types";
+import type {
+  Order,
+  OrderStatus,
+  SellerBusinessSummary,
+  WalletTransaction,
+} from "@/lib/types";
+import { BusinessProfileCard } from "./BusinessProfileCard";
 import { CreateEscrowForm } from "./CreateEscrowForm";
 import { DispatchRiderModal } from "./DispatchRiderModal";
 import { PayOnDropMark } from "./PayOnDropLogo";
@@ -37,6 +48,8 @@ interface DashboardClientProps {
   userId: string;
   userEmail: string;
   initialOrders: Order[];
+  initialBuyerOrders?: Order[];
+  initialBusiness?: SellerBusinessSummary;
   initialWalletBalance: number;
   defaultMpesaPhone: string;
   initialWalletTransactions: WalletTransaction[];
@@ -64,12 +77,18 @@ export function DashboardClient({
   userId,
   userEmail,
   initialOrders,
+  initialBuyerOrders = [],
+  initialBusiness = {},
   initialWalletBalance,
   defaultMpesaPhone,
   initialWalletTransactions,
 }: DashboardClientProps) {
   const router = useRouter();
+  const [dashboardMode, setDashboardMode] = useState<"selling" | "buying">(
+    "selling"
+  );
   const [orders, setOrders] = useState<Order[]>(initialOrders);
+  const [buyerOrders, setBuyerOrders] = useState<Order[]>(initialBuyerOrders);
   const [walletBalance, setWalletBalance] = useState<number>(initialWalletBalance);
   const [walletTransactions, setWalletTransactions] = useState<WalletTransaction[]>(
     initialWalletTransactions
@@ -77,6 +96,9 @@ export function DashboardClient({
   const [withdrawModalOpen, setWithdrawModalOpen] = useState(false);
   const [withdrawNotice, setWithdrawNotice] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterTab>("all");
+  const [buyerFilter, setBuyerFilter] = useState<
+    "all" | "ordered" | "dispatched" | "completed" | "rejected"
+  >("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [dispatchingOrder, setDispatchingOrder] = useState<Order | null>(null);
   const [replacementOrder, setReplacementOrder] = useState<Order | null>(null);
@@ -117,6 +139,29 @@ export function DashboardClient({
           } else if (payload.eventType === "DELETE") {
             const deletedId = (payload.old as { id: string }).id;
             setOrders((prev) => prev.filter((o) => o.id !== deletedId));
+          }
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "orders",
+          filter: `buyer_id=eq.${userId}`,
+        },
+        (payload) => {
+          if (payload.eventType === "INSERT") {
+            const incoming = payload.new as Order;
+            setBuyerOrders((prev) => {
+              if (prev.some((o) => o.id === incoming.id)) return prev;
+              return [incoming, ...prev];
+            });
+          } else if (payload.eventType === "UPDATE") {
+            const updated = payload.new as Order;
+            setBuyerOrders((prev) =>
+              prev.map((o) => (o.id === updated.id ? updated : o))
+            );
           }
         }
       )
@@ -185,6 +230,52 @@ export function DashboardClient({
     }
     return orders;
   }, [orders, filter]);
+
+  const buyerStats = useMemo(() => {
+    const orderedCount = buyerOrders.filter(
+      (o) =>
+        o.status === "paid_held" ||
+        o.status === "replacement_pending" ||
+        o.status === "link_sent" ||
+        o.status === "requested"
+    ).length;
+    const dispatchedCount = buyerOrders.filter(
+      (o) => o.status === "dispatched" || o.status === "not_received"
+    ).length;
+    const completedCount = buyerOrders.filter(
+      (o) => o.status === "completed"
+    ).length;
+    const rejectedCount = buyerOrders.filter(
+      (o) => o.status === "rejected" || o.status === "refunded"
+    ).length;
+    return { orderedCount, dispatchedCount, completedCount, rejectedCount };
+  }, [buyerOrders]);
+
+  const filteredBuyerOrders = useMemo(() => {
+    if (buyerFilter === "ordered") {
+      return buyerOrders.filter(
+        (o) =>
+          o.status === "paid_held" ||
+          o.status === "replacement_pending" ||
+          o.status === "link_sent" ||
+          o.status === "requested"
+      );
+    }
+    if (buyerFilter === "dispatched") {
+      return buyerOrders.filter(
+        (o) => o.status === "dispatched" || o.status === "not_received"
+      );
+    }
+    if (buyerFilter === "completed") {
+      return buyerOrders.filter((o) => o.status === "completed");
+    }
+    if (buyerFilter === "rejected") {
+      return buyerOrders.filter(
+        (o) => o.status === "rejected" || o.status === "refunded"
+      );
+    }
+    return buyerOrders;
+  }, [buyerOrders, buyerFilter]);
 
   const walletFlags = useMemo(() => {
     const hasRefunds = walletTransactions.some((t) => t.type === "refund");
@@ -282,6 +373,278 @@ export function DashboardClient({
       </header>
 
       <main className="mx-auto max-w-3xl space-y-5 px-4 pt-5">
+        {/* Separated Selling vs. Buying Dashboard Switcher */}
+        <div
+          role="tablist"
+          aria-label="Switch dashboard mode"
+          className="grid grid-cols-2 gap-1.5 rounded-2xl border border-teal-950/60 bg-[#090D16] p-1.5"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={dashboardMode === "selling"}
+            onClick={() => setDashboardMode("selling")}
+            className={`flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-extrabold transition ${
+              dashboardMode === "selling"
+                ? "bg-[#00C853] text-black shadow-[0_0_16px_rgba(0,200,83,0.25)]"
+                : "text-slate-400 hover:text-white"
+            }`}
+          >
+            <Store className="h-4 w-4" />
+            <span>Selling Dashboard ({orders.length})</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={dashboardMode === "buying"}
+            onClick={() => setDashboardMode("buying")}
+            className={`flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-extrabold transition ${
+              dashboardMode === "buying"
+                ? "bg-[#14B8A6] text-black shadow-[0_0_16px_rgba(20,184,166,0.25)]"
+                : "text-slate-400 hover:text-white"
+            }`}
+          >
+            <ShoppingBag className="h-4 w-4" />
+            <span>Buying Dashboard ({buyerOrders.length})</span>
+          </button>
+        </div>
+
+        {dashboardMode === "buying" ? (
+          <div className="space-y-4">
+            {/* Buying Summary Stats */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="rounded-2xl border border-neutral-900 bg-[#090D16] p-3.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                  Ordered / Held
+                </p>
+                <p className="mt-1 font-mono text-xl font-extrabold text-[#FFB300]">
+                  {buyerStats.orderedCount}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-neutral-900 bg-[#090D16] p-3.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                  Dispatched
+                </p>
+                <p className="mt-1 font-mono text-xl font-extrabold text-[#14B8A6]">
+                  {buyerStats.dispatchedCount}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-neutral-900 bg-[#090D16] p-3.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                  Completed Delivered
+                </p>
+                <p className="mt-1 font-mono text-xl font-extrabold text-[#00C853]">
+                  {buyerStats.completedCount}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-neutral-900 bg-[#090D16] p-3.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                  Rejected / Refunded
+                </p>
+                <p className="mt-1 font-mono text-xl font-extrabold text-[#FF3B30]">
+                  {buyerStats.rejectedCount}
+                </p>
+              </div>
+            </div>
+
+            {/* Buying Orders Header + Filters */}
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <h2 className="text-base font-bold text-white">
+                Your Purchased Orders
+              </h2>
+              <div className="flex flex-wrap gap-1 rounded-xl border border-neutral-900 bg-[#090D16] p-1 text-[11px] font-semibold">
+                {(
+                  [
+                    { id: "all", label: "All" },
+                    { id: "ordered", label: "Ordered" },
+                    { id: "dispatched", label: "Dispatched" },
+                    { id: "completed", label: "Completed" },
+                    { id: "rejected", label: "Rejected" },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setBuyerFilter(tab.id)}
+                    className={`rounded-lg px-2.5 py-1 transition ${
+                      buyerFilter === tab.id
+                        ? "bg-[#14B8A6] text-black font-bold"
+                        : "text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {filteredBuyerOrders.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-neutral-800 bg-[#090D16] p-8 text-center">
+                <ShoppingBag className="mx-auto h-8 w-8 text-slate-600" />
+                <p className="mt-2 text-sm font-semibold text-slate-200">
+                  No {buyerFilter === "all" ? "" : buyerFilter} purchases yet
+                </p>
+                <p className="mt-1 text-xs text-slate-400">
+                  Orders you pay for while signed in with{" "}
+                  <span className="font-mono text-slate-200">{userEmail}</span>{" "}
+                  will appear here automatically.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {filteredBuyerOrders.map((order) => {
+                  const totalPaid =
+                    Number(order.item_price) +
+                    Number(order.delivery_fee) +
+                    Number(order.gateway_fee) +
+                    Number(order.platform_fee);
+                  return (
+                    <article
+                      key={order.id}
+                      className="rounded-2xl border border-teal-950/60 bg-[#090D16] p-4"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-md border border-neutral-800 bg-black px-2 py-0.5 font-mono text-xs font-bold text-white">
+                              {formatOrderNumber(order.short_code)}
+                            </span>
+                            <span className="text-xs text-slate-400">
+                              {formatTimestamp(order.created_at)}
+                            </span>
+                          </div>
+                          <h3 className="mt-1 text-sm font-bold text-white">
+                            {order.item_name}
+                          </h3>
+                        </div>
+                        <StatusBadge status={order.status as OrderStatus} />
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-neutral-900 bg-black/70 p-2.5 text-xs">
+                        <div>
+                          <span className="block text-[10px] text-slate-400">
+                            Item Price
+                          </span>
+                          <span className="font-mono font-bold text-white">
+                            {formatKes(order.item_price)}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="block text-[10px] text-slate-400">
+                            Delivery Fee
+                          </span>
+                          <span className="font-mono font-semibold text-slate-200">
+                            {formatKes(order.delivery_fee)}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="block text-[10px] text-slate-400">
+                            Total Paid
+                          </span>
+                          <span className="font-mono font-bold text-[#14B8A6]">
+                            {formatKes(totalPaid)}
+                          </span>
+                        </div>
+                      </div>
+
+                      {order.status === "dispatched" && (
+                        <div className="mt-2.5 flex items-center justify-between rounded-xl border border-[#14B8A6]/35 bg-[#14B8A6]/10 px-3 py-2 text-xs text-[#14B8A6]">
+                          <span className="flex items-center gap-1.5 font-semibold">
+                            <Clock className="h-3.5 w-3.5" />
+                            {formatDeliveryDuration(
+                              order.delivery_window_hours
+                            )}{" "}
+                            Delivery Window
+                          </span>
+                          <span className="font-mono font-bold text-white">
+                            {nowMs !== null
+                              ? formatCountdown(
+                                  new Date(
+                                    order.dispatched_at ?? order.updated_at
+                                  ).getTime() +
+                                    clampDeliveryWindowHours(
+                                      order.delivery_window_hours
+                                    ) *
+                                      60 *
+                                      60 *
+                                      1000,
+                                  nowMs
+                                )
+                              : "--h --m --s"}
+                          </span>
+                        </div>
+                      )}
+
+                      {order.status === "not_received" && (
+                        <div className="mt-2.5 flex items-center justify-between rounded-xl border border-[#FFB300]/40 bg-[#FFB300]/10 px-3 py-2 text-xs text-[#FFB300]">
+                          <span className="flex items-center gap-1.5 font-bold">
+                            <Clock className="h-3.5 w-3.5" />
+                            {getGracePeriodHours(order.delivery_window_hours)}h
+                            Grace Period Active
+                          </span>
+                          <span className="font-mono font-extrabold text-white">
+                            {nowMs !== null
+                              ? formatCountdown(
+                                  order.grace_expires_at
+                                    ? new Date(order.grace_expires_at).getTime()
+                                    : new Date(order.updated_at).getTime() +
+                                        getGracePeriodHours(
+                                          order.delivery_window_hours
+                                        ) *
+                                          60 *
+                                          60 *
+                                          1000,
+                                  nowMs
+                                )
+                              : "--h --m --s"}
+                          </span>
+                        </div>
+                      )}
+
+                      {order.status === "completed" && order.completed_at && (
+                        <div className="mt-2.5 flex items-center justify-between rounded-xl border border-[#00C853]/35 bg-[#00C853]/10 px-3 py-2 text-xs text-[#00C853]">
+                          <span className="font-semibold">
+                            Delivered &amp; Confirmed
+                          </span>
+                          <span className="font-mono text-[11px]">
+                            {formatTimestamp(order.completed_at)}
+                          </span>
+                        </div>
+                      )}
+
+                      {(order.status === "rejected" ||
+                        order.status === "refunded") && (
+                        <div className="mt-2.5 rounded-xl border border-[#FF3B30]/40 bg-[#FF3B30]/10 px-3 py-2 text-xs text-[#FF3B30]">
+                          <span className="font-semibold">
+                            {order.status === "refunded"
+                              ? "Refunded to Original Method"
+                              : "Rejected on Delivery"}
+                          </span>
+                          {order.rejection_reason && (
+                            <p className="mt-1 text-[11px] text-rose-200">
+                              Reason: {order.rejection_reason}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="mt-3">
+                        <Link
+                          href={`/p/${order.short_code}`}
+                          className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-neutral-800 bg-black px-3 py-2 text-xs font-bold text-white transition hover:border-[#14B8A6] hover:text-[#14B8A6]"
+                        >
+                          Open Order / Inspect / Actions
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ) : (
+          <>
         {/* Available Wallet Balance Hero Card (Emerald -> Teal gradient border) */}
         <section className="rounded-2xl bg-gradient-to-br from-[#00C853] to-[#0D9488] p-[1px] shadow-[0_0_28px_rgba(0,200,83,0.12)]">
           <div className="rounded-[15px] bg-[#090D16] p-5">
@@ -444,6 +807,9 @@ export function DashboardClient({
           </div>
         </div>
 
+        {/* Optional Business / Storefront Showcase */}
+        <BusinessProfileCard userId={userId} initialBusiness={initialBusiness} />
+
         {/* Create Escrow Link Form */}
         <CreateEscrowForm
           sellerId={userId}
@@ -598,7 +964,8 @@ export function DashboardClient({
                     <div className="mt-2.5 flex items-center justify-between rounded-xl border border-[#14B8A6]/35 bg-[#14B8A6]/10 px-3 py-2 text-xs text-[#14B8A6]">
                       <span className="flex items-center gap-1.5 font-semibold">
                         <Clock className="h-3.5 w-3.5" />
-                        48h Delivery Window
+                        {formatDeliveryDuration(order.delivery_window_hours)}{" "}
+                        Delivery Window
                       </span>
                       <span className="font-mono font-bold text-white">
                         {nowMs !== null
@@ -606,7 +973,12 @@ export function DashboardClient({
                               new Date(
                                 order.dispatched_at ?? order.updated_at
                               ).getTime() +
-                                48 * 60 * 60 * 1000,
+                                clampDeliveryWindowHours(
+                                  order.delivery_window_hours
+                                ) *
+                                  60 *
+                                  60 *
+                                  1000,
                               nowMs
                             )
                           : "--h --m --s"}
@@ -618,7 +990,8 @@ export function DashboardClient({
                     <div className="mt-2.5 flex items-center justify-between rounded-xl border border-[#FFB300]/40 bg-[#FFB300]/10 px-3 py-2 text-xs text-[#FFB300]">
                       <span className="flex items-center gap-1.5 font-bold">
                         <Clock className="h-3.5 w-3.5" />
-                        12h Grace Period (Order Not Delivered)
+                        {getGracePeriodHours(order.delivery_window_hours)}h
+                        Grace Period (Order Not Delivered)
                       </span>
                       <span className="font-mono font-extrabold text-white">
                         {nowMs !== null
@@ -626,7 +999,12 @@ export function DashboardClient({
                               order.grace_expires_at
                                 ? new Date(order.grace_expires_at).getTime()
                                 : new Date(order.updated_at).getTime() +
-                                    12 * 60 * 60 * 1000,
+                                    getGracePeriodHours(
+                                      order.delivery_window_hours
+                                    ) *
+                                      60 *
+                                      60 *
+                                      1000,
                               nowMs
                             )
                           : "--h --m --s"}
@@ -785,6 +1163,8 @@ export function DashboardClient({
             </div>
           )}
         </section>
+          </>
+        )}
       </main>
 
       <DispatchRiderModal
