@@ -60,23 +60,25 @@ export function BusinessProfileCard({
 
     try {
       const supabase = createClient();
-      const uploadedUrls: string[] = [];
-
-      for (const file of newFiles) {
-        const ext = file.name.split(".").pop() ?? "jpg";
-        const path = `${userId}/business-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-        const { error: uploadErr } = await supabase.storage
-          .from("item-images")
-          .upload(path, file, { upsert: false });
-        if (!uploadErr) {
+      const results = await Promise.all(
+        newFiles.map(async (file, index) => {
+          const ext = file.name.split(".").pop() ?? "webp";
+          const path = `${userId}/business/${Date.now()}-${index}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+          const { error: uploadErr } = await supabase.storage
+            .from("item-images")
+            .upload(path, file, {
+              upsert: false,
+              cacheControl: "31536000",
+              contentType: file.type || "image/webp",
+            });
+          if (uploadErr) return null;
           const { data: pub } = supabase.storage
             .from("item-images")
             .getPublicUrl(path);
-          if (pub?.publicUrl) {
-            uploadedUrls.push(pub.publicUrl);
-          }
-        }
-      }
+          return pub?.publicUrl ?? null;
+        })
+      );
+      const uploadedUrls = results.filter((url): url is string => Boolean(url));
 
       const finalGallery = [...existingGallery, ...uploadedUrls].slice(0, 4);
 

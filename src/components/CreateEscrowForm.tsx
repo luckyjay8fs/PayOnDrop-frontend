@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 import {
   calculateEscrowBreakdown,
+  clampDeliveryWindowHours,
   DELIVERY_WINDOW_PRESETS,
   formatDeliveryDuration,
   formatKes,
@@ -70,6 +71,7 @@ export function CreateEscrowForm({
 
   const [deliveryInput, setDeliveryInput] = useState("200");
   const [deliveryWindowHours, setDeliveryWindowHours] = useState<number>(48);
+  const [isCustomWindow, setIsCustomWindow] = useState(false);
   const [complianceAttested, setComplianceAttested] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -137,23 +139,26 @@ export function CreateEscrowForm({
     userId: string,
     files: File[]
   ): Promise<string[]> {
-    const urls: string[] = [];
-    for (const file of files) {
-      const ext = file.name.split(".").pop() ?? "jpg";
-      const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error: uploadErr } = await supabase.storage
-        .from("item-images")
-        .upload(path, file, { upsert: false });
-      if (!uploadErr) {
+    const batchFolder = `order-${Date.now()}`;
+    const results = await Promise.all(
+      files.map(async (file, index) => {
+        const ext = file.name.split(".").pop() ?? "webp";
+        const path = `${userId}/${batchFolder}/${Date.now()}-${index}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { error: uploadErr } = await supabase.storage
+          .from("item-images")
+          .upload(path, file, {
+            upsert: false,
+            cacheControl: "31536000",
+            contentType: file.type || "image/webp",
+          });
+        if (uploadErr) return null;
         const { data: pub } = supabase.storage
           .from("item-images")
           .getPublicUrl(path);
-        if (pub?.publicUrl) {
-          urls.push(pub.publicUrl);
-        }
-      }
-    }
-    return urls;
+        return pub?.publicUrl ?? null;
+      })
+    );
+    return results.filter((url): url is string => Boolean(url));
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -302,6 +307,7 @@ export function CreateEscrowForm({
       setDraftItems([createDraftItem(), createDraftItem()]);
       setDeliveryInput("200");
       setDeliveryWindowHours(48);
+      setIsCustomWindow(false);
       setComplianceAttested(false);
       onClearPrefill?.();
     } catch (err) {
@@ -591,8 +597,15 @@ export function CreateEscrowForm({
           </label>
           <select
             id="delivery-window-hours"
-            value={deliveryWindowHours}
-            onChange={(e) => setDeliveryWindowHours(Number(e.target.value))}
+            value={isCustomWindow ? "custom" : String(deliveryWindowHours)}
+            onChange={(e) => {
+              if (e.target.value === "custom") {
+                setIsCustomWindow(true);
+              } else {
+                setIsCustomWindow(false);
+                setDeliveryWindowHours(Number(e.target.value));
+              }
+            }}
             className="w-full min-h-[48px] rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-[#00C853]"
           >
             {DELIVERY_WINDOW_PRESETS.map((preset) => (
@@ -600,7 +613,29 @@ export function CreateEscrowForm({
                 {preset.label}
               </option>
             ))}
+            <option value="custom">Custom Hours (2 – 336h)</option>
           </select>
+          {isCustomWindow && (
+            <div className="mt-2 flex items-center gap-2">
+              <input
+                type="number"
+                min={2}
+                max={336}
+                step={1}
+                value={deliveryWindowHours}
+                onChange={(e) =>
+                  setDeliveryWindowHours(
+                    clampDeliveryWindowHours(Number(e.target.value) || 2)
+                  )
+                }
+                aria-label="Custom delivery window in hours"
+                className="w-32 min-h-[48px] rounded-xl border border-neutral-800 bg-black px-3.5 py-2.5 font-mono text-sm text-white outline-none transition focus:border-[#00C853]"
+              />
+              <span className="text-xs text-slate-400">
+                hours (2h min – 336h / 2 weeks max)
+              </span>
+            </div>
+          )}
           <p className="mt-1.5 text-[11px] text-slate-400">
             Timer starts when you mark the order as dispatched (
             <strong className="text-slate-200">

@@ -88,13 +88,15 @@ export async function GET(request: Request) {
   let releasedCount = 0;
   let refundedCount = 0;
 
-  // Case A: Dynamic Delivery Window Auto-Release to Seller (2h min – 2 weeks max)
+  // Case A: Dynamic Delivery Window Auto-Release to Seller (batch of 100 rows)
   const { data: dispatchedOrders, error: dispatchedQueryError } =
     await serviceClient
       .from("orders")
       .select("*")
       .eq("status", "dispatched")
-      .not("dispatched_at", "is", null);
+      .not("dispatched_at", "is", null)
+      .or(`delivery_deadline_at.lte.${nowIso},delivery_deadline_at.is.null`)
+      .limit(100);
 
   if (dispatchedQueryError) {
     return NextResponse.json(
@@ -105,6 +107,9 @@ export async function GET(request: Request) {
 
   const staleDispatched = ((dispatchedOrders as Order[] | null) ?? []).filter(
     (order) => {
+      if (order.delivery_deadline_at) {
+        return new Date(order.delivery_deadline_at).getTime() < now.getTime();
+      }
       const dispatchedMs = new Date(
         order.dispatched_at ?? order.updated_at
       ).getTime();
@@ -146,6 +151,7 @@ export async function GET(request: Request) {
       type: "escrow_release" | "platform_fee";
       amount: number;
       status: "completed";
+      idempotency_key: string;
     }> = [
       {
         user_id: order.seller_id,
@@ -153,6 +159,7 @@ export async function GET(request: Request) {
         type: "escrow_release",
         amount: sellerCredit,
         status: "completed",
+        idempotency_key: `escrow_release:${order.id}`,
       },
     ];
 
@@ -164,10 +171,13 @@ export async function GET(request: Request) {
         type: "platform_fee",
         amount: platformFee,
         status: "completed",
+        idempotency_key: `platform_fee:${order.id}`,
       });
     }
 
-    await serviceClient.from("wallet_transactions").insert(txInserts);
+    await serviceClient
+      .from("wallet_transactions")
+      .upsert(txInserts, { onConflict: "idempotency_key", ignoreDuplicates: true });
 
     await serviceClient.from("order_events").insert({
       order_id: order.id,
@@ -188,20 +198,21 @@ export async function GET(request: Request) {
       await sendServerEmail({
         to: sellerEmail,
         subject: `Escrow Released — Order ${orderNo}`,
-        text: `PayOnDrop: The 48-hour delivery window has elapsed for Order ${orderNo} (${order.item_name}). KES ${sellerCredit} has been credited to your PayOnDrop wallet.`,
+        text: `PayOnDrop: The delivery window has elapsed for Order ${orderNo} (${order.item_name}). KES ${sellerCredit} has been credited to your PayOnDrop wallet.`,
       });
     }
 
     releasedCount += 1;
   }
 
-  // Case B: 12-Hour Auto-Refund to Buyer
+  // Case B: Expired Grace Period Auto-Refund to Buyer (batch of 100 rows)
   const { data: expiredGraceOrders, error: graceQueryError } =
     await serviceClient
       .from("orders")
       .select("*")
       .eq("status", "not_received")
-      .lt("grace_expires_at", nowIso);
+      .lt("grace_expires_at", nowIso)
+      .limit(100);
 
   if (graceQueryError) {
     return NextResponse.json(
@@ -321,6 +332,7 @@ export async function GET(request: Request) {
       status: "completed";
       payout_channel?: "mpesa" | "airtel_money" | "card_bank" | null;
       payout_destination?: string | null;
+      idempotency_key: string;
     }> = [
       {
         user_id: order.buyer_id ?? null,
@@ -330,6 +342,7 @@ export async function GET(request: Request) {
         status: "completed",
         payout_channel: payoutChannel,
         payout_destination: payoutDestination,
+        idempotency_key: `refund_to_original_method:${order.id}`,
       },
     ];
 
@@ -341,10 +354,13 @@ export async function GET(request: Request) {
         type: "platform_fee",
         amount: platformFee,
         status: "completed",
+        idempotency_key: `platform_fee:${order.id}`,
       });
     }
 
-    await serviceClient.from("wallet_transactions").insert(refundTxInserts);
+    await serviceClient
+      .from("wallet_transactions")
+      .upsert(refundTxInserts, { onConflict: "idempotency_key", ignoreDuplicates: true });
 
     await serviceClient.from("order_events").insert([
       {

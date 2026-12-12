@@ -89,7 +89,9 @@ export default function LegalHubPage() {
             </p>
             <p className="mt-1 text-slate-700">
               Buyer receives 100% of Item Price + Delivery Fee automatically to
-              their original payment method.
+              their original payment method if still undelivered after the
+              tiered grace period (2h for 2–6h, 6h for 7–23h, 12h for 24h–1w,
+              24h for 1–2w).
             </p>
           </div>
         </div>

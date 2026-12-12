@@ -1,7 +1,12 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import {
+  createClient as createSupabaseClient,
+  type SupabaseClient,
+} from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { getSupabaseEnv } from "./config";
+
+let cachedServiceRoleClient: SupabaseClient | null = null;
 
 export async function createClient() {
   const cookieStore = await cookies();
@@ -31,13 +36,17 @@ export async function createClient() {
  * Server-only Supabase client using SUPABASE_SERVICE_ROLE_KEY (bypasses RLS
  * for admin-verified aggregate ledger & reconciliation queries).
  */
-export function createServiceRoleClient() {
+export function createServiceRoleClient(): SupabaseClient {
+  if (cachedServiceRoleClient) {
+    return cachedServiceRoleClient;
+  }
   const { url, anonKey } = getSupabaseEnv();
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || anonKey;
-  return createSupabaseClient(url, serviceKey, {
+  cachedServiceRoleClient = createSupabaseClient(url, serviceKey, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,
     },
   });
+  return cachedServiceRoleClient;
 }

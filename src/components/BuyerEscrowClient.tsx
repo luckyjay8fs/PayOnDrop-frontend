@@ -663,6 +663,19 @@ export function BuyerEscrowClient({
                   )}
                 </div>
               )}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-800 bg-black/70 px-3.5 py-2.5 text-xs text-slate-300">
+                <span className="flex items-center gap-1.5 font-medium">
+                  <Clock className="h-3.5 w-3.5 text-[#14B8A6]" />
+                  Seller&apos;s Delivery Window:{" "}
+                  <strong className="text-white">
+                    {formatDeliveryDuration(order.delivery_window_hours)}
+                  </strong>
+                </span>
+                <span className="text-[11px] font-semibold text-[#14B8A6]">
+                  Non-Delivery Grace:{" "}
+                  {getGracePeriodHours(order.delivery_window_hours)}h
+                </span>
+              </div>
               <PaymentMethods
                 compact
                 selectedMethod={selectedPaymentMethod}
@@ -957,15 +970,17 @@ export function BuyerEscrowClient({
                   <span className="font-mono font-bold text-white">
                     {nowMs !== null
                       ? formatCountdown(
-                          new Date(
-                            order.dispatched_at ?? order.updated_at
-                          ).getTime() +
-                            clampDeliveryWindowHours(
-                              order.delivery_window_hours
-                            ) *
-                              60 *
-                              60 *
-                              1000,
+                          order.delivery_deadline_at
+                            ? new Date(order.delivery_deadline_at).getTime()
+                            : new Date(
+                                order.dispatched_at ?? order.updated_at
+                              ).getTime() +
+                                clampDeliveryWindowHours(
+                                  order.delivery_window_hours
+                                ) *
+                                  60 *
+                                  60 *
+                                  1000,
                           nowMs
                         )
                       : "--h --m --s"}
@@ -1065,13 +1080,29 @@ export function BuyerEscrowClient({
                 (order.status === "paid_held" ||
                   order.status === "dispatched") && (
                   <div className="rounded-xl border border-[#FFB300]/40 bg-[#FFB300]/10 p-3 text-xs text-amber-200">
-                    <p className="font-semibold">
-                      Order {formatOrderNumber(order.short_code)}: Pauses
-                      auto-release and notifies the seller with a{" "}
-                      {getGracePeriodHours(order.delivery_window_hours)}-hour
-                      grace period to complete order delivery. If still
-                      undelivered, your Item Price + Delivery Fee will be
-                      refunded (0.8% Protection Fee is non-refundable).
+                    <p className="leading-relaxed font-medium">
+                      <strong className="font-mono text-white">
+                        {formatOrderNumber(order.short_code)}
+                      </strong>{" "}
+                      ({formatDeliveryDuration(order.delivery_window_hours)}{" "}
+                      delivery window): Reporting non-delivery pauses
+                      auto-release and notifies the seller with a final{" "}
+                      <strong className="text-white">
+                        {getGracePeriodHours(order.delivery_window_hours)}-hour
+                        grace period
+                      </strong>{" "}
+                      to complete delivery. If still undelivered when the grace
+                      timer ends, 100% of your Item Price + Delivery Fee is
+                      automatically refunded to your original payment method
+                      (Protection &amp; processing fees are non-refundable).
+                    </p>
+                    <p className="mt-2 rounded-lg border border-[#FFB300]/25 bg-black/50 px-2.5 py-1.5 text-[11px] text-amber-100/90">
+                      <strong className="text-[#FFB300]">
+                        Tiered Grace Schedule:
+                      </strong>{" "}
+                      2h–6h &rarr; 2h grace &middot; 7h–23h &rarr; 6h grace
+                      &middot; 24h–1 week &rarr; 12h grace &middot; 1–2 weeks
+                      &rarr; 24h grace.
                     </p>
                     <div className="mt-2.5 flex gap-2">
                       <button
